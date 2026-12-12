@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAISONV tách màu DTF</title>
+<title>MAISONV · Tách màu DTF, phóng ảnh AI, gang sheet miễn phí</title>
 <meta name="claude:search" content="Công cụ tách màu DTF và DTG chạy trên trình duyệt: xóa nền theo màu hoặc bằng AI ngay trên máy, phóng ảnh nhỏ bằng AI cho đủ nét, đổi vùng mờ thành chấm halftone, tạo lớp lót trắng và xuất PNG sẵn in kèm DPI. Tự phân tích ảnh và gợi ý sửa lỗi, có kính lúp soi chấm và xem trên màu áo. Tab gang sheet tự xếp nhiều thiết kế lên film để tiết kiệm, cho kéo thả và ước tính chi phí. Còn gọi là DTF separation, halftone generator, AI background remover, AI upscaler, gang sheet builder.">
 <meta name="description" content="MAISONV: công cụ miễn phí tách màu in DTF và DTG. AI xóa nền và phóng ảnh ngay trên máy, đổi vùng mờ thành chấm halftone, tạo lót trắng và xếp gang sheet tiết kiệm film.">
-<meta property="og:title" content="MAISONV · Tách màu DTF miễn phí">
+<meta property="og:title" content="MAISONV · Tách màu DTF, phóng ảnh AI, gang sheet miễn phí">
 <meta property="og:description" content="AI xóa nền, AI phóng ảnh, halftone, lót trắng và gang sheet. Chạy ngay trên trình duyệt, ảnh không gửi đi đâu.">
 <meta property="og:image" content="https://maisonv.xyz/assets/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -21,8 +21,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f0e5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0b0a" media="(prefers-color-scheme: dark)">
-<script>/* apply the saved light or dark choice before the page paints */try{const t=localStorage.getItem('maisonv.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f7ecd6'/%3E%3Cstop offset='.5' stop-color='%23d6bc90'/%3E%3Cstop offset='1' stop-color='%23a98a5a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230c0b0a'/%3E%3Cpath transform='translate(9.1 6.5) scale(.0765)' fill='url(%23g)' d='M13 18 104 136 300 648 136 320ZM587 18 464 320 300 648 496 136ZM148 204 215 278 300 648ZM452 204 300 648 385 278ZM300 422 315 464 314 502 300 636 286 502 285 464Z'/%3E%3C/svg%3E">
+<script>/* apply the saved light or dark choice before the page paints */try{const t=localStorage.getItem('maisonv.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}
+/* the home page banner is a CSS background, found late: fetch it first when the home page is what opens */
+if(!/^#(tach-mau|phong-anh|gang-sheet)$/.test(location.hash)){const l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=matchMedia('(max-width:900px)').matches?'assets/banner-m.jpg':'assets/banner.webp';document.head.appendChild(l);}</script>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f7ecd6'/%3E%3Cstop offset='.5' stop-color='%23d6bc90'/%3E%3Cstop offset='1' stop-color='%23a98a5a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230c0b0a'/%3E%3Cpath transform='translate(9.1 6.5) scale(.0765)' fill='url(%23g)' d='M13 18 104 136 300 648 136 320ZM587 18 464 320 300 648 496 136ZM148 204 215 278 300 648ZM452 204 300 648 385 278ZM300 422 315 464 314 502 300 636 286 502 285 464Z'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,7 +46,7 @@
 --g1h:#f3e4c4;--g2h:#d9b87e;--g3h:#b9925a;
 --gold:linear-gradient(180deg,var(--g1) 0%,var(--g2) 52%,var(--g3) 100%);--gold-h:linear-gradient(180deg,var(--g1h) 0%,var(--g2h) 52%,var(--g3h) 100%);
 --hdr1:#fffcf6;--hdr2:#f9f3e8;--card1:#fffcf6;--card2:#faf4e8;
---orb1:#fffaf0;--orb2:#f2e8d4;--toast:#fffcf6;--knob:#ffffff;
+--orb1:#fffaf0;--orb2:#f2e8d4;--toast:#fffcf6;--knob:#ffffff;--knob-on:#ffffff;
 --chk1:#e4ddd1;--chk2:#f2eee7;--film:#ebe4d6;
 --warn:#b4531c;--warn-soft:#fbeee2;--ok:#2e7d4b;
 --ctl:#94866f;--on:#a07c45;--ring:#a07c45;
@@ -60,14 +62,14 @@
 --g1:light-dark(#ecd9b0,#f0e2c5);--g2:light-dark(#cfac70,#d5ba8e);--g3:light-dark(#ad8647,#b9985f);
 --g1h:light-dark(#f3e4c4,#f8eed9);--g2h:light-dark(#d9b87e,#e0c79d);--g3h:light-dark(#b9925a,#c6a66f);
 --hdr1:light-dark(#fffcf6,#161411);--hdr2:light-dark(#f9f3e8,#100f0d);--card1:light-dark(#fffcf6,#16140f);--card2:light-dark(#faf4e8,#110f0d);
---orb1:light-dark(#fffaf0,#2a241b);--orb2:light-dark(#f2e8d4,#151310);--toast:light-dark(#fffcf6,#1d1a16);--knob:light-dark(#ffffff,#f4ead8);
+--orb1:light-dark(#fffaf0,#2a241b);--orb2:light-dark(#f2e8d4,#151310);--toast:light-dark(#fffcf6,#1d1a16);--knob:light-dark(#ffffff,#f4ead8);--knob-on:light-dark(#ffffff,#1b150c);
 --chk1:light-dark(#e4ddd1,#24211d);--chk2:light-dark(#f2eee7,#1a1815);--film:light-dark(#ebe4d6,#090807);
 --warn:light-dark(#b4531c,#f0955c);--warn-soft:light-dark(#fbeee2,#2a1b11);--ok:light-dark(#2e7d4b,#7fcf94);
 --ctl:light-dark(#94866f,#71665a);--on:light-dark(#a07c45,#d2b88e);--ring:light-dark(#a07c45,#8f7c5c);
 --shc:light-dark(rgba(90,62,20,.16),rgba(0,0,0,.4));
 --sh2:0 24px 50px -18px light-dark(rgba(90,62,20,.32),rgba(0,0,0,.75)),0 4px 12px -4px light-dark(rgba(90,62,20,.12),rgba(0,0,0,.45));}}
 /* those older browsers stay on cream without the theme button; the banner keeps its dark colours */
-@supports not (color:light-dark(#000,#fff)){:root,:root[data-theme]{color-scheme:light!important}:root #themeBtn{display:none}.hero{--bg:#0c0b0a;--panel:#131210;--field:#1c1a17;--raise:#29251f;--line:#2a2620;--line2:#3d372f;--hair:rgba(210,184,142,.2);--ink:#efe8dc;--mute:#a59c8e;--strong:#efe1c4;--wm:#eadbbf;--acc:#d2b88e;--acc-h:#e2cba4;--acc-ink:#dcc49c;--acc-soft:#251f17;/* main buttons: champagne gold, a little deeper on cream */;--g1:#f0e2c5;--g2:#d5ba8e;--g3:#b9985f;--g1h:#f8eed9;--g2h:#e0c79d;--g3h:#c6a66f;--gold:linear-gradient(180deg,var(--g1) 0%,var(--g2) 52%,var(--g3) 100%);--gold-h:linear-gradient(180deg,var(--g1h) 0%,var(--g2h) 52%,var(--g3h) 100%);--hdr1:#161411;--hdr2:#100f0d;--card1:#16140f;--card2:#110f0d;--orb1:#2a241b;--orb2:#151310;--toast:#1d1a16;--knob:#f4ead8;--chk1:#24211d;--chk2:#1a1815;--film:#090807;--warn:#f0955c;--warn-soft:#2a1b11;--ok:#7fcf94;--ctl:#71665a;--on:#d2b88e;--ring:#8f7c5c;--shc:rgba(0,0,0,.4);--sh1:0 1px 2px var(--shc),0 1px 3px var(--shc);--sh2:0 24px 50px -18px rgba(0,0,0,.75),0 4px 12px -4px rgba(0,0,0,.45)}}
+@supports not (color:light-dark(#000,#fff)){:root,:root[data-theme]{color-scheme:light!important}:root #themeBtn{display:none}.hero{--bg:#0c0b0a;--panel:#131210;--field:#1c1a17;--raise:#29251f;--line:#2a2620;--line2:#3d372f;--hair:rgba(210,184,142,.2);--ink:#efe8dc;--mute:#a59c8e;--strong:#efe1c4;--wm:#eadbbf;--acc:#d2b88e;--acc-h:#e2cba4;--acc-ink:#dcc49c;--acc-soft:#251f17;/* main buttons: champagne gold, a little deeper on cream */;--g1:#f0e2c5;--g2:#d5ba8e;--g3:#b9985f;--g1h:#f8eed9;--g2h:#e0c79d;--g3h:#c6a66f;--gold:linear-gradient(180deg,var(--g1) 0%,var(--g2) 52%,var(--g3) 100%);--gold-h:linear-gradient(180deg,var(--g1h) 0%,var(--g2h) 52%,var(--g3h) 100%);--hdr1:#161411;--hdr2:#100f0d;--card1:#16140f;--card2:#110f0d;--orb1:#2a241b;--orb2:#151310;--toast:#1d1a16;--knob:#f4ead8;--knob-on:#1b150c;--chk1:#24211d;--chk2:#1a1815;--film:#090807;--warn:#f0955c;--warn-soft:#2a1b11;--ok:#7fcf94;--ctl:#71665a;--on:#d2b88e;--ring:#8f7c5c;--shc:rgba(0,0,0,.4);--sh1:0 1px 2px var(--shc),0 1px 3px var(--shc);--sh2:0 24px 50px -18px rgba(0,0,0,.75),0 4px 12px -4px rgba(0,0,0,.45)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* the V mark: champagne on black, deeper antique gold on cream */
 #mvG .s1{stop-color:#d9bd85;stop-color:light-dark(#d9bd85,#f7ecd6)}#mvG .s2{stop-color:#a8844b;stop-color:light-dark(#a8844b,#cdb185)}#mvG .s3{stop-color:#e2c690;stop-color:light-dark(#e2c690,#f9eedb)}#mvG .s4{stop-color:#8c6a33;stop-color:light-dark(#8c6a33,#b0915f)}#mvG .s5{stop-color:#c19f62;stop-color:light-dark(#c19f62,#e2cca3)}
@@ -76,7 +78,7 @@
 html,body{height:100%}
 html{scrollbar-color:var(--line2) transparent}
 ::selection{background:color-mix(in srgb,var(--acc) 34%,transparent)}
-body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 Inter,system-ui,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 Inter,system-ui,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 .hero h1,.tool b,.facts b,.st b,.empty b,#uEmpty b,#sEmpty b,summary{font-family:var(--serif);font-variant-numeric:lining-nums}
 button{font:inherit;font-size:14px;font-weight:500;letter-spacing:.01em;min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;
  transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .12s,filter .15s}
@@ -89,7 +91,7 @@ button.pri{background:var(--gold) border-box;border-color:transparent;color:#1b1
 button.pri:hover{background:var(--gold-h) border-box;border-color:transparent}
 button.pri:active{filter:brightness(.96)}
 button.pri:disabled:hover{background:var(--gold) border-box}
-button[aria-pressed=true]{border-color:var(--acc);color:var(--acc-ink);background:var(--acc-soft)}
+button[aria-pressed=true]{border-color:var(--ring);color:var(--acc-ink);background:var(--acc-soft)}
 select,input[type=number]{font:inherit;font-size:16px;min-height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--ctl);background:var(--panel);color:var(--ink);transition:border-color .15s,box-shadow .15s}
 select:focus-visible,input[type=number]:focus-visible{outline:2px solid var(--acc-ink);outline-offset:1px;border-color:var(--acc-ink)}
 input[type=color]{width:44px;height:38px;padding:3px;border:1px solid var(--ctl);border-radius:9px;background:var(--panel);cursor:pointer;flex:none}
@@ -129,7 +131,7 @@ claude-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;paddin
 .thumb{position:absolute;left:0;top:0;z-index:-1;width:0;height:0;border-radius:8px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--ring),0 1px 3px var(--shc);opacity:0;pointer-events:none;
  transition:transform .3s var(--ease),width .3s var(--ease),height .3s var(--ease),opacity .2s}
 .seg button,.modes label{transition:color .2s,background-color .18s,transform .12s}
-.thumbs .seg button[aria-pressed=true],.thumbs .modes label:has(input:checked){background:transparent;box-shadow:none}
+.thumbs .seg button[aria-pressed=true],.thumbs .modes label.on{background:transparent;box-shadow:none}
 .seg button:active,.modes label:active{transform:scale(.96)}
 /* option panels open and close smoothly instead of jumping */
 .fold{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .3s var(--ease),opacity .25s}
@@ -138,7 +140,7 @@ claude-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;paddin
 @media(prefers-reduced-motion:reduce){.thumb,.fold,.fold.shut,.seg button,.modes label,.tool,.tog input,.tog input::before{transition:none}}
 
 main{flex:1;min-height:0;display:grid;grid-template-columns:360px minmax(0,1fr)}
-aside{overflow-y:auto;scroll-padding-bottom:210px;background:var(--panel);border-right:1px solid var(--line);padding:0 18px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+aside{overflow-y:auto;scroll-padding-bottom:calc(var(--footH,210px) + 16px);background:var(--panel);border-right:1px solid var(--line);padding:0 18px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 details{border-bottom:1px solid var(--line);padding-bottom:14px}
 summary{font-size:19px;font-weight:600;padding:16px 0 8px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;letter-spacing:-.005em}
 summary::-webkit-details-marker{display:none}
@@ -153,10 +155,10 @@ summary:hover::after{border-color:var(--ink)}
 .rng output{font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--field);border-radius:6px;padding:0 7px;line-height:22px}
 /* checkboxes look like switches */
 .tog{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px;font-weight:500;cursor:pointer;border-radius:8px}
-.tog input{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:36px;height:20px;margin:0;border-radius:999px;background:var(--ctl);cursor:pointer;transition:background-color .2s}
-.tog input::before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--knob);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .22s var(--ease)}
-.tog input:checked{background:var(--on)}
-.tog input:checked::before{transform:translateX(16px)}
+.tog input{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:36px;height:20px;margin:0;border-radius:999px;background:var(--field);box-shadow:inset 0 0 0 1.5px var(--ctl);cursor:pointer;transition:background-color .2s,box-shadow .2s}
+.tog input::before{content:"";position:absolute;top:4px;left:4px;width:12px;height:12px;border-radius:50%;background:var(--ctl);transition:transform .22s var(--ease),width .22s var(--ease),height .22s var(--ease),top .22s var(--ease),left .22s var(--ease),background-color .2s}
+.tog input:checked{background:var(--on);box-shadow:none}
+.tog input:checked::before{top:2px;left:2px;width:16px;height:16px;background:var(--knob-on);box-shadow:0 1px 2px rgba(0,0,0,.35);transform:translateX(16px)}
 .tog input:disabled{opacity:.45;cursor:default}
 .hint{color:var(--mute);font-size:13px;margin:6px 0;line-height:1.5}
 .hint.warn{color:var(--warn)}
@@ -164,15 +166,15 @@ summary:hover::after{border-color:var(--ink)}
 #sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #sw button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.2);background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 #sw button:hover{background:var(--c);transform:scale(1.08)}
-#sw button[aria-pressed=true]{outline:2px solid var(--acc-ink);outline-offset:2px}
+#sw button[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 2px var(--panel),0 0 0 4px var(--ring)}#sw button:focus-visible{outline:2px solid var(--acc-ink);outline-offset:5px}
 #chips,#uChips,#gChips{display:flex;flex-wrap:wrap;gap:6px}
 #chips button,#uChips button,#gChips button{min-height:32px;padding:0 11px;font-size:13px;font-weight:500;border-radius:999px}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:2px;padding:3px;border-radius:11px;background:var(--field);border:1px solid var(--line);margin:6px 0}
 .modes label{display:grid;place-items:center;min-height:36px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;text-align:center;padding:2px 6px;color:var(--mute)}
-.modes label:hover,.modes label:has(input:checked){color:var(--ink)}
+.modes label:hover,.modes label.on{color:var(--ink)}
 .modes input{position:absolute;opacity:0;pointer-events:none}
-.modes label:has(input:checked){background:var(--raise);box-shadow:inset 0 0 0 1px var(--ring),var(--sh1)}
-.modes label:has(input:focus-visible){outline:2px solid var(--acc-ink)}
+.modes label.on{background:var(--raise);box-shadow:inset 0 0 0 1px var(--ring),var(--sh1)}
+.modes label:has(input:focus-visible){outline:2px solid var(--acc-ink)}@supports not selector(:has(a)){.modes label:focus-within{outline:2px solid var(--acc-ink)}}
 #hist{display:block;width:100%;height:90px;color:var(--ink);accent-color:var(--acc);background:var(--field);border:1px solid var(--line);border-radius:9px;cursor:ew-resize;touch-action:none}
 .axis{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:2px}
 /* width × height in cm */
@@ -204,14 +206,19 @@ summary:hover::after{border-color:var(--ink)}
 .foot .more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.foot .more.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .foot .more button{padding:0 6px;font-size:13px;font-weight:500}
 #expHint{margin:0;font-size:12px}
+/* short screens (phones held sideways, zoomed-in pages): the export bar stays at the end of the panel instead of covering it */
+@media(max-height:600px){.foot{position:static;box-shadow:none}}
 .wide{width:100%;margin:4px 0 8px}
 .hint a{color:var(--acc-ink)}
 /* AI upscale tab */
 .uwork{display:flex;flex-direction:column;min-height:0}
 .ubar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
-#ustage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;outline:0;
+#ustage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;
  background:repeating-conic-gradient(var(--chk1) 0 25%,var(--chk2) 0 50%) 0 0/20px 20px}
 #ustage.grabbing{cursor:grabbing}
+#ustage:focus-visible{outline:0}#ustage:focus-visible::after{content:"";position:absolute;inset:0;z-index:3;border:3px solid var(--acc-ink);pointer-events:none}
+#split:focus-visible,#usplit:focus-visible{outline:0}
+#split:focus-visible i,#usplit:focus-visible i{box-shadow:0 0 0 2px #1b150c,0 0 0 5px #fff,0 2px 10px rgba(0,0,0,.45)}
 #ucv{position:absolute;inset:0;width:100%;height:100%}
 #usplit{position:absolute;top:0;bottom:0;left:50%;width:0;z-index:2;touch-action:none}
 #usplit::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
@@ -250,7 +257,7 @@ background-size:5px 5px;background-position:0 0,2.5px 2.5px}
 #split i{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.45);display:grid;place-items:center;font:700 16px/1 Inter,sans-serif;font-style:normal;cursor:ew-resize}
 .tag{position:absolute;top:8px;z-index:2;padding:4px 10px;border-radius:7px;background:rgba(12,11,10,.8);color:#fff;font-size:13px;font-weight:600}
 .tag.l{left:8px}.tag.r{right:8px}
-#tip{position:absolute;top:66px;left:50%;transform:translateX(-50%);z-index:3;background:var(--gold);color:#1b150c;padding:8px 14px;border-radius:9px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
+#tip{position:absolute;top:66px;left:50%;transform:translateX(-50%);z-index:3;background:var(--gold);color:#1b150c;padding:8px 14px;border-radius:9px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100% - 24px);text-align:center}
 .bar{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;min-height:38px;padding:6px 16px;font-size:13px;background:var(--panel);border-top:1px solid var(--line);color:var(--mute);font-variant-numeric:tabular-nums}
 .bar .keys{margin-left:auto}
 #busy{color:var(--acc-ink);font-weight:600}
@@ -258,8 +265,8 @@ background-size:5px 5px;background-position:0 0,2.5px 2.5px}
 #lpc{display:block;width:180px;height:180px;border-radius:8px}
 #lpInfo{font-size:13px;line-height:1.35;padding:6px 2px 0;width:180px}
 #drop{position:fixed;inset:10px;z-index:10;border:2px dashed var(--acc);border-radius:18px;background:color-mix(in srgb,var(--bg) 78%,transparent);display:grid;place-items:center;font:600 34px var(--serif);color:var(--ink);pointer-events:none}
-#toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);z-index:11;display:flex;align-items:center;gap:12px;background:var(--toast);color:var(--ink);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);padding:8px 10px 8px 16px;border-radius:10px;font-size:14px;max-width:min(92vw,560px);box-shadow:var(--sh2)}
-#toast button{min-height:32px;padding:0 10px;font-size:13px;background:transparent;color:var(--acc-ink);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+#toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);z-index:11;display:flex;align-items:center;gap:12px;background:var(--toast);color:var(--ink);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);padding:8px 10px 8px 16px;border-radius:10px;font-size:14px;width:max-content;max-width:min(92vw,560px);box-shadow:var(--sh2)}
+#toast button{flex:none;white-space:nowrap;min-height:32px;padding:0 10px;font-size:13px;background:transparent;color:var(--acc-ink);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
 #toast button:hover{background:var(--acc-soft)}
 body:not([data-mode=sep]) .sep-only,body:not([data-mode=gang]) .gang-only,body:not([data-mode=up]) .up-only,body:not([data-mode=home]) .home-only{display:none!important}
 /* undo/redo keep their place in every tab so the header never changes size when switching */
@@ -315,6 +322,8 @@ body[data-mode=up] #histGrp,body[data-mode=home] #histGrp{visibility:hidden}
 .lead{font-size:16.5px;line-height:1.7;color:#bcb2a2;margin:0 0 34px;max-width:500px;text-wrap:pretty}
 .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;border-radius:6px}
+#hResume{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hnote{margin:16px 0 0;max-width:480px;color:#bcb2a2;font-size:13px;line-height:1.55}
 .trust{display:flex;flex-wrap:wrap;gap:6px 18px;margin:26px 0 0;padding:0;list-style:none;color:var(--mute);font-size:13px}
 .trust li{display:flex;align-items:center;gap:8px}
 .trust li::before{content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--acc)}
@@ -343,9 +352,19 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
 .hfoot p{margin:0}.hfoot .copy{max-width:560px;line-height:1.6}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){summary::after,#sw button,button{transition:none}#sw button:hover,.seg button:active,.modes label:active,.tool:hover{transform:none}}
+@media(forced-colors:active){
+ .tog input{box-shadow:none;border:1px solid CanvasText}
+ .tog input::before{forced-color-adjust:none;background:CanvasText}
+ .tog input:checked{forced-color-adjust:none;background:Highlight;border-color:Highlight}
+ .tog input:checked::before{background:HighlightText}
+ input[type=range]{-webkit-appearance:auto;appearance:auto}
+ .thumb{display:none}
+ .seg button[aria-pressed=true],.modes label.on,button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}
+ #sw button,#split i,#usplit i{forced-color-adjust:none}
+}
 [hidden]{display:none!important}
 @media(max-width:900px){
- html,body{height:auto}body{overflow:auto}html{scroll-padding-bottom:210px}
+ html,body{height:auto}body{overflow:auto}html{scroll-padding-bottom:calc(var(--footH,210px) + 16px)}
  main{grid-template-columns:minmax(0,1fr)}
  .work{order:-1;height:66vh}
  .gwork{order:-1;height:70vh}
@@ -353,10 +372,10 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
  aside{border-right:0;overflow:visible}
  .brand span,.bar .keys{display:none}
  claude-header{padding:8px 12px}
- #toast{bottom:auto;top:12px}
+ #toast{bottom:auto;top:calc(var(--hdrH,110px) + 8px)}
  #home{overflow:visible}
  .hero{display:block;min-height:0;background:var(--bg)}
- .hero::before{content:"";display:block;aspect-ratio:3/2;max-height:56vh;margin:0 auto;background:linear-gradient(0deg,var(--bg) 2%,rgba(12,11,10,0) 45%),url(assets/banner.webp) 80% 50%/cover no-repeat}
+ .hero::before{content:"";display:block;aspect-ratio:3/2;max-height:56vh;margin:0 auto;background:linear-gradient(0deg,var(--bg) 2%,rgba(12,11,10,0) 45%),url(assets/banner-m.jpg) 50% 50%/cover no-repeat}
  .hero-in{position:relative;margin-top:-56px;padding:0 20px 44px}
  .hero h1{font-size:clamp(36px,9vw,48px)}
  button.big{flex:1 1 200px}
@@ -411,6 +430,7 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
     <h1>Chuẩn bị file in DTF &amp; DTG <em>chỉ trong vài giây</em></h1>
     <p class="lead">Xóa nền, đổi vùng mờ thành chấm halftone, tạo lót trắng, phóng ảnh bằng AI và xếp gang sheet tiết kiệm film. Tất cả chạy ngay trên trình duyệt.</p>
     <div class="cta"><button class="pri big" id="hOpen">Mở ảnh để bắt đầu</button><button class="big" id="hResume" hidden>Làm tiếp</button></div>
+    <p class="hnote" id="hNote" hidden>Bài đang làm được tự lưu trong trình duyệt này. Muốn giữ lâu hoặc mở trên máy khác, hãy bấm Lưu dự án ở thanh trên cùng.</p>
     <ul class="trust"><li>Miễn phí</li><li>Không cần tài khoản</li><li>Ảnh không rời máy bạn</li></ul>
    </div>
   </div>
@@ -434,6 +454,7 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
 </section>
 
 <aside id="sPanel" class="sep-only">
+  <h1 class="sr">Tách màu</h1>
   <details open>
     <summary>Ảnh thiết kế</summary>
     <div class="row"><button class="pri" id="open">Mở ảnh…</button></div>
@@ -444,7 +465,7 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
   <details open id="advice">
     <summary>Phân tích &amp; gợi ý <span class="badge" id="nWarn" hidden></span></summary>
     <button class="pri wide" id="autoBtn">Auto · chọn thông số đẹp nhất</button>
-    <div class="ready" id="ready" tabindex="-1"><span id="readyTxt">Đang phân tích…</span><button id="fixAll" hidden>Sửa tất cả</button></div>
+    <div class="ready" id="ready" tabindex="-1"><span id="readyTxt">Đang phân tích…</span><button id="fixAll" hidden>Tự sửa</button></div>
     <ul id="tips"></ul>
   </details>
 
@@ -468,13 +489,13 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
     <label class="tog"><input type="checkbox" id="ko" checked> Xóa nền theo màu (Color to Alpha)</label>
     <div class="row">
       <input type="color" id="bg" value="#000000" aria-label="Màu nền cần xóa">
-      <button id="pick" aria-pressed="false" title="Eyedropper: bấm vào nền trên ảnh">Hút màu</button><button id="auto">Tự nhận nền</button><button id="useShirt">Xóa màu áo</button>
+      <button id="pick" aria-pressed="false" title="Eyedropper: bấm vào nền trên ảnh">Hút màu</button><button id="auto">Tự nhận nền</button><button id="useShirt">Xóa nền trùng màu áo</button>
     </div>
     <p class="hint">Màu nền được đổi thành alpha (độ trong): hộp nền biến mất, còn quầng sáng và bóng mờ chuyển thành chấm in được.</p>
     <div class="lbl">Ảnh chụp, nền nhiều màu</div>
     <div class="row"><button id="aiBtn">Xóa nền bằng AI</button><label class="tog" id="aiTogL" hidden><input type="checkbox" id="ai"> Dùng nền AI</label></div>
     <div id="aiProg" hidden><div class="meter" id="aiMeter"><i id="aiBar"></i></div><div class="row"><span class="hint" id="aiMsg"></span><button id="aiStop">Hủy</button></div></div>
-    <p class="hint">AI chạy ngay trên máy bạn, ảnh không gửi đi đâu. Lần đầu cần tải mô hình 44–88 MB, các lần sau dùng lại. Mô hình mở ormbg, giấy phép Apache 2.0.</p>
+    <p class="hint">AI chạy ngay trên máy bạn, ảnh không gửi đi đâu. Lần đầu cần tải mô hình 44–88 MB, các lần sau dùng lại. Dùng mô hình mã nguồn mở ORMBG, giấy phép Apache 2.0.</p>
   </details>
 
   <details open>
@@ -539,12 +560,13 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
       <button id="expBase" title="PNG lớp trắng tách riêng">PNG lót trắng</button>
       <button id="expMock" title="Ảnh JPG trên màu áo để gửi khách duyệt">Mockup JPG</button>
     </div>
-    <p class="hint" id="expHint">Gửi qua Zalo, Messenger hãy gửi dạng File. Gửi dạng Ảnh sẽ bị đổi sang JPG và mất nền trong.</p>
+    <p class="hint" id="expHint">Gửi qua Zalo, Messenger hãy chọn gửi dạng File để giữ nền trong.</p>
     <button id="toGang" title="Thêm thiết kế đã tách vào gang sheet">Đưa vào gang sheet →</button>
   </div>
 </aside>
 
 <aside id="uPanel" class="up-only">
+  <h1 class="sr">Phóng ảnh AI</h1>
   <details open>
     <summary>Ảnh cần phóng</summary>
     <div class="row"><button class="pri" id="uOpen">Mở ảnh…</button></div>
@@ -579,11 +601,12 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
   <div class="foot">
     <button class="pri" id="upDl" disabled>Tải PNG đã phóng</button>
     <button id="upToSep" disabled>Dùng ảnh này để tách màu →</button>
-    <p class="hint" id="upDlHint">Gửi qua Zalo, Messenger hãy gửi dạng File để giữ nguyên chất lượng.</p>
+    <p class="hint" id="upDlHint">Gửi qua Zalo, Messenger hãy chọn gửi dạng File để giữ nguyên chất lượng.</p>
   </div>
 </aside>
 
 <aside id="gPanel" class="gang-only">
+  <h1 class="sr">Gang sheet</h1>
   <details open>
     <summary>Khổ film</summary>
     <div id="gChips"></div>
@@ -622,16 +645,16 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
 
 <section class="uwork up-only">
   <div class="ubar">
-    <div class="seg" id="uViews" role="group" aria-label="Chế độ xem"><button data-u="split" aria-pressed="true" title="Phím 1">So sánh</button><button data-u="orig" aria-pressed="false" title="Phím 2 · giữ Space để xem nhanh">Gốc</button><button data-u="ai" aria-pressed="false" title="Phím 3">AI</button></div>
+    <div class="seg" id="uViews" role="group" aria-label="Chế độ xem"><button data-u="orig" aria-pressed="false" title="Phím 1 · giữ Space để xem nhanh">Gốc</button><button data-u="ai" aria-pressed="false" title="Phím 2">AI</button><button data-u="split" aria-pressed="true" title="Phím 3">So sánh</button></div>
     <div class="grp" role="group" aria-label="Thu phóng"><button id="uZOut" aria-label="Thu nhỏ">−</button><span id="uZv">100%</span><button id="uZIn" aria-label="Phóng to">+</button><button id="uFit" title="Phím 0">Vừa khung</button><button id="u100" title="Phím 9 · mỗi điểm ảnh AI bằng một điểm màn hình">Xem 100%</button></div>
   </div>
-  <div id="ustage" tabindex="0" aria-label="So sánh ảnh gốc và ảnh AI: kéo vạch trắng để so, kéo ảnh để di chuyển, cuộn chuột để phóng to">
+  <div id="ustage" tabindex="0" role="group" aria-label="Khung xem ảnh: mũi tên để di chuyển ảnh, phím + và − để phóng to thu nhỏ, phím 0 để vừa khung">
     <canvas id="ucv"></canvas>
     <span class="utag l" id="uTagL">Gốc</span><span class="utag r" id="uTagR">AI</span>
-    <div id="usplit"><i aria-hidden="true">↔</i></div>
+    <div id="usplit" tabindex="0" role="slider" aria-label="Vạch so sánh ảnh gốc và ảnh AI" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% ảnh gốc"><i aria-hidden="true">↔</i></div>
     <div id="uEmpty"><span class="eico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="m20 4-7 7"/><path d="M10 20H4v-6"/><path d="m4 20 7-7"/></svg></span><b>Phóng ảnh bằng AI</b><p>Kéo thả ảnh vào đây hoặc bấm Mở ảnh. Ảnh nhỏ, mờ, vỡ hạt sẽ được AI vẽ lại cho đủ nét, ra đúng kích thước in bạn nhập theo cm.</p><div class="row"><button class="pri" id="uOpen2">Mở ảnh…</button></div></div>
   </div>
-  <div class="bar"><span id="uStat">Chưa có ảnh</span><span class="keys">Kéo vạch trắng để so sánh · Cuộn chuột để phóng to · Kéo ảnh để di chuyển</span></div>
+  <div class="bar"><span id="uStat">Chưa có ảnh</span><span class="keys">Kéo hoặc bấm để dời vạch so sánh · Cuộn chuột để phóng to · Kéo ảnh để di chuyển</span></div>
 </section>
 
 <section class="work sep-only">
@@ -643,13 +666,13 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
       <button id="zOut" aria-label="Thu nhỏ">−</button><span id="zv">100%</span><button id="zIn" aria-label="Phóng to">+</button><button id="zFit" title="Phím 0">Vừa khung</button><button id="lupeBtn" aria-pressed="true" title="Phím L">Kính lúp</button>
     </div>
   </div>
-  <div id="tip" hidden>Click vào ảnh để lấy màu nền · Esc để hủy</div>
+  <div id="tip" hidden>Bấm vào nền trên ảnh để lấy màu · bấm lại Hút màu để hủy</div>
   <div id="stage" data-view="res">
     <div id="sEmpty" hidden><span class="eico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span><b>Tách màu cho file in</b><p>Kéo thả ảnh vào đây, dán (Ctrl+V) hoặc bấm Mở ảnh. Nền được xóa tự động, vùng mờ đổi thành chấm halftone, kèm lớp lót trắng sẵn để in.</p><div class="row"><button class="pri" id="sOpen2">Mở ảnh…</button></div></div>
     <div id="box">
       <canvas id="cvO"></canvas><canvas id="cvR"></canvas><canvas id="cvB"></canvas>
       <span class="tag l">Gốc</span><span class="tag r">Sau tách</span>
-      <div id="split"><i aria-hidden="true">↔</i></div>
+      <div id="split" tabindex="0" role="slider" aria-label="Vạch so sánh ảnh gốc và ảnh sau tách" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50% ảnh gốc"><i aria-hidden="true">↔</i></div>
     </div>
   </div>
   <div class="bar"><span id="busy" hidden>Đang xử lý…</span><span id="stat">Đang khởi động…</span><span class="keys">Giữ Space xem gốc · Ctrl + cuộn để phóng</span></div>
@@ -1105,8 +1128,8 @@ function renderTips(){const ae=document.activeElement,lost=!!ae&&($('tips').cont
   const nw=L.filter(x=>x.k==='warn').length,na=L.filter(x=>x.auto&&x.a).length;
   $('nWarn').hidden=!nw;$('nWarn').textContent=nw;
   $('ready').className='ready'+(!img?' none':nw?' bad':'');
-  $('readyTxt').textContent=!img?'Chưa có ảnh':nw?`Còn ${nw} điểm nên sửa trước khi in`:'Sẵn sàng in';
-  $('fixAll').hidden=!na;$('fixAll').textContent=na>1?`Sửa ${na} lỗi`:'Sửa ngay';
+  $('readyTxt').textContent=!img?'Chưa có ảnh':nw?`Còn ${nw} lỗi nên sửa trước khi in`:'Sẵn sàng in';
+  $('fixAll').hidden=!na;$('fixAll').textContent=`Tự sửa ${na} lỗi`;
 });if(lost&&(!document.activeElement||document.activeElement===document.body))$('ready').focus({preventScroll:true});}
 function applySet(set,label){
   const was=cur;setParams({...params(),...set});afterSet();remember();
@@ -1244,45 +1267,55 @@ async function saveProject(){
 let loadSeq=0;
 /* project files carry data: URLs; the autosave hands over blob: URLs of its own */
 const okSrc=s=>okUrl(s)||typeof s==='string'&&s.startsWith('blob:');
-async function openProject(o,restore){
-  const seq=++loadSeq;
-  /* decode everything first, so a broken part leaves the current work as it was */
+async function openProject(o,rs){
+  /* rs is set for the start-up restore: it keeps the load number from before it read the saved work,
+     so an image the visitor opens meanwhile wins the Tách màu part */
+  const restore=!!rs,seq=restore?rs.seq:++loadSeq,miss=[];
+  /* every part is decoded on its own: a broken one is reported and skipped, the rest still opens */
+  const get=async(src,what)=>{try{const im=await loadImg(src);if(!im.width||!im.height)throw new Error('size');return im;}catch(e){miss.push(what);return null;}};
   let im=null,upC=null,maskC=null,gl=null;
-  if(okSrc(o.image)){
-    im=await loadImg(o.image);if(!im.width||!im.height)throw new Error('size');
-    if(o.up&&okSrc(o.up.image))upC=toCanvas(await loadImg(o.up.image));
-    if(okSrc(o.mask))maskC=toCanvas(await loadImg(o.mask));
+  if(okSrc(o.image)&&(im=await get(o.image,'ảnh thiết kế'))){
+    if(o.up&&okSrc(o.up.image)){const u=await get(o.up.image,'ảnh đã phóng AI');if(u)upC=toCanvas(u);}
+    if(okSrc(o.mask)){const m=await get(o.mask,'lớp xóa nền AI');if(m)maskC=toCanvas(m);}
   }
-  if(o.gang&&Array.isArray(o.gang.items))gl=await decodeGang(o.gang);
-  if(seq!==loadSeq)return false;
+  if(o.gang&&Array.isArray(o.gang.items))gl=await decodeGang(o.gang,miss);
+  if(seq!==loadSeq){if(!restore)return null;im=null;}
+  /* a restored gang sheet only fills an empty one: designs added while it loaded are kept */
+  if(gl&&(!gl.size||restore&&G.items.length))gl=null;
   if(im){
     img=im;name=clean(o.name||'du-an')||'du-an';upReset();aiReset();
     if(upC){upImg=upC;upK=+o.up.k||0;upKey=String(o.up.key||'');}
     if(maskC)aiSetMask(maskC);
     const r=[...document.querySelectorAll('input[name=upk]')].find(x=>x.value===String(o.upk));if(r)r.checked=true;
     const st={...(o.settings||{})};if(!upImg)st.up=false;if(!aiImg)st.ai=false;
-    dirty=false;setParams(st);prepare(false);info=analyze(gO.getImageData(0,0,W,H));renderTips();remember();
+    /* the border check reuses the pixels prepare() already read instead of copying the whole canvas again */
+    dirty=false;setParams(st);prepare(false);info=analyze(pendingSrc||gO.getImageData(0,0,W,H));renderTips();remember();
   }
   if(gl)applyGang(o.gang,gl,restore);
-  if(restore)return true;
+  const res={sep:!!im,gang:gl?G.items.length:0,miss};
+  if(restore)return res;
+  const bad=miss.length?` Không đọc được: ${miss.join(', ')}.`:'';
+  if(!im&&!gl){toast('Không đọc được file này.'+bad);return res;}
   if(!im&&mode!=='gang')setMode('gang');
-  toast('Đã mở dự án '+(im?name:'gang sheet'));
+  toast('Đã mở dự án '+(im?name:'gang sheet')+'.'+bad);
   if(im)asSaveSep(async()=>{const bl=s=>fetch(s).then(r=>r.blob());return{name,img:await bl(o.image),mask:maskC?await bl(o.mask):null,up:upC?{blob:await bl(o.up.image),k:upK,key:upKey}:null};});
-  return true;
+  return res;
 }
-async function decodeGang(g){
-  const L2=new Map();
+async function decodeGang(g,miss){
+  const L2=new Map();let bad=0;
   for(const e of g.lib||[]){
     if(!okSrc(e.src)||!Number.isFinite(+e.id))continue;
-    const c=toCanvas(await loadImg(e.src));
+    let c;try{const im=await loadImg(e.src);if(!im.width||!im.height)throw new Error('size');c=toCanvas(im);}catch(err){bad++;continue;}
     L2.set(+e.id,{src:c,thumb:thumbOf(c),pxW:c.width,pxH:c.height,name:clean(e.name||'thiet-ke')||'thiet-ke',lpi:+e.lpi||0,w0:+e.w0||Math.round(c.width/300*254)/100});
   }
+  if(bad&&miss)miss.push(`${bad} thiết kế gang sheet`);
   return L2;
 }
 function applyGang(g,L2,restore){
   lib.clear();for(const [k,v] of L2)lib.set(k,v);
-  /* designs from a project file get saved again under their ids; restored ones are already saved */
-  if(!restore)AS.glib.clear();
+  /* a new set of designs: restored ones are already saved, ones from a project file are saved again under their ids,
+     and a save still encoding the old designs is dropped (gen) */
+  AS.gen++;AS.glib=restore?new Set(L2.keys()):new Set();
   G.items=g.items.filter(it=>lib.has(+it.id)).map(it=>({id:+it.id,wcm:+it.wcm||lib.get(+it.id).w0,qty:Math.max(0,+it.qty||0)}));
   G.sheets=(g.sheets||[]).map(sh=>({len:+sh.len||0,pl:(sh.pl||[]).filter(p=>lib.has(+p.id)).map(p=>({id:+p.id,rot:!!p.rot,x:+p.x||0,y:+p.y||0}))})).filter(sh=>sh.pl.length);
   G.seq=Math.max(0,...lib.keys());G.manual=!!g.manual;G.skip=(g.skip||[]).filter(id=>lib.has(+id)).map(Number);G.sel=null;G.hl=0;G.seeded=true;
@@ -1312,63 +1345,110 @@ async function loadFile(f){
 }
 
 /* ---------- autosave: the open design, its AI layers and the gang sheet survive a reload or a closed tab ----------
-   Kept in this browser only (IndexedDB). Settings already live in localStorage. */
-const AS={db:null,ok:true,pending:0,gt:0,gWait:false,sep:{},glib:new Set(),off:false};
+   Kept in this browser only (IndexedDB). Settings already live in localStorage.
+   - Only one tab saves (Web Locks): a second tab says so and saves nothing, so two tabs never overwrite each other.
+   - Writes wait until the saved work has been brought back, then run one after another, in order.
+   - Each write reads the work as it is when it runs, so a write asked for during the restore saves the restored work. */
+const AS={db:null,q:null,go:null,pending:0,fail:new Set(),gDirty:false,gt:0,gen:0,sep:{},glib:new Set(),off:false,owner:null,stuck:false,warned:false,pst:false,keepGang:false};
+AS.q=new Promise(r=>{AS.go=r;});
 function asDb(){
   if(!AS.db){
-    AS.db=new Promise((res,rej)=>{try{const q=indexedDB.open('maisonv',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}catch(e){rej(e);}});
-    AS.db.catch(()=>{AS.ok=false;});
+    AS.db=new Promise((res,rej)=>{try{const q=indexedDB.open('maisonv',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');
+      q.onsuccess=()=>{const db=q.result;db.onclose=db.onversionchange=()=>{try{db.close();}catch(e){}AS.db=null;};res(db);};
+      q.onerror=()=>rej(q.error);q.onblocked=()=>rej(new Error('blocked'));}catch(e){rej(e);}});
+    /* a failed or closed connection is opened again on the next write */
+    AS.db.catch(()=>{AS.db=null;});
   }
   return AS.db;
 }
 async function asTx(m,fn){const db=await asDb();return new Promise((res,rej)=>{const tx=db.transaction('kv',m),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=tx.onabort=()=>rej(tx.error);});}
 const asGet=k=>asTx('readonly',st=>st.get(k));
-async function asRun(fn){if(AS.off)return;AS.pending++;try{await fn();AS.ok=true;}catch(e){AS.ok=false;}finally{AS.pending--;}}
+/* ask the browser to keep this site's data (iPhones otherwise clear it after about a week without a visit);
+   skipped on Firefox, which would show a permission prompt for it */
+function asPersist(){if(AS.pst)return;AS.pst=true;try{if(navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent))navigator.storage.persist().catch(()=>{});}catch(e){}}
+function asRun(key,fn){
+  if(AS.off||AS.owner===false||AS.stuck)return;
+  AS.pending++;
+  AS.q=AS.q.then(async()=>{
+    if(AS.off)return;
+    try{await fn();AS.fail.delete(key);asPersist();}
+    catch(e){AS.fail.add(key);if(!AS.warned){AS.warned=true;toast('Trình duyệt không cho tự lưu bài đang làm (bộ nhớ đầy hoặc đang ở chế độ ẩn danh). Hãy bấm Lưu dự án để giữ bài.',{l:'Lưu dự án',f:saveProject});}}
+  }).finally(()=>{AS.pending--;});
+}
 /* the Tách màu record: name, original file, AI mask, upscaled image; part may be a function that encodes first */
 function asSaveSep(part){
   const im0=img;
-  asRun(async()=>{const p=typeof part==='function'?await part():part;if(img!==im0)return;Object.assign(AS.sep,p);await asTx('readwrite',st=>st.put({...AS.sep,upk:upKv()},'sep'));});
+  asRun('sep',async()=>{const p=typeof part==='function'?await part():part;if(img!==im0)return;Object.assign(AS.sep,p);await asTx('readwrite',st=>st.put({...AS.sep,upk:upKv()},'sep'));});
 }
 /* the gang sheet record is written shortly after the last change; each design's PNG is written once */
-function asGangSoon(){if(AS.off)return;clearTimeout(AS.gt);AS.gWait=true;AS.gt=setTimeout(asGangNow,700);}
+function asGangSoon(){if(AS.off||AS.owner===false)return;clearTimeout(AS.gt);AS.gDirty=true;AS.gt=setTimeout(asGangNow,700);}
 function asGangNow(){
-  clearTimeout(AS.gt);if(!AS.gWait)return;AS.gWait=false;
-  const ids=new Set(G.items.map(it=>it.id)),json=JSON.stringify({items:G.items,sheets:G.sheets,manual:G.manual,skip:G.skip,seq:G.seq,seeded:G.seeded});
-  asRun(async()=>{
-    for(const id of ids)if(!AS.glib.has(id)){const L=lib.get(id);if(!L)continue;const b=await blobOf(L.src);await asTx('readwrite',st=>st.put({id,name:L.name,lpi:L.lpi,w0:L.w0,blob:b},'g'+id));AS.glib.add(id);}
+  clearTimeout(AS.gt);if(!AS.gDirty)return;AS.gDirty=false;
+  asRun('gang',async()=>{
+    /* a saved gang sheet that could not be brought back is kept until this tab has designs of its own */
+    if(AS.keepGang&&!G.items.length)return;AS.keepGang=false;
+    const gen=AS.gen,ids=new Set(G.items.map(it=>it.id)),json=JSON.stringify({items:G.items,sheets:G.sheets,manual:G.manual,skip:G.skip,seq:G.seq,seeded:G.seeded});
+    for(const id of ids)if(!AS.glib.has(id)){
+      const L=lib.get(id);if(!L)continue;const b=await blobOf(L.src);if(gen!==AS.gen)return;
+      await asTx('readwrite',st=>st.put({id,name:L.name,lpi:L.lpi,w0:L.w0,blob:b},'g'+id));AS.glib.add(id);
+    }
+    if(gen!==AS.gen)return;
     const keys=await asTx('readonly',st=>st.getAllKeys());
     await asTx('readwrite',st=>{st.put(json,'gang');for(const k of keys)if(/^g\d+$/.test(k)&&!ids.has(+k.slice(1))){st.delete(k);AS.glib.delete(+k.slice(1));}});
   });
 }
-/* the home page offers "Làm tiếp" whenever there is a design or a gang sheet open */
+/* the home page offers "Làm tiếp" whenever there is a design or a gang sheet open; long file names are shortened */
 function resumeBtn(){
-  const b=$('hResume'),has=!!img||G.items.length>0;b.hidden=!has;if(!has)return;
-  b.textContent=`Làm tiếp “${img?name:'gang sheet'}”`;b.onclick=()=>setMode(img?'sep':'gang');
+  const b=$('hResume'),has=!!img||G.items.length>0;b.hidden=!has;$('hNote').hidden=!has||AS.owner!==true;if(!has)return;
+  const n=img?name:'gang sheet';b.textContent=`Làm tiếp “${n.length>24?n.slice(0,23)+'…':n}”`;b.title=n;b.onclick=()=>setMode(img?'sep':'gang');
 }
 async function asRestore(){
-  let sep=null,gj=null;
-  try{[sep,gj]=await Promise.all([asGet('sep'),asGet('gang')]);}catch(e){return;}
-  let gst=null;try{gst=gj?JSON.parse(gj):null;}catch(e){}
-  const hasImg=!!(sep&&sep.img),hasGang=!!(gst&&Array.isArray(gst.items)&&gst.items.length);
+  const seq0=loadSeq,urls=[],url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u;};
+  let sep=null,gst=null;
+  try{sep=await asGet('sep');}catch(e){}
+  try{const gj=await asGet('gang');gst=gj?JSON.parse(gj):null;}catch(e){}
+  const hasImg=!!(sep&&sep.img instanceof Blob),hasGang=!!(gst&&Array.isArray(gst.items)&&gst.items.length);
   if(!hasImg&&!hasGang)return;
-  const url=b=>URL.createObjectURL(b),o={name:sep&&sep.name,settings:params()};
+  const o={name:sep&&sep.name,settings:params()};
   if(hasImg){o.image=url(sep.img);o.upk=sep.upk;if(sep.mask)o.mask=url(sep.mask);if(sep.up&&sep.up.blob)o.up={image:url(sep.up.blob),k:sep.up.k,key:sep.up.key};}
+  let lost=0;
   if(hasGang){
     const recs=(await Promise.all(gst.items.map(it=>asGet('g'+it.id).catch(()=>null)))).filter(r=>r&&r.blob);
+    lost=gst.items.length-recs.length;
     o.gang={...gst,s:{...gs(),price:$('gPrice').value},lib:recs.map(r=>({id:r.id,name:r.name,lpi:r.lpi,w0:r.w0,src:url(r.blob)}))};
-    AS.glib=new Set(recs.map(r=>r.id));
   }
-  let ok=false;try{ok=await openProject(o,true);}catch(e){}
-  if(!ok){AS.glib.clear();return;}
-  if(hasImg)AS.sep={name:sep.name,img:sep.img,mask:sep.mask||null,up:sep.up||null};
-  resumeBtn();
-  toast(`Đã mở lại phần đang làm dở: ${img?name:'gang sheet'}`,{l:'Bắt đầu mới',f:asClear});
+  let r;try{r=await openProject(o,{seq:seq0});}finally{for(const u of urls)URL.revokeObjectURL(u);}
+  if(lost)r.miss.push(`${lost} thiết kế gang sheet`);
+  if(hasGang&&!r.gang&&!G.items.length)AS.keepGang=true;
+  if(r.sep)AS.sep={name:sep.name,img:sep.img,mask:aiMask?sep.mask:null,up:upImg?sep.up:null};
+  const bad=r.miss.length?` Không mở lại được: ${r.miss.join(', ')}.`:'';
+  if(r.sep||r.gang){resumeBtn();toast(`Đã mở lại phần đang làm dở: ${img?name:'gang sheet'}.`+bad,{l:'Bắt đầu mới',f:asClear});}
+  else if(r.miss.length)toast(`Phần đang làm dở lần trước bị hỏng (${r.miss.join(', ')}) nên không mở lại được.`);
 }
-/* "Bắt đầu mới": forget the saved work and reload to an empty page */
-async function asClear(){AS.off=true;clearTimeout(AS.gt);AS.gWait=false;try{await asTx('readwrite',st=>st.clear());}catch(e){}location.reload();}
-/* warn before leaving only when the latest work could not be saved yet */
-window.addEventListener('beforeunload',e=>{if(AS.off||!(img||G.items.length))return;if(AS.pending||AS.gWait||!AS.ok){e.preventDefault();e.returnValue='';}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')asGangNow();});
+/* the first tab to open saves; a later one says so and saves nothing. When the saving tab closes,
+   a waiting tab that has nothing open of its own takes over and brings the work back. */
+function asInit(){
+  const own=()=>{AS.owner=true;return asRestore().then(()=>{AS.go();},()=>{
+    /* the restore failed in an unexpected way: keep the saved copy untouched rather than overwrite it */
+    AS.stuck=true;toast('Không mở lại được phần đang làm dở. Tab này tạm không tự lưu để giữ nguyên bản đã lưu.');});};
+  const wait=()=>navigator.locks.request('maisonv-autosave',()=>{if(img||G.items.length)return;own();return new Promise(()=>{});});
+  if(!(navigator.locks&&navigator.locks.request)){own();return;}
+  navigator.locks.request('maisonv-autosave',{ifAvailable:true},lock=>{
+    if(lock){own();return new Promise(()=>{});}
+    AS.owner=false;resumeBtn();
+    toast('MAISONV đang mở ở một tab khác nên tab này không tự lưu. Hãy làm tiếp ở tab kia, hoặc bấm Lưu dự án để giữ bài.',{l:'Đã hiểu',f:()=>{}});
+    wait();
+  }).catch(()=>{if(AS.owner===null)own();});
+}
+/* "Bắt đầu mới": forget the saved work and reload to an empty page, after any write still running */
+function asClear(){
+  AS.off=true;clearTimeout(AS.gt);AS.gDirty=false;
+  const wipe=()=>asTx('readwrite',st=>st.clear()).catch(()=>{});
+  (AS.owner===true&&!AS.stuck?AS.q.then(wipe):wipe()).finally(()=>location.reload());
+}
+/* warn before leaving when the latest work is not saved: another tab saves instead of this one, a save failed or is still waiting */
+window.addEventListener('beforeunload',e=>{if(AS.off||!(img||G.items.length))return;if(AS.owner!==true||AS.stuck||AS.pending||AS.gDirty||AS.fail.size){e.preventDefault();e.returnValue='';}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){gFlush();asGangNow();}});
 
 /* ---------- AI background removal (runs on the visitor's device) ---------- */
 const AI_MAX=2048,mb=v=>(v/1048576).toFixed(1).replace('.',',');
@@ -1478,7 +1558,7 @@ function uSync(){
   }
   $('upInfo').textContent=info;
   $('upDl').disabled=!upImg;$('upToSep').disabled=!upImg;
-  $('upDlHint').textContent=upImg?`PNG ghi sẵn ${p.dpi} DPI, in ra đúng ${szcm(upImg.width,upImg.height,p.dpi)}. Gửi qua Zalo, Messenger hãy gửi dạng File.`:'Gửi qua Zalo, Messenger hãy gửi dạng File để giữ nguyên chất lượng.';
+  $('upDlHint').textContent=upImg?`PNG ghi sẵn ${p.dpi} DPI, in ra đúng ${szcm(upImg.width,upImg.height,p.dpi)}. Gửi qua Zalo, Messenger hãy chọn gửi dạng File.`:'Gửi qua Zalo, Messenger hãy chọn gửi dạng File để giữ nguyên chất lượng.';
   $('uTagR').textContent=upImg?`AI · ${szcm(upImg.width,upImg.height,p.dpi)}`:'AI';
   $('uStat').textContent=!img?'Chưa có ảnh':upImg?`Gốc ${szcm(img.width,img.height,p.dpi)} → AI ${szcm(upImg.width,upImg.height,p.dpi)} ở ${p.dpi} DPI`+(U.ms?` · ${U.dev==='webgpu'?'card đồ họa':'CPU'} ${Math.max(1,Math.round(U.ms/1000))} giây`:'')
     :`Gốc ${szcm(img.width,img.height,p.dpi)} ở ${p.dpi} DPI`;
@@ -1616,14 +1696,14 @@ function uPaint(fast){
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality=fast?'low':'high';
   if(cut>0){g.save();g.beginPath();g.rect(0,0,cut,H2);g.clip();g.drawImage(a,X,Y,DW,DH);g.restore();}
   if(b&&cut<W2){g.save();g.beginPath();g.rect(cut,0,W2-cut,H2);g.clip();g.imageSmoothingEnabled=DW/b.width<2;g.drawImage(b,X,Y,DW,DH);g.restore();}
-  $('usplit').style.left=U.sp*100+'%';
+  {const h=$('usplit'),v=Math.round(U.sp*100);h.style.left=U.sp*100+'%';h.setAttribute('aria-valuenow',v);h.setAttribute('aria-valuetext',v+'% ảnh gốc');}
   $('uZv').textContent=Math.round(U.s*dpr/(b?upR():1)*100)+'%';
   clearTimeout(U.hq);if(fast)U.hq=setTimeout(()=>uDraw(false),140);
 }
 function uSplitTo(e){const r=ust.getBoundingClientRect();U.sp=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));uDraw(true);}
 ust.addEventListener('pointerdown',e=>{
   if(!img||e.button>0||e.target.closest('#uEmpty'))return;
-  ust.focus({preventScroll:true});U.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});ust.setPointerCapture(e.pointerId);
+  ust.focus({preventScroll:true});U.mv=false;U.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});ust.setPointerCapture(e.pointerId);
   if(U.pts.size===2){const [p1,p2]=[...U.pts.values()];U.drag={t:'pinch',d:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,s:U.s};return;}
   const r=ust.getBoundingClientRect(),near=Math.abs(e.clientX-r.left-U.sp*r.width)<(e.pointerType==='mouse'?10:26);
   if(upImg&&U.view==='split'&&(near||e.target.closest('#usplit'))){U.drag={t:'split'};uSplitTo(e);}
@@ -1634,7 +1714,7 @@ ust.addEventListener('pointermove',e=>{
   const d=U.drag,r=ust.getBoundingClientRect();
   if(!d){ust.style.cursor=upImg&&U.view==='split'&&Math.abs(e.clientX-r.left-U.sp*r.width)<10?'ew-resize':'';return;}
   if(d.t==='split')uSplitTo(e);
-  else if(d.t==='pan'){U.fit=false;U.x=d.ox+e.clientX-d.x;U.y=d.oy+e.clientY-d.y;uClamp();uDraw(true);}
+  else if(d.t==='pan'){if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>4)U.mv=true;U.fit=false;U.x=d.ox+e.clientX-d.x;U.y=d.oy+e.clientY-d.y;uClamp();uDraw(true);}
   else if(U.pts.size===2){const [p1,p2]=[...U.pts.values()];uZoomAt(d.s*Math.hypot(p1.x-p2.x,p1.y-p2.y)/d.d,(p1.x+p2.x)/2-r.left,(p1.y+p2.y)/2-r.top);}
 });
 const uEnd=e=>{U.pts.delete(e.pointerId);if(!U.pts.size){U.drag=null;ust.classList.remove('grabbing');}};
@@ -1642,9 +1722,18 @@ ust.addEventListener('pointerup',uEnd);ust.addEventListener('pointercancel',uEnd
 ust.addEventListener('wheel',e=>{if(!img)return;e.preventDefault();const r=ust.getBoundingClientRect();uZoomAt(U.s*Math.pow(1.0015,-e.deltaY),e.clientX-r.left,e.clientY-r.top);},{passive:false});
 ust.addEventListener('dblclick',e=>{if(!img||e.target.closest('#uEmpty'))return;const r=ust.getBoundingClientRect();if(U.fit)uZoomAt(upR()/uDpr(),e.clientX-r.left,e.clientY-r.top);else uFit();});
 new ResizeObserver(()=>{if(mode==='up')uDraw();}).observe(ust);
+$('usplit').addEventListener('keydown',e=>splitKeys(e,()=>U.sp*100,v=>{U.sp=Math.min(1,Math.max(0,v/100));uDraw();}));
+ust.addEventListener('click',e=>{if(U.mv||!upImg||U.view!=='split'||e.target.closest('#uEmpty,#usplit'))return;uSplitTo(e);});
+/* arrow keys pan the focused viewer (Shift moves further) */
+ust.addEventListener('keydown',e=>{
+  if(e.target!==ust||!img||!e.key.startsWith('Arrow'))return;
+  e.preventDefault();e.stopPropagation();const d=e.shiftKey?160:40;U.fit=false;
+  if(e.key==='ArrowLeft')U.x+=d;else if(e.key==='ArrowRight')U.x-=d;else if(e.key==='ArrowUp')U.y+=d;else U.y-=d;
+  uClamp();uDraw();
+});
 function uKey(e,k){
   if(e.key===' '&&!U.held&&!ctlEl(e.target)){e.preventDefault();U.held=U.view;U.view='orig';uDraw();return;}
-  if(k>='1'&&k<='3'&&e.target.type!=='range'){U.view=['split','orig','ai'][+k-1];markU();uDraw();}
+  if(k>='1'&&k<='3'&&e.target.type!=='range'){U.view=['orig','ai','split'][+k-1];markU();uDraw();}
   else if(k==='0')uFit();else if(k==='9')u100();
   else if(k==='+'||k==='=')uZoomBy(1.25);else if(k==='-')uZoomBy(1/1.25);
 }
@@ -1683,7 +1772,8 @@ function thumbs(){
   for(const g of document.querySelectorAll('.seg,.modes')){
     let t=g.firstElementChild;
     if(!t||!t.classList.contains('thumb')){t=document.createElement('i');t.className='thumb';t.setAttribute('aria-hidden','true');g.prepend(t);}
-    const on=g.querySelector(':scope>button[aria-pressed=true],:scope>label:has(input:checked)');
+    for(const l of g.querySelectorAll(':scope>label'))l.classList.toggle('on',!!l.querySelector('input:checked'));
+    const on=g.querySelector(':scope>button[aria-pressed=true],:scope>label.on');
     if(!on||!on.offsetWidth){t.style.opacity='0';t.dataset.shown='';continue;}
     const jump=!t.dataset.shown;if(jump)t.style.transition='none';
     t.style.width=on.offsetWidth+'px';t.style.height=on.offsetHeight+'px';t.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`;t.style.opacity='1';
@@ -1826,8 +1916,9 @@ hc.addEventListener('pointerup',e=>{if(hk){histSet(e,'change');hk=null;}});
 
 stage.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.target.closest('#sEmpty'))return;
+  lastMv=false;
   if(e.target.closest('#split'))drag={t:'split'};
-  else if(picking){pickAt(e);return;}
+  else if(picking){lastMv=true;pickAt(e);return;}
   else if(e.pointerType==='mouse')drag={t:'pan',x:e.clientX,y:e.clientY,l:stage.scrollLeft,s:stage.scrollTop};
   else return;
   stage.setPointerCapture(e.pointerId);
@@ -1835,10 +1926,21 @@ stage.addEventListener('pointerdown',e=>{
 stage.addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse')lupeMove(e);
   if(!drag)return;
-  if(drag.t==='pan'){stage.scrollLeft=drag.l-(e.clientX-drag.x);stage.scrollTop=drag.s-(e.clientY-drag.y);}
-  else{const r=box.getBoundingClientRect();sp=Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100));box.style.setProperty('--sp',sp+'%');}
+  if(drag.t==='pan'){if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4)drag.mv=true;stage.scrollLeft=drag.l-(e.clientX-drag.x);stage.scrollTop=drag.s-(e.clientY-drag.y);}
+  else{const r=box.getBoundingClientRect();setSp((e.clientX-r.left)/r.width*100);}
 });
-const endDrag=()=>{drag=null;};
+let lastMv=false;
+const endDrag=()=>{if(drag&&drag.mv)lastMv=true;drag=null;};
+function setSp(v){sp=Math.min(100,Math.max(0,v));box.style.setProperty('--sp',sp+'%');const h=$('split');h.setAttribute('aria-valuenow',Math.round(sp));h.setAttribute('aria-valuetext',Math.round(sp)+'% ảnh gốc');}
+/* arrow keys move a focused before/after line: 2% a press, 10% with Shift or Page Up/Down */
+function splitKeys(e,get,set){
+  const k=e.key,d=e.shiftKey?10:2;let v=get();
+  if(k==='ArrowLeft'||k==='ArrowDown')v-=d;else if(k==='ArrowRight'||k==='ArrowUp')v+=d;else if(k==='PageDown')v-=10;else if(k==='PageUp')v+=10;else if(k==='Home')v=0;else if(k==='End')v=100;else return;
+  e.preventDefault();e.stopPropagation();set(v);
+}
+$('split').addEventListener('keydown',e=>splitKeys(e,()=>sp,setSp));
+/* in the So sánh view a click or tap on the picture moves the line there (a drag still pans) */
+stage.addEventListener('click',e=>{if(lastMv||!img||stage.dataset.view!=='split'||e.target.closest('#sEmpty'))return;const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right)return;setSp((e.clientX-r.left)/r.width*100);});
 stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
 stage.addEventListener('pointerleave',()=>{$('lupe').hidden=true;});
 stage.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.15:1/1.15));},{passive:false});
@@ -1982,7 +2084,7 @@ function cap(sh,i){
 function renderSheets(){
   const el=$('sheets'),ae=document.activeElement,fi=ae&&ae.tagName==='CANVAS'&&el.contains(ae)?+ae.dataset.i:-1;
   if(!G.items.length){el.innerHTML=`<div class="empty"><b>Chưa có thiết kế nào</b><p>Thêm thiết kế vừa tách màu, hoặc kéo thả nhiều file PNG đã tách nền vào đây.</p><div class="row"><button class="pri" data-a="sep">Thêm từ Tách màu</button><button data-a="png">Thêm PNG…</button></div></div>`;return;}
-  el.innerHTML=G.sheets.map((sh,i)=>`<figure class="sheet"><figcaption>${esc(cap(sh,i))}</figcaption><canvas data-i="${i}" tabindex="0" aria-label="${esc(`Tấm ${i+1}, ${sh.pl.length} bản. Enter để chọn hình tiếp theo, Shift+Enter để chọn hình trước, mũi tên để di chuyển, R để xoay, Delete để xóa.`)}"></canvas></figure>`).join('')||'<div class="empty"><p>Số lượng đang là 0, hoặc thiết kế không vừa khổ film.</p></div>';
+  el.innerHTML=G.sheets.map((sh,i)=>`<figure class="sheet"><figcaption>${esc(cap(sh,i))}</figcaption><canvas data-i="${i}" tabindex="0" role="application" aria-roledescription="tấm film" aria-label="${esc(`Tấm ${i+1}, ${sh.pl.length} bản. Enter để chọn hình tiếp theo, Shift+Enter để chọn hình trước, mũi tên để di chuyển, R để xoay, Delete để xóa.`)}"></canvas></figure>`).join('')||'<div class="empty"><p>Số lượng đang là 0, hoặc thiết kế không vừa tấm film.</p></div>';
   G.sheets.forEach((_,i)=>drawSheet(i));
   /* the canvases were rebuilt: put keyboard focus back on the same sheet */
   if(fi>=0){const c=el.querySelector(`canvas[data-i="${Math.min(fi,G.sheets.length-1)}"]`);if(c)c.focus({preventScroll:true});}
@@ -2008,7 +2110,7 @@ function drawSheet(i){
     if(sel){box('#ffffff',2);box('#d2b88e',2,[6,4]);}
     else if(hl){box('#1b150c',4);box('#d2b88e',2);}
   });
-  if(sh.len>s.maxL*10){g.strokeStyle='#ea580c';g.lineWidth=2;g.beginPath();g.moveTo(0,s.maxL*10*k);g.lineTo(s.fw*10*k,s.maxL*10*k);g.stroke();}
+  if(sh.len>s.maxL*10){const y=s.maxL*10*k,ln=(c,lw,dash)=>{g.strokeStyle=c;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();g.moveTo(0,y);g.lineTo(s.fw*10*k,y);g.stroke();};ln('#ffffff',4);ln('#c2410c',2,[8,5]);g.setLineDash([]);}
   g.restore();
 }
 function renderStats(){
@@ -2019,7 +2121,9 @@ function renderStats(){
   if(cost)T.push([vnd(cost),'chi phí film'],[vnd(cost/Math.max(1,n)),'mỗi bản in']);
   const warn=[],nov=G.sheets.reduce((t,sh)=>t+overlaps(sh).size,0);
   if(nov)warn.push(`${nov} hình đang chồng lên nhau: kéo ra hoặc bấm Auto xếp.`);
-  for(const id of G.skip){const it=itm(id);if(it)warn.push(`“${lib.get(id).name}” rộng ${fmt(itemDims(it)[0]/10)} cm, không vừa khổ film ${fmt(s.fw)} cm.`);}
+  for(const id of G.skip){const it=itm(id);if(!it)continue;const nm=lib.get(id).name,[wm,hm]=itemDims(it),gap=Math.round(s.g*10),BW=Math.round(s.fw*100)-2*Math.round(s.m*10)+gap,w=Math.ceil(wm*10)+gap,h=Math.ceil(hm*10)+gap;
+    if(w<=BW||s.rot&&h<=BW)warn.push(`“${nm}” dài ${fmt((w<=BW?hm:wm)/10)} cm, vượt chiều dài tối đa ${fmt(s.maxL)} cm của một tấm.`);
+    else warn.push(`“${nm}” rộng ${fmt(Math.min(wm,s.rot?hm:wm)/10)} cm, không vừa khổ film ${fmt(s.fw)} cm.`);}
   G.sheets.forEach((sh,i)=>{if(sh.len>s.maxL*10+.5)warn.push(`Tấm ${i+1} dài hơn giới hạn ${fmt(s.maxL)} cm.`);});
   $('gStats').innerHTML=T.map(([v,l,a])=>`<div class="st${a?' acc':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('')+
     (G.manual?'<div class="st"><b>Chỉnh tay</b><span>bấm Auto xếp để xếp tự động</span></div>':'')+`<p id="gWarn">${warn.map(esc).join(' ')}</p>`;
@@ -2043,7 +2147,7 @@ function renderItemMeta(){
     const it=itm(+li.dataset.id);if(!it)continue;const L=lib.get(it.id),[w,h]=itemDims(it);
     li.querySelector('.sz').textContent=`${fmt(w/10)} × ${fmt(h/10)} cm · đã xếp ${cnt.get(it.id)||0}/${it.qty}`+(L.lpi?' · đã tách màu':'');
     let t='';
-    if(G.skip.includes(it.id))t='Không vừa khổ film: giảm kích thước hoặc chọn film rộng hơn.';
+    if(G.skip.includes(it.id))t='Không vừa tấm film: giảm kích thước, chọn film rộng hơn hoặc tăng chiều dài tối đa.';
     else if(L.lpi&&Math.abs(it.wcm/L.w0-1)>.04)t=`Đổi cỡ làm lưới chấm thành khoảng ${Math.round(L.lpi*L.w0/it.wcm)} LPI. Nên đổi cỡ ở tab Tách màu.`;
     const lw=li.querySelector('.lw');lw.textContent=t;lw.hidden=!t;
     const iq=li.querySelector('.iq'),iw=li.querySelector('.iw');
@@ -2120,7 +2224,7 @@ function gFill(id){
   gPack();gRemember();
   toast(add?`Đã thêm ${add} bản “${lib.get(id).name}” vào chỗ trống, film không dài thêm`:'Không còn chỗ trống đủ cho thiết kế này');
 }
-function needSel(){if(!G.sel){toast('Click chọn một hình trên film trước');return null;}return G.sel;}
+function needSel(){if(!G.sel){toast('Bấm chọn một hình trên film trước');return null;}return G.sel;}
 function gRotate(){
   const S=needSel();if(!S)return;const s=gs(),sh=G.sheets[S.si],p=sh.pl[S.pi];
   p.rot=!p.rot;const[w]=plWH(p);if(w>s.fw*10-2*s.m){p.rot=!p.rot;return toast('Xoay thì hình rộng hơn khổ film');}
@@ -2137,7 +2241,7 @@ const inside=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 function gNudge(dx,dy){
   const S=G.sel;if(!S)return;const s=gs(),sh=G.sheets[S.si],p=sh.pl[S.pi],[w,h]=plWH(p);
   p.x=inside(p.x+dx,s.m,s.fw*10-s.m-w);p.y=inside(p.y+dy,s.m,s.maxL*10-s.m-h);
-  relen(sh);G.manual=true;gRender();clearTimeout(grt);grt=setTimeout(()=>{gRemember();gSay();},400);
+  relen(sh);G.manual=true;gRender();clearTimeout(grt);grt=setTimeout(()=>{grt=0;gRemember();gSay();},400);
 }
 /* keyboard selection: Enter / Shift+Enter on a sheet (or ] and [ anywhere) step through its designs */
 function gCycle(si,d){
@@ -2153,7 +2257,7 @@ function gKey(e,k){
   const sc=e.target.closest&&e.target.closest('#sheets canvas');
   if(k===']'||k==='['||k==='enter'&&sc){e.preventDefault();gCycle(sc?+sc.dataset.i:G.sel?G.sel.si:0,k==='['||k==='enter'&&e.shiftKey?-1:1);return;}
   if(k==='r')gRotate();
-  else if((k==='delete'||k==='backspace')&&G.sel){e.preventDefault();gDelete();}
+  else if((k==='delete'||k==='backspace')&&G.sel&&!ctlEl(e.target)){e.preventDefault();gDelete();}
   else if(k.startsWith('arrow')&&G.sel&&e.target.type!=='range'){e.preventDefault();const d=e.shiftKey?10:1;gNudge(k==='arrowleft'?-d:k==='arrowright'?d:0,k==='arrowup'?-d:k==='arrowdown'?d:0);}
   else if(k==='escape'&&G.sel){G.sel=null;redrawSheets();}
 }
@@ -2162,8 +2266,10 @@ function gKey(e,k){
 const gSnap=()=>JSON.stringify({items:G.items,sheets:G.sheets,manual:G.manual,skip:G.skip,s:{...gs(),price:$('gPrice').value}});
 function gRemember(){const s=gSnap();if(s===gCur)return;if(gCur)gPast.push(gCur);if(gPast.length>60)gPast.shift();gCur=s;gFut=[];undoBtns();asGangSoon();}
 function gRestore(s){const o=JSON.parse(s);G.items=o.items;G.sheets=o.sheets;G.manual=o.manual;G.skip=o.skip||[];G.sel=null;gSet(o.s);renderItems();gRender();undoBtns();asGangSoon();}
-function gUndo(){if(!gPast.length)return;gFut.push(gCur);gCur=gPast.pop();gRestore(gCur);}
-function gRedo(){if(!gFut.length)return;gPast.push(gCur);gCur=gFut.pop();gRestore(gCur);}
+/* an arrow-key move waits 400 ms before it becomes an undo step: undo, redo and leaving the page take it in first */
+function gFlush(){if(grt){clearTimeout(grt);grt=0;gRemember();}}
+function gUndo(){gFlush();if(!gPast.length)return;gFut.push(gCur);gCur=gPast.pop();gRestore(gCur);}
+function gRedo(){gFlush();if(!gFut.length)return;gPast.push(gCur);gCur=gFut.pop();gRestore(gCur);}
 
 /* --- export --- */
 async function gExport(){
@@ -2189,11 +2295,12 @@ async function gExport(){
 /* --- mode --- */
 function markModes(){for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===mode);}
 const HASH={sep:'#tach-mau',up:'#phong-anh',gang:'#gang-sheet',home:''};
+const TITLE={home:'MAISONV · Tách màu DTF, phóng ảnh AI, gang sheet miễn phí',sep:'Tách màu · MAISONV',up:'Phóng ảnh AI · MAISONV',gang:'Gang sheet · MAISONV'};
 const hashMode=()=>location.hash==='#gang-sheet'?'gang':location.hash==='#phong-anh'?'up':location.hash==='#tach-mau'?'sep':'home';
 function setMode(m){
   const prev=mode;
   mode=HASH[m]!==undefined?m:'sep';document.body.dataset.mode=mode;markModes();$('lupe').hidden=true;
-  const h=HASH[mode];
+  const h=HASH[mode];document.title=TITLE[mode];
   try{if(location.hash!==h){if(h)location.hash=h;else history.pushState(null,'',location.pathname+location.search);}}catch(e){}
   if(mode==='sep'||mode==='gang')syncPrep();
   if(mode==='home'){$('home').scrollTop=0;}
@@ -2284,12 +2391,18 @@ function themeUI(){
   b.querySelector('.sun').style.display=d?'':'none';b.querySelector('.moon').style.display=d?'none':'';
   b.title=l;b.setAttribute('aria-label',l);
   const t=document.documentElement.dataset.theme;
-  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.content=(t?t==='dark':m.media.includes('dark'))?'#0c0b0a':'#f6f0e5';});
+  const ld=CSS.supports('color','light-dark(#000,#fff)');
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.content=ld&&(t?t==='dark':m.media.includes('dark'))?'#0c0b0a':'#f6f0e5';});
   drawHist();if(mode==='gang')redrawSheets();
 }
 $('themeBtn').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('maisonv.theme',t);}catch(e){}themeUI();};
 darkMQ.addEventListener('change',themeUI);
 themeUI();
+
+/* the export bar height keeps focused fields scrolled clear of it; the header height places phone toasts under it */
+{const root=document.documentElement,feet=[...document.querySelectorAll('.foot')],hdr=document.querySelector('claude-header');
+ const m=()=>{let h=0;for(const f of feet)if(f.offsetHeight&&getComputedStyle(f).position==='sticky')h=Math.max(h,f.offsetHeight);root.style.setProperty('--footH',h+'px');root.style.setProperty('--hdrH',hdr.offsetHeight+'px');};
+ const ro=new ResizeObserver(m);for(const f of feet)ro.observe(f);ro.observe(hdr);window.addEventListener('resize',m);}
 
 /* ---------- boot ---------- */
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
@@ -2299,7 +2412,7 @@ gSet(gsaved||GDEF);
 /* the removed "Từ mockup" tool could remember an OpenAI key or access code in this browser: forget it */
 try{localStorage.removeItem('maisonv.openai.key');localStorage.removeItem('maisonv.mock.v1');}catch(e){}
 setMode(hashMode());markModes();undoBtns();
-asRestore();
+asInit();
 /* the sliding pills and the fit are measured again once the web fonts have loaded */
 Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,1500))]).catch(()=>{})
   .then(()=>{thumbsSoon();if(mode==='sep'&&fitMode)fit();});
