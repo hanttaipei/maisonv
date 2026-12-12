@@ -208,9 +208,8 @@ background-size:5px 5px;background-position:0 0,2.5px 2.5px}
 body:not([data-mode=sep]) .sep-only,body:not([data-mode=gang]) .gang-only,body:not([data-mode=up]) .up-only,body:not([data-mode=home]) .home-only{display:none!important}
 /* undo/redo keep their place in every tab so the header never changes size when switching */
 body[data-mode=up] #histGrp,body[data-mode=home] #histGrp{visibility:hidden}
-#histGrp button{display:inline-flex;align-items:center;gap:6px}
-#histGrp svg{width:16px;height:16px;flex:none}
-.gwork{display:flex;flex-direction:column;min-height:0}
+#histGrp button,#projGrp button{display:inline-flex;align-items:center;gap:6px}
+#histGrp svg,#projGrp svg{width:16px;height:16px;flex:none}.gwork{display:flex;flex-direction:column;min-height:0}
 .gbar{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
 .st b{display:block;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .st span{font-size:13px;color:var(--mute)}
@@ -293,9 +292,9 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
  .tools{grid-template-columns:minmax(0,1fr);margin-top:40px}
  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:1120px){.brand span,#histGrp span{display:none}#histGrp button{padding:0 10px}}
+@media(max-width:1120px){.brand span,#histGrp span,#projGrp span{display:none}#histGrp button,#projGrp button{padding:0 10px}}
 @media(max-width:900px){#modes button{padding:0 10px}}
-@media(max-width:560px){#modes{order:3;flex-basis:100%;margin-right:0}#modes svg{display:none}#modes button{padding:0 8px}}
+@media(max-width:560px){#modes{order:3;flex-basis:100%;margin-right:0}#projGrp{margin-left:auto}#modes svg{display:none}#modes button{padding:0 8px}}
 </style>
 </head>
 <body data-mode="sep">
@@ -305,6 +304,8 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
     <b>MAISONV</b><span>Tách màu DTF &amp; DTG</span>
   </a>
   <div class="seg" id="modes" role="group" aria-label="Công cụ"><button data-m="sep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Tách màu</button><button data-m="up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="m20 4-7 7"/><path d="M10 20H4v-6"/><path d="m4 20 7-7"/></svg>Phóng ảnh AI</button><button data-m="gang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="8" height="5" rx="1.5"/></svg>Gang sheet</button></div>
+  <div class="grp" id="projGrp"><button id="openProj" title="Mở file dự án đã lưu (.maisonv.json)" aria-label="Mở dự án"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/></svg><span>Mở dự án</span></button><button id="saveProj" title="Lưu ảnh, thông số, nền AI, ảnh đã phóng và gang sheet vào một file để làm tiếp sau (Ctrl+S)" aria-label="Lưu dự án"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v12.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5 3Z"/><path d="M8 3v5h7V3"/><path d="M8 21v-6h8v6"/></svg><span>Lưu dự án</span></button></div>
+  <input type="file" id="projFile" accept=".json,application/json" hidden>
   <div class="grp" id="histGrp"><button id="undo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Hoàn tác</span></button><button id="redo" title="Làm lại (Ctrl+Y)" aria-label="Làm lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>Làm lại</span></button></div>
 </claude-header>
 
@@ -1105,15 +1106,68 @@ function pickAt(e){
 /* ---------- files ---------- */
 const loadImg=url=>new Promise((res,rej)=>{const im=new Image(),done=()=>{if(url.startsWith('blob:'))URL.revokeObjectURL(url);};im.onload=()=>{done();res(im);};im.onerror=()=>{done();rej(new Error('img'));};im.src=url;});
 const clean=s=>String(s).replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,60);
+const isProj=f=>!!f&&(/\.json$/i.test(f.name)||f.type==='application/json');
+const okUrl=s=>typeof s==='string'&&s.startsWith('data:image/');
+const toCanvas=im=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);return c;};
+
+/* ---------- project file: the design, its settings, AI background, upscaled image and gang sheet in one JSON ---------- */
+const dataUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});
+const pngUrl=async im=>dataUrl(await blobOf(im instanceof HTMLCanvasElement?im:toCanvas(im)));
+let projBusy=false;
+async function saveProject(){
+  if(!img&&!G.items.length)return toast('Chưa có gì để lưu. Mở ảnh hoặc thêm thiết kế trước.');
+  if(projBusy)return;projBusy=true;$('saveProj').disabled=true;toast('Đang đóng gói dự án…');
+  try{
+    const o={app:'maisonv',v:2,saved:new Date().toISOString(),name:img?name:'gang-sheet'};
+    if(img){
+      o.image=await pngUrl(img);o.settings=params();o.upk=upKv();
+      if(aiMask)o.mask=await pngUrl(aiMask);
+      if(upImg)o.up={image:await pngUrl(upImg),k:upK,key:upKey};
+    }
+    if(G.items.length){
+      o.gang={s:{...gs(),price:$('gPrice').value},items:G.items,sheets:G.sheets,manual:G.manual,skip:G.skip,lib:[]};
+      for(const it of G.items){const L=lib.get(it.id);if(L)o.gang.lib.push({id:it.id,name:L.name,lpi:L.lpi,w0:L.w0,src:await pngUrl(L.src)});}
+    }
+    const blob=new Blob([JSON.stringify(o)],{type:'application/json'});
+    await save(`${o.name}.maisonv.json`,blob);
+  }catch(e){toast('Không lưu được dự án'+(e&&e.message?' ('+String(e.message).slice(0,60)+')':''));}
+  finally{projBusy=false;$('saveProj').disabled=false;}
+}
+async function openProject(o){
+  if(okUrl(o.image)){
+    img=await loadImg(o.image);name=clean(o.name||'du-an')||'du-an';upReset();aiReset();
+    if(o.up&&okUrl(o.up.image)){upImg=toCanvas(await loadImg(o.up.image));upK=+o.up.k||0;upKey=String(o.up.key||'');}
+    if(okUrl(o.mask))aiSetMask(toCanvas(await loadImg(o.mask)));
+    const r=o.upk&&document.querySelector(`input[name=upk][value="${o.upk}"]`);if(r)r.checked=true;
+    const st={...(o.settings||{})};if(!upImg)st.up=false;if(!aiImg)st.ai=false;
+    dirty=false;setParams(st);prepare(false);info=analyze(gO.getImageData(0,0,W,H));renderTips();remember();
+  }
+  if(o.gang&&Array.isArray(o.gang.items))await openGang(o.gang);
+  if(!okUrl(o.image)&&mode!=='gang')setMode('gang');
+  toast('Đã mở dự án '+(okUrl(o.image)?name:'gang sheet'));
+}
+async function openGang(g){
+  const L2=new Map();
+  for(const e of g.lib||[]){
+    if(!okUrl(e.src)||!Number.isFinite(+e.id))continue;
+    const c=toCanvas(await loadImg(e.src));
+    L2.set(+e.id,{src:c,thumb:thumbOf(c),pxW:c.width,pxH:c.height,name:clean(e.name||'thiet-ke')||'thiet-ke',lpi:+e.lpi||0,w0:+e.w0||Math.round(c.width/300*254)/100});
+  }
+  lib.clear();for(const [k,v] of L2)lib.set(k,v);
+  G.items=g.items.filter(it=>lib.has(+it.id)).map(it=>({id:+it.id,wcm:+it.wcm||lib.get(+it.id).w0,qty:Math.max(0,+it.qty||0)}));
+  G.sheets=(g.sheets||[]).map(sh=>({len:+sh.len||0,pl:(sh.pl||[]).filter(p=>lib.has(+p.id)).map(p=>({id:+p.id,rot:!!p.rot,x:+p.x||0,y:+p.y||0}))})).filter(sh=>sh.pl.length);
+  G.seq=Math.max(0,...lib.keys());G.manual=!!g.manual;G.skip=(g.skip||[]).filter(id=>lib.has(+id)).map(Number);G.sel=null;G.hl=0;G.seeded=true;
+  gSet(g.s||{});gPast=[];gFut=[];gCur='';
+  renderItems();if(G.sheets.length)gRender();else gPack();gRemember();
+}
 async function loadFile(f){
   if(!f)return;
   try{
-    if(/\.json$/i.test(f.name)||f.type==='application/json'){
+    if(isProj(f)){
+      toast('Đang mở dự án…');
       const o=JSON.parse(await f.text());
-      if(!o||o.app!=='maisonv'||typeof o.image!=='string'||!o.image.startsWith('data:image/'))throw new Error('bad');
-      img=await loadImg(o.image);name=clean(o.name||'du-an')||'du-an';upReset();aiReset();
-      if(typeof o.mask==='string'&&o.mask.startsWith('data:image/')){const m=await loadImg(o.mask),mc=document.createElement('canvas');mc.width=m.width;mc.height=m.height;mc.getContext('2d').drawImage(m,0,0);aiSetMask(mc);}
-      setParams(o.settings||{});prepare(false);info=analyze(gO.getImageData(0,0,W,H));renderTips();remember();toast('Đã mở dự án '+name);return;
+      if(!o||o.app!=='maisonv'||!(okUrl(o.image)||o.gang&&Array.isArray(o.gang.items)))throw new Error('bad');
+      return await openProject(o);
     }
     if(!f.type.startsWith('image/'))return toast('Hãy chọn file ảnh PNG, JPG hoặc WEBP');
     img=await loadImg(URL.createObjectURL(f));name=clean(f.name.replace(/\.[^.]+$/,''))||'thiet-ke';upReset();aiReset();
@@ -1573,6 +1627,8 @@ aside.addEventListener('change',e=>{if(e.target.id==='file')return;const p=param
 $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(mode==='home')setMode('sep');loadFile(f);};
 $('sample').onclick=useSample;
+$('saveProj').onclick=saveProject;$('openProj').onclick=()=>$('projFile').click();
+$('projFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(mode==='home')setMode('sep');loadFile(f);};
 $('tips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=tipsCache[+b.dataset.i];if(x&&x.a){if(x.a.f)x.a.f();else applySet(x.a.set,x.a.l.toLowerCase());}};
 $('fixAll').onclick=()=>{const L=tipsCache.filter(x=>x.auto&&x.a&&x.a.set);if(!L.length)return;applySet(Object.assign({},...L.map(x=>x.a.set)),L.length+' gợi ý');};
 for(const b of document.querySelectorAll('[data-preset]'))b.onclick=()=>{
@@ -1623,6 +1679,7 @@ let held=null;
 const typing=t=>t&&(t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.tagName==='INPUT'&&!['range','checkbox','radio','color'].includes(t.type));
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&picking){setPick(false);return;}
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject();return;}
   if(typing(e.target)||mode==='home')return;
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey,gm=mode==='gang';
   if(mod&&k==='z'){e.preventDefault();(e.shiftKey?(gm?gRedo:redo):(gm?gUndo:undo))();return;}
@@ -1641,7 +1698,7 @@ let dragDepth=0;
 window.addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dragDepth++;$('drop').hidden=false;}});
 window.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;$('drop').hidden=true;}});
 window.addEventListener('dragover',e=>e.preventDefault());
-window.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;$('drop').hidden=true;if(mode==='gang')gAddFiles([...e.dataTransfer.files]);else{if(mode==='home')setMode('sep');loadFile(e.dataTransfer.files[0]);}});
+window.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;$('drop').hidden=true;const f0=e.dataTransfer.files[0];if(isProj(f0)){if(mode==='home')setMode('sep');loadFile(f0);return;}if(mode==='gang')gAddFiles([...e.dataTransfer.files]);else{if(mode==='home')setMode('sep');loadFile(e.dataTransfer.files[0]);}});
 window.addEventListener('paste',e=>{if(typing(e.target))return;const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(!fs.length)return;if(mode==='gang')gAddFiles(fs);else{if(mode==='home')setMode('sep');loadFile(fs[0]);}});
 const stageRO=new ResizeObserver(()=>{if(fitMode)fit();});stageRO.observe(stage);
 const histRO=new ResizeObserver(()=>drawHist());histRO.observe(hc);
