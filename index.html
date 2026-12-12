@@ -206,7 +206,10 @@ background-size:5px 5px;background-position:0 0,2.5px 2.5px}
 #toast button{min-height:32px;padding:0 10px;font-size:13px;background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
 #toast button:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
 body:not([data-mode=sep]) .sep-only,body:not([data-mode=gang]) .gang-only,body:not([data-mode=up]) .up-only,body:not([data-mode=home]) .home-only,
-body[data-mode=up] .no-up,body[data-mode=home] .no-home{display:none!important}
+/* undo/redo keep their place in every tab so the header never changes size when switching */
+body[data-mode=up] #histGrp,body[data-mode=home] #histGrp{visibility:hidden}
+#histGrp button{display:inline-flex;align-items:center;gap:6px}
+#histGrp svg{width:16px;height:16px;flex:none}
 .gwork{display:flex;flex-direction:column;min-height:0}
 .gbar{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
 .st b{display:block;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -290,6 +293,8 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
  .tools{grid-template-columns:minmax(0,1fr);margin-top:40px}
  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(max-width:1120px){.brand span,#histGrp span{display:none}#histGrp button{padding:0 10px}}
+@media(max-width:900px){#modes button{padding:0 10px}}
 @media(max-width:560px){#modes{order:3;flex-basis:100%;margin-right:0}#modes svg{display:none}#modes button{padding:0 8px}}
 </style>
 </head>
@@ -300,7 +305,7 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
     <b>MAISONV</b><span>Tách màu DTF &amp; DTG</span>
   </a>
   <div class="seg" id="modes" role="group" aria-label="Công cụ"><button data-m="sep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Tách màu</button><button data-m="up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="m20 4-7 7"/><path d="M10 20H4v-6"/><path d="m4 20 7-7"/></svg>Phóng ảnh AI</button><button data-m="gang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="8" height="5" rx="1.5"/></svg>Gang sheet</button></div>
-  <div class="grp no-up no-home"><button id="undo" title="Ctrl+Z">Hoàn tác</button><button id="redo" title="Ctrl+Y">Làm lại</button></div>
+  <div class="grp" id="histGrp"><button id="undo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Hoàn tác</span></button><button id="redo" title="Làm lại (Ctrl+Y)" aria-label="Làm lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>Làm lại</span></button></div>
 </claude-header>
 
 <main>
