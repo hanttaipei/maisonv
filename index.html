@@ -38,8 +38,8 @@ button.pri{background:var(--acc);border-color:transparent;color:#fff;box-shadow:
 button.pri:hover{background:var(--acc-h)}
 button.pri:disabled:hover{background:var(--acc)}
 button[aria-pressed=true]{border-color:var(--acc);color:var(--acc-ink);background:var(--acc-soft)}
-select,input[type=number],input[type=password],textarea{font:inherit;font-size:16px;min-height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);transition:border-color .15s,box-shadow .15s}
-select:focus-visible,input[type=number]:focus-visible,input[type=password]:focus-visible,textarea:focus-visible{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+select,input[type=number],input[type=password],input[type=url],textarea{font:inherit;font-size:16px;min-height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+select:focus-visible,input[type=number]:focus-visible,input[type=password]:focus-visible,input[type=url]:focus-visible,textarea:focus-visible{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
 input[type=color]{width:44px;height:38px;padding:3px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);cursor:pointer;flex:none}
 /* sliders: thin track that fills with the accent colour, round white knob */
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:22px;cursor:pointer;--p:50%}
@@ -180,7 +180,10 @@ summary:hover::after{border-color:var(--ink)}
 #mBox span{position:absolute;left:0;top:-30px;padding:3px 8px;border-radius:6px;background:rgba(17,24,39,.85);color:#fff;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none}
 .swatch{width:26px;height:26px;border-radius:7px;border:1px solid var(--line2);flex:none}
 #mPanel textarea{width:100%;min-height:64px;padding:8px 10px;font-size:14px;resize:vertical;margin:4px 0 8px}
-#mKey{flex:1;min-width:0;font-size:14px}
+#mKey,#mProxy{flex:1;min-width:0;font-size:14px}
+#mPanel .row>#mCodeNew{flex:none}
+#mPingMsg.ok{color:var(--ok)}
+#mPingMsg.bad{color:var(--warn)}
 a.btn{display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);text-decoration:none;transition:background-color .15s}
 a.btn:hover{background:var(--field)}
 #mPanel .row>button,#mPanel .row>a.btn{flex:1 1 0;min-width:0;padding:0 8px}
@@ -506,11 +509,14 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
     <div class="row"><a class="btn" id="mGptOpen" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">③ Mở ChatGPT ↗</a><button class="pri" id="mGptBack">④ Mở ảnh ChatGPT trả về</button></div>
     <input type="file" id="mGenFile" accept="image/png,image/jpeg,image/webp" hidden>
     <p class="hint" id="mGenInfo"></p>
-    <details class="sub">
-      <summary>Hoặc gọi thẳng API OpenAI (thử nghiệm)</summary>
-      <p class="hint">Dùng API key OpenAI của bạn; mỗi lần vẽ tính phí vào tài khoản đó, ảnh được gửi thẳng từ trình duyệt tới OpenAI. OpenAI có thể chặn kiểu gọi này từ trang web; khi đó hãy dùng cách ChatGPT ở trên.</p>
-      <div class="row"><input type="password" id="mKey" autocomplete="off" spellcheck="false" placeholder="API key OpenAI (sk-…)" aria-label="API key OpenAI"></div>
-      <label class="tog"><input type="checkbox" id="mKeep"> Nhớ key trên trình duyệt này</label>
+    <details class="sub" id="mApi">
+      <summary>Hoặc vẽ tự động qua API OpenAI</summary>
+      <p class="hint">Bấm một lần là có ảnh; mỗi lần vẽ tính phí vào tài khoản OpenAI, ảnh được gửi tới OpenAI. Cần máy chủ trung gian nhỏ (Cloudflare Worker, miễn phí) vì OpenAI không nhận lệnh gửi thẳng từ trang web: <a href="https://github.com/hanttaipei/maisonv/blob/main/proxy/README.md" target="_blank" rel="noopener noreferrer">hướng dẫn cài</a>.</p>
+      <div class="row"><input type="url" id="mProxy" autocomplete="off" spellcheck="false" placeholder="https://maisonv-ai.….workers.dev" aria-label="Địa chỉ máy chủ trung gian"></div>
+      <div class="row"><input type="password" id="mKey" autocomplete="off" spellcheck="false" placeholder="Mã truy cập (hoặc API key sk-…)" aria-label="Mã truy cập hoặc API key OpenAI"><button id="mCodeNew" title="Tạo mã truy cập ngẫu nhiên và chép lại để dán vào ACCESS_CODE trên Cloudflare">Tạo mã</button></div>
+      <label class="tog"><input type="checkbox" id="mKeep"> Nhớ mã trên trình duyệt này</label>
+      <div class="row"><button id="mPing">Kiểm tra kết nối</button></div>
+      <p class="hint" id="mPingMsg"></p>
       <div class="row"><label class="hint" for="mModel">Mô hình</label><select id="mModel"><option value="gpt-image-2.6-sunburst">GPT Image 2.6 · chi tiết nhất</option><option value="gpt-image-2.6-flare">GPT Image 2.6 · nhanh</option><option value="gpt-image-2">GPT Image 2</option></select></div>
       <div class="row"><label class="hint" for="mRes">Kích thước AI vẽ</label><select id="mRes"><option value="3686400">Lớn · khoảng 3,7 MP</option><option value="8294400">Rất lớn · 8 MP, thử nghiệm</option><option value="1572864">Vừa · 1,6 MP, rẻ hơn</option></select></div>
       <div class="row"><label class="hint" for="mQ">Chất lượng</label><select id="mQ"><option value="high">Cao</option><option value="medium">Vừa</option></select></div>
@@ -2354,22 +2360,69 @@ $('mGenFile').onchange=async e=>{
   try{const im=await loadImg(URL.createObjectURL(f));mGenSet(im,{model:'ChatGPT',size:`${im.width} × ${im.height}`});}catch(er){toast('Không đọc được ảnh này');}
 };
 function mKeySave(){try{const k=$('mKey').value.trim();if($('mKeep').checked&&k)localStorage.setItem(OAKEY,k);else localStorage.removeItem(OAKEY);}catch(e){}}
-function mPrefsSave(){try{localStorage.setItem(MKEY,JSON.stringify({model:$('mModel').value,res:$('mRes').value,q:$('mQ').value,bg:radio('mbg'),str:$('mStr').value}));}catch(e){}}
+function mPrefsSave(){try{localStorage.setItem(MKEY,JSON.stringify({model:$('mModel').value,res:$('mRes').value,q:$('mQ').value,bg:radio('mbg'),str:$('mStr').value,proxy:$('mProxy').value.trim()}));}catch(e){}}
 function mGenUI(on,msg){$('mGenProg').hidden=!on;if(msg)$('mGenMsg').textContent=msg;mSync();}
-function mGenErr(e){
-  const s=e.status,m=String(e.message||'');
-  if(s===401)return'API key không đúng hoặc đã bị thu hồi. Kiểm tra lại key trên platform.openai.com.';
+/* where requests go: the owner's Cloudflare Worker (proxy/worker.js), or OpenAI itself when none is set */
+function mProxy(){
+  const p=$('mProxy').value.trim().replace(/\/+$/,'');if(!p)return'';
+  let u;try{u=new URL(p);}catch(e){return null;}
+  return u.protocol==='https:'||u.hostname==='localhost'||u.hostname==='127.0.0.1'?u.origin+u.pathname.replace(/\/+$/,''):null;
+}
+/* a value starting with sk- is an OpenAI key; anything else is the Worker's access code */
+function mAuth(secret,proxy){
+  if(/^sk-/.test(secret))return{Authorization:'Bearer '+secret};
+  if(!proxy)return null;
+  return{'X-Maisonv-Code':secret};
+}
+function mGenErr(e,proxy){
+  const s=e.status,m=String(e.message||''),c=e.code||'';
+  if(c==='bad_access_code')return'Mã truy cập không đúng: phải giống hệt secret ACCESS_CODE trên Cloudflare.';
+  if(c==='proxy_not_configured')return'Máy chủ trung gian chưa có đủ 2 secret ACCESS_CODE và OPENAI_API_KEY. Thêm trên Cloudflare rồi bấm Deploy.';
+  if(c==='own_key_disabled')return'Máy chủ trung gian chỉ nhận mã truy cập, không nhận API key. Nhập mã truy cập thay cho key.';
+  if(c==='missing_credentials')return'Chưa nhập mã truy cập.';
+  if(c==='upstream_unreachable')return'Máy chủ trung gian không gọi được OpenAI lúc này. Thử lại sau ít phút.';
+  if(c==='too_large')return'Ảnh gửi đi quá 50 MB.';
+  if(s===401)return'API key OpenAI không đúng hoặc đã bị thu hồi'+(proxy?' (key lưu ở secret OPENAI_API_KEY trên Cloudflare).':'. Kiểm tra lại key trên platform.openai.com.');
   if(s===403)return/verif/i.test(m)?'Tài khoản OpenAI cần xác minh tổ chức (Organization Verification) trước khi dùng mô hình vẽ ảnh.':'OpenAI từ chối yêu cầu: '+m.slice(0,140);
   if(s===429)return/quota|billing|credit|balance/i.test(m)?'Tài khoản OpenAI hết hạn mức hoặc hết tiền. Nạp thêm rồi thử lại.':'Gửi quá nhiều yêu cầu, đợi một chút rồi thử lại.';
   if(e.code==='moderation_blocked'||/safety|moderation/i.test(m))return'AI từ chối vẽ ảnh này theo chính sách nội dung của OpenAI.';
-  if(!s)return'Trình duyệt không gọi được OpenAI (OpenAI chặn gọi API từ trang web, key sai hoặc mất mạng). Dùng cách ChatGPT ① → ④ ở trên.';
+  if(!s)return proxy?'Không kết nối được máy chủ trung gian. Kiểm tra địa chỉ Worker, đã bấm Deploy chưa, và mạng.':'Trình duyệt không gọi được OpenAI (OpenAI không nhận lệnh gửi thẳng từ trang web). Cài máy chủ trung gian theo hướng dẫn, hoặc dùng cách ChatGPT ① → ④ ở trên.';
   return'Lỗi từ OpenAI: '+m.slice(0,160);
+}
+/* check the Worker, the access code and the stored OpenAI key without making an image (an empty request costs nothing) */
+async function mPing(){
+  const out=(t,ok)=>{const p=$('mPingMsg');p.textContent=t;p.className='hint '+(ok?'ok':'bad');};
+  const proxy=mProxy();
+  if(proxy===null)return out('Địa chỉ máy chủ trung gian không hợp lệ, cần dạng https://….workers.dev');
+  if(!proxy)return out('Nhập địa chỉ máy chủ trung gian (Worker) trước.');
+  const secret=$('mKey').value.trim(),hdr=secret&&mAuth(secret,proxy);
+  out('Đang kiểm tra…',true);$('mPing').disabled=true;
+  try{
+    let info;
+    try{const r=await fetch(proxy+'/',{cache:'no-store'});info=await r.json();}catch(e){return out('Không kết nối được máy chủ trung gian. Kiểm tra địa chỉ, đã bấm Deploy chưa, và trang này có trong ALLOWED_ORIGINS không.');}
+    if(!info||info.app!=='maisonv-ai-proxy')return out('Địa chỉ này không phải máy chủ trung gian của MAISONV.');
+    if(!hdr)return out(`Đã kết nối máy chủ trung gian (key OpenAI: ${info.storedKey?'đã có':'chưa có'}, mã truy cập: ${info.accessCode?'đã đặt':'chưa đặt'}). Nhập mã truy cập để kiểm tra tiếp.`,info.storedKey&&info.accessCode);
+    const r=await fetch(proxy+'/v1/images/generations',{method:'POST',headers:{...hdr,'Content-Type':'application/json'},body:'{}'});
+    let j=null;try{j=await r.json();}catch(e){}
+    const er=j&&j.error||{};
+    if(r.status===400){out('Mọi thứ đã sẵn sàng: máy chủ trung gian, mã truy cập và key OpenAI đều đúng.',true);mKeySave();mPrefsSave();return;}
+    out(mGenErr(Object.assign(new Error(er.message||'HTTP '+r.status),{status:r.status,code:er.code||''}),proxy));
+  }finally{$('mPing').disabled=false;}
+}
+function mNewCode(){
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',v=new Uint32Array(32);crypto.getRandomValues(v);
+  const code=[...v].map(x=>A[x%A.length]).join(''),old=$('mKey').value;
+  $('mKey').value=code;$('mKey').type='text';
+  navigator.clipboard.writeText(code).then(()=>toast('Đã tạo mã và chép lại. Dán mã này vào secret ACCESS_CODE trên Cloudflare.',old?{l:'Hoàn tác',f:()=>{$('mKey').value=old;$('mKey').type='password';}}:undefined),
+    ()=>toast('Đã tạo mã. Chép mã trong ô rồi dán vào secret ACCESS_CODE trên Cloudflare.'));
 }
 async function mGenStart(){
   if(!M.clean)return toast('Mở mockup trước đã');
   if(M.run)return;
-  const key=$('mKey').value.trim();if(!key){$('mKey').focus();return toast('Nhập API key OpenAI trước');}
-  mKeySave();
+  const proxy=mProxy();if(proxy===null){$('mProxy').focus();return toast('Địa chỉ máy chủ trung gian không hợp lệ, cần dạng https://….workers.dev');}
+  const key=$('mKey').value.trim();if(!key){$('mKey').focus();return toast(proxy?'Nhập mã truy cập trước':'Nhập API key OpenAI, hoặc địa chỉ máy chủ trung gian và mã truy cập');}
+  const auth=mAuth(key,proxy);if(!auth){$('mProxy').focus();return toast('Mã truy cập chỉ dùng được khi có địa chỉ máy chủ trung gian.');}
+  mKeySave();mPrefsSave();
   const src=M.clean,a=src.width/src.height,[w,h]=mGenSize(a,+$('mRes').value);
   const ctl=new AbortController(),t0=performance.now(),sec=()=>Math.max(1,Math.round((performance.now()-t0)/1000));
   M.run={ctl};mGenUI(true,'Đang gửi ảnh tới OpenAI…');
@@ -2382,7 +2435,7 @@ async function mGenStart(){
       const fd=new FormData();
       fd.append('model',model);fd.append('image',blob,'design.png');fd.append('prompt',mPrompt());fd.append('size',size);
       fd.append('quality',$('mQ').value);fd.append('output_format','png');fd.append('background','opaque');fd.append('n','1');
-      const r=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd,signal:ctl.signal});
+      const r=await fetch((proxy||'https://api.openai.com')+'/v1/images/edits',{method:'POST',headers:auth,body:fd,signal:ctl.signal});
       let j=null;try{j=await r.json();}catch(e){}
       if(r.ok){res=j;break;}
       const er=j&&j.error||{},msg=er.message||('HTTP '+r.status);
@@ -2394,7 +2447,7 @@ async function mGenStart(){
     const b64=res&&res.data&&res.data[0]&&res.data[0].b64_json;if(!b64)throw new Error('OpenAI không trả về ảnh');
     const im=await loadImg('data:image/png;base64,'+b64);
     mGenSet(im,{model,size:`${im.width} × ${im.height}`,s:sec()});
-  }catch(e){toast(e.name==='AbortError'?'Đã hủy vẽ lại':mGenErr(e));}
+  }catch(e){toast(e.name==='AbortError'?'Đã hủy vẽ lại':mGenErr(e,proxy));}
   finally{clearInterval(tick);M.run=null;mGenUI(false);mDraw();}
 }
 
@@ -2416,13 +2469,15 @@ $('mAll').onclick=()=>{if(!M.img)return;M.crop={x:0,y:0,w:M.img.width,h:M.img.he
 $('mViews').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)mSetView(b.dataset.v);};
 $('mGenBtn').onclick=mGenStart;$('mGenStop').onclick=()=>{if(M.run)M.run.ctl.abort();};
 $('mKeep').onchange=mKeySave;
-$('mPanel').addEventListener('input',e=>{const id=e.target.id;if(id==='mStr'){$('mStr_o').textContent=e.target.value;mRunSoon();}else if(id==='mW'){M.wTouched=true;mSync();}});
-$('mPanel').addEventListener('change',e=>{const t=e.target;if(t.name==='mbg')mRun();if(t.name==='mbg'||['mStr','mModel','mRes','mQ'].includes(t.id))mPrefsSave();});
+$('mPing').onclick=mPing;$('mCodeNew').onclick=mNewCode;
+$('mPanel').addEventListener('input',e=>{const id=e.target.id;if(id==='mStr'){$('mStr_o').textContent=e.target.value;mRunSoon();}else if(id==='mW'){M.wTouched=true;mSync();}else if(id==='mProxy'||id==='mKey')$('mPingMsg').textContent='';});
+$('mPanel').addEventListener('change',e=>{const t=e.target;if(t.name==='mbg')mRun();if(t.name==='mbg'||['mStr','mModel','mRes','mQ','mProxy'].includes(t.id))mPrefsSave();if(t.id==='mKey')mKeySave();});
 {
   try{const k=localStorage.getItem(OAKEY);if(k){$('mKey').value=k;$('mKeep').checked=true;}}catch(e){}
   let pr=null;try{pr=JSON.parse(localStorage.getItem(MKEY)||'null');}catch(e){}
   if(pr){for(const [id,v] of [['mModel',pr.model],['mRes',pr.res],['mQ',pr.q],['mStr',pr.str]])if(v!=null&&[...($(id).options||[])].some(o=>o.value===String(v))||id==='mStr'&&v!=null)$(id).value=v;
-    const rb=pr.bg&&document.querySelector(`input[name=mbg][value="${pr.bg}"]`);if(rb)rb.checked=true;}
+    const rb=pr.bg&&document.querySelector(`input[name=mbg][value="${pr.bg}"]`);if(rb)rb.checked=true;
+    if(pr.proxy){$('mProxy').value=pr.proxy;$('mApi').open=true;}}
 }
 
 /* --- mode --- */

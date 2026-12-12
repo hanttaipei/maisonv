@@ -1,0 +1,5 @@
+# Only needed when deploying with the Wrangler command line instead of the Cloudflare dashboard.
+# Secrets are set separately:  npx wrangler secret put OPENAI_API_KEY   and   npx wrangler secret put ACCESS_CODE
+name = "maisonv-ai"
+main = "worker.js"
+compatibility_date = "2026-12-01"
