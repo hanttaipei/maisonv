@@ -41,6 +41,19 @@ claude-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;paddin
 .seg{display:flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:10px;background:var(--field);border:1px solid var(--line)}
 .seg button{border:0;background:transparent;min-height:36px;padding:0 12px;flex:1 1 auto;color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* segmented controls: one dark pill that slides to the chosen option */
+.seg,.modes{position:relative;isolation:isolate}
+.thumb{position:absolute;left:0;top:0;z-index:-1;width:0;height:0;border-radius:7px;background:var(--ink);opacity:0;pointer-events:none;
+ transition:transform .3s cubic-bezier(.3,.8,.2,1),width .3s cubic-bezier(.3,.8,.2,1),height .3s cubic-bezier(.3,.8,.2,1),opacity .2s}
+.seg button,.modes label{transition:color .22s,background-color .18s,transform .12s}
+.thumbs .seg button[aria-pressed=true],.thumbs .modes label:has(input:checked){background:transparent}
+.seg button:not([aria-pressed=true]):hover,.modes label:not(:has(input:checked)):hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.seg button:active,.modes label:active{transform:scale(.96)}
+/* option panels open and close smoothly instead of jumping */
+.fold{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .3s cubic-bezier(.3,.8,.2,1),opacity .25s}
+.fold>div{overflow:hidden;min-height:0;margin:0 -4px;padding:0 4px}
+.fold.shut{grid-template-rows:0fr;opacity:0;transition:grid-template-rows .3s cubic-bezier(.3,.8,.2,1),opacity .15s}
+@media(prefers-reduced-motion:reduce){.thumb,.fold,.fold.shut,.seg button,.modes label{transition:none}}
 
 main{flex:1;min-height:0;display:grid;grid-template-columns:350px minmax(0,1fr)}
 aside{overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:0 16px}
@@ -92,10 +105,21 @@ details[open]>summary::after{content:"–"}
 #expHint{margin:0;font-size:12px}
 .wide{width:100%;margin:4px 0 8px}
 .hint a{color:inherit}
-#upCmpW{position:relative;margin:8px 0;border-radius:8px;overflow:hidden;border:1px solid var(--line);touch-action:none;cursor:ew-resize}
-#upCmp{display:block;width:100%;aspect-ratio:1}
-.ctag{position:absolute;top:6px;padding:2px 8px;border-radius:5px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:600;pointer-events:none}
-.ctag.l{left:6px}.ctag.r{right:6px}
+/* AI upscale tab */
+.uwork{display:flex;flex-direction:column;min-height:0}
+.ubar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+#ustage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;outline:0;
+ background:repeating-conic-gradient(light-dark(#d6d4ce,#25262c) 0 25%,light-dark(#eceae5,#1a1b20) 0 50%) 0 0/20px 20px}
+#ustage.grabbing{cursor:grabbing}
+#ucv{position:absolute;inset:0;width:100%;height:100%}
+#usplit{position:absolute;top:0;bottom:0;left:50%;width:0;z-index:2;touch-action:none}
+#usplit::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+#usplit i{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.45);display:grid;place-items:center;font:700 16px/1 Inter,sans-serif;font-style:normal;cursor:ew-resize}
+.utag{position:absolute;top:10px;z-index:2;padding:4px 10px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-weight:600;pointer-events:none}
+.utag.l{left:10px}.utag.r{right:10px}
+#uEmpty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px;background:var(--bg)}
+#uEmpty b{font:800 24px/1.2 Archivo,sans-serif}
+#uEmpty p{margin:0;color:var(--mute);max-width:420px}
 
 .work{position:relative;display:flex;flex-direction:column;min-height:0}
 #stage{--shirt:#141414;flex:1;min-height:0;overflow:auto;display:flex;padding:24px;cursor:grab;
@@ -131,7 +155,7 @@ background-size:5px 5px;background-position:0 0,2.5px 2.5px}
 #drop{position:fixed;inset:10px;z-index:10;border:3px dashed var(--acc);border-radius:16px;background:rgba(224,17,95,.12);display:grid;place-items:center;font:700 28px Archivo,sans-serif;color:#fff;text-shadow:0 2px 8px #000;pointer-events:none}
 #toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);z-index:11;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 10px 8px 16px;border-radius:10px;font-size:14px;max-width:min(92vw,560px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #toast button{min-height:34px;padding:0 10px;font-size:13px;background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
-body[data-mode=gang] .sep-only,body:not([data-mode=gang]) .gang-only{display:none!important}
+body:not([data-mode=sep]) .sep-only,body:not([data-mode=gang]) .gang-only,body:not([data-mode=up]) .up-only,body[data-mode=up] .no-up{display:none!important}
 .gwork{display:flex;flex-direction:column;min-height:0}
 .gbar{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
 .st b{display:block;font:800 26px/1.1 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -175,6 +199,7 @@ body[data-mode=gang] .sep-only,body:not([data-mode=gang]) .gang-only{display:non
  main{grid-template-columns:minmax(0,1fr)}
  .work{order:-1;height:66vh}
  .gwork{order:-1;height:70vh}
+ .uwork{order:-1;height:66vh}
  aside{border-right:0;overflow:visible}
  .brand span,.bar .keys{display:none}
  #toast{bottom:auto;top:12px}
@@ -187,14 +212,14 @@ body[data-mode=gang] .sep-only,body:not([data-mode=gang]) .gang-only{display:non
     <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><g fill="#e0115f"><circle cx="5" cy="5" r="4.2"/><circle cx="15" cy="5" r="3.3"/><circle cx="25" cy="5" r="2.4"/><circle cx="5" cy="15" r="3.3"/><circle cx="15" cy="15" r="2.4"/><circle cx="25" cy="15" r="1.5"/><circle cx="5" cy="25" r="2.4"/><circle cx="15" cy="25" r="1.5"/><circle cx="25" cy="25" r=".8"/></g></svg>
     <b>MAISONV</b><span>Tách màu DTF &amp; DTG</span>
   </div>
-  <div class="seg" id="modes" role="group" aria-label="Công cụ"><button data-m="sep">Tách màu</button><button data-m="gang">Gang sheet</button></div>
+  <div class="seg" id="modes" role="group" aria-label="Công cụ"><button data-m="sep">Tách màu</button><button data-m="up">Phóng ảnh AI</button><button data-m="gang">Gang sheet</button></div>
   <div class="seg sep-only" id="views" role="group" aria-label="Chế độ xem">
     <button data-v="orig" title="Phím 1 · giữ Space để xem nhanh">Gốc</button><button data-v="res" title="Phím 2">Kết quả</button><button data-v="mask" title="Phím 3 · mặt nạ alpha">Mask</button><button data-v="base" title="Phím 4">Lót trắng</button><button data-v="split" title="Phím 5">So sánh</button>
   </div>
   <div class="grp sep-only" role="group" aria-label="Thu phóng">
     <button id="zOut" aria-label="Thu nhỏ">−</button><span id="zv">100%</span><button id="zIn" aria-label="Phóng to">+</button><button id="zFit" title="Phím 0">Vừa khung</button><button id="lupeBtn" aria-pressed="true" title="Phím L">Kính lúp</button>
   </div>
-  <div class="grp"><button id="undo" title="Ctrl+Z">Hoàn tác</button><button id="redo" title="Ctrl+Y">Làm lại</button></div>
+  <div class="grp no-up"><button id="undo" title="Ctrl+Z">Hoàn tác</button><button id="redo" title="Ctrl+Y">Làm lại</button></div>
 </claude-header>
 
 <main>
@@ -246,21 +271,12 @@ body[data-mode=gang] .sep-only,body:not([data-mode=gang]) .gang-only{display:non
     <summary>Kích thước in</summary>
     <div id="chips"></div>
     <div class="row">
-      <label class="hint" for="wcm">Rộng (cm)</label><input type="number" id="wcm" min="2" max="60" step="0.5" value="25" style="width:96px">
+      <label class="hint" for="wcm">Rộng (cm)</label><input type="number" id="wcm" min="2" max="120" step="0.5" value="25" style="width:96px">
       <label class="hint" for="dpi">DPI</label><select id="dpi"><option>150</option><option>200</option><option selected>300</option><option>360</option></select>
     </div>
     <p class="hint" id="sizeInfo"></p>
-  </details>
-
-  <details open id="upSec">
-    <summary>Phóng ảnh bằng AI (Upscale)</summary>
-    <div class="row"><label class="hint" for="upK">Mức phóng</label><select id="upK"><option value="auto">Tự chọn theo khổ in</option><option value="2">2 lần (2x)</option><option value="4">4 lần (4x)</option></select></div>
-    <div class="row"><button id="upBtn">Phóng ảnh</button><label class="tog" id="upTogL" hidden><input type="checkbox" id="up"> Dùng ảnh đã phóng</label></div>
-    <div id="upProg" hidden><div class="meter" id="upMeter"><i id="upBar"></i></div><div class="row"><span class="hint" id="upMsg"></span><button id="upStop">Hủy</button></div></div>
-    <p class="hint" id="upInfo"></p>
-    <div id="upCmpW" hidden><canvas id="upCmp" aria-label="So sánh ảnh gốc và ảnh AI phóng, kéo để dời vạch"></canvas><span class="ctag l">Gốc</span><span class="ctag r">AI</span></div>
-    <p class="hint" id="upCmpHint" hidden>Kéo trong khung để dời vạch so sánh. Rê chuột trên ảnh lớn để soi vùng khác.</p>
-    <p class="hint">Làm nét viền, bớt nhòe và vỡ hạt JPG khi ảnh nhỏ hơn khổ in. AI chạy ngay trên máy bạn, lần đầu tải khoảng 5 MB. Mô hình Real-ESRGAN, <a href="models/LICENSE-Real-ESRGAN.txt" target="_blank" rel="noopener">giấy phép BSD-3</a>.</p>
+    <div class="row"><button id="upGo" title="Mở tab Phóng ảnh AI">Phóng ảnh AI →</button><label class="tog" id="upTogL" hidden><input type="checkbox" id="up"> Dùng ảnh đã phóng AI</label></div>
+    <p class="hint" id="upMini" hidden></p>
   </details>
 
   <details open>
@@ -270,18 +286,18 @@ body[data-mode=gang] .sep-only,body:not([data-mode=gang]) .gang-only{display:non
       <label title="Cắt cứng: trên ngưỡng in đặc, dưới ngưỡng bỏ"><input type="radio" name="mode" value="1">Threshold</label>
       <label title="Giữ nguyên alpha mềm, không tạo chấm"><input type="radio" name="mode" value="2">Giữ alpha</label>
     </div>
-    <div id="htOpts">
+    <div class="fold" id="htOpts"><div>
       <label class="rng"><span>LPI (mật độ lưới)</span><output id="lpi_o"></output><input type="range" id="lpi" min="15" max="55" step="1" value="30"></label>
       <label class="rng"><span>Angle (góc lưới)</span><output id="ang_o"></output><input type="range" id="ang" min="0" max="90" step="0.5" value="22.5"></label>
       <div class="row"><label class="hint" for="dot">Dạng chấm (Dot)</label>
         <select id="dot"><option value="round">Tròn (Round)</option><option value="ellipse">Elip (Ellipse)</option><option value="diamond">Thoi (Diamond)</option><option value="square">Vuông (Square)</option><option value="line">Đường kẻ (Line)</option></select>
       </div>
       <p class="hint" id="cell"></p>
-    </div>
-    <div id="thOpts" hidden>
+    </div></div>
+    <div class="fold shut" id="thOpts" inert><div>
       <label class="rng"><span>Ngưỡng (Threshold)</span><output id="thr_o"></output><input type="range" id="thr" min="5" max="95" step="1" value="50"></label>
       <p class="hint">Điểm có alpha từ ngưỡng trở lên in đặc 100%, dưới ngưỡng bỏ hẳn. Tăng ngưỡng để bỏ quầng sáng (glow) quanh chữ.</p>
-    </div>
+    </div></div>
   </details>
 
   <details open>
@@ -315,6 +331,35 @@ body[data-mode=gang] .sep-only,body:not([data-mode=gang]) .gang-only{display:non
     </div>
     <p class="hint" id="expHint">Gửi qua Zalo, Messenger hãy gửi dạng File. Gửi dạng Ảnh sẽ bị đổi sang JPG và mất nền trong.</p>
     <button id="toGang" title="Thêm thiết kế đã tách vào gang sheet">Đưa vào gang sheet →</button>
+  </div>
+</aside>
+
+<aside id="uPanel" class="up-only">
+  <details open>
+    <summary>Ảnh cần phóng</summary>
+    <div class="row"><button class="pri" id="uOpen">Mở ảnh…</button><button id="uSample">Ảnh mẫu</button></div>
+    <p class="hint" id="uSrc">Kéo thả, dán (Ctrl+V) hoặc mở PNG, JPG, WEBP.</p>
+  </details>
+  <details open>
+    <summary>Mức phóng</summary>
+    <div class="modes" role="radiogroup" aria-label="Mức phóng">
+      <label title="Chọn theo khổ in ở tab Tách màu"><input type="radio" name="upk" value="auto" checked>Tự động</label>
+      <label><input type="radio" name="upk" value="2">2 lần</label>
+      <label><input type="radio" name="upk" value="4">4 lần</label>
+    </div>
+    <p class="hint" id="upInfo"></p>
+    <button class="pri wide" id="upBtn">Phóng ảnh</button>
+    <div id="upProg" hidden><div class="meter" id="upMeter"><i id="upBar"></i></div><div class="row"><span class="hint" id="upMsg"></span><button id="upStop">Hủy</button></div></div>
+  </details>
+  <details open>
+    <summary>Cách hoạt động</summary>
+    <p class="hint">AI vẽ lại chi tiết khi phóng: viền chữ nét hơn, bớt nhòe và vỡ hạt JPG. Ảnh trong suốt giữ nguyên nền trong. AI chạy ngay trên máy bạn, ảnh không gửi đi đâu, lần đầu tải mô hình khoảng 5 MB.</p>
+    <p class="hint">Ảnh dùng chung với tab Tách màu. Mô hình Real-ESRGAN, <a href="models/LICENSE-Real-ESRGAN.txt" target="_blank" rel="noopener">giấy phép BSD-3</a>.</p>
+  </details>
+  <div class="foot">
+    <button class="pri" id="upDl" disabled>Tải PNG đã phóng</button>
+    <button id="upToSep" disabled>Dùng ảnh này để tách màu →</button>
+    <p class="hint" id="upDlHint">Gửi qua Zalo, Messenger hãy gửi dạng File để giữ nguyên chất lượng.</p>
   </div>
 </aside>
 
@@ -352,6 +397,20 @@ body[data-mode=gang] .sep-only,body:not([data-mode=gang]) .gang-only{display:non
 <section class="gwork gang-only">
   <div class="gbar" id="gStats"></div>
   <div id="sheets"></div>
+</section>
+
+<section class="uwork up-only">
+  <div class="ubar">
+    <div class="seg" id="uViews" role="group" aria-label="Chế độ xem"><button data-u="split" aria-pressed="true" title="Phím 1">So sánh</button><button data-u="orig" aria-pressed="false" title="Phím 2 · giữ Space để xem nhanh">Gốc</button><button data-u="ai" aria-pressed="false" title="Phím 3">AI</button></div>
+    <div class="grp" role="group" aria-label="Thu phóng"><button id="uZOut" aria-label="Thu nhỏ">−</button><span id="uZv">100%</span><button id="uZIn" aria-label="Phóng to">+</button><button id="uFit" title="Phím 0">Vừa khung</button><button id="u100" title="Phím 9 · mỗi điểm ảnh AI bằng một điểm màn hình">Xem 100%</button></div>
+  </div>
+  <div id="ustage" tabindex="0" aria-label="So sánh ảnh gốc và ảnh AI: kéo vạch trắng để so, kéo ảnh để di chuyển, cuộn chuột để phóng to">
+    <canvas id="ucv"></canvas>
+    <span class="utag l" id="uTagL">Gốc</span><span class="utag r" id="uTagR">AI</span>
+    <div id="usplit"><i>↔</i></div>
+    <div id="uEmpty"><b>Phóng ảnh bằng AI</b><p>Kéo thả ảnh vào đây hoặc bấm Mở ảnh. Ảnh nhỏ, mờ, vỡ hạt sẽ được phóng 2–4 lần cho đủ nét để in.</p><div class="row"><button class="pri" id="uOpen2">Mở ảnh…</button></div></div>
+  </div>
+  <div class="bar"><span id="uStat">Chưa có ảnh</span><span class="keys">Kéo vạch trắng để so sánh · Cuộn chuột để phóng to · Kéo ảnh để di chuyển</span></div>
 </section>
 
 <section class="work sep-only">
@@ -603,7 +662,7 @@ let img=null,name='thiet-ke',info={},W=0,H=0,PW=0,PH=0,kP=1,pendingSrc=null,pend
 let busy=false,queued=null,fresh=false,waiters=[],idleT=0,lastHist=null,stats=null;
 let zoom=1,fitMode=true,picking=false,drag=null,prepared={wcm:0,dpi:0,ai:false,up:false},tt=0,lupeOn=true,sp=50,tipsCache=[];
 let aiMask=null,aiImg=null,aiW=null,aiRun=null,aiThen=null;
-let upImg=null,upK=0,upW=null,upRun=null,aiUp=null,upFocus=null,upSp=50,upRaf=0;
+let upImg=null,upK=0,upW=null,upRun=null,aiUp=null,lastCtl=null;
 const aiOn=p=>!!(p.ai&&aiImg);
 const upOn=p=>!!(p.up&&upImg);
 const needPrep=p=>img&&(p.wcm!==prepared.wcm||p.dpi!==prepared.dpi||aiOn(p)!==prepared.ai||upOn(p)!==prepared.up);
@@ -630,7 +689,7 @@ const radio=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
 function params(){
   const p={proc:radio('proc')||'dtf',shirt:$('shirt').value,ko:$('ko').checked,ai:$('ai').checked,up:$('up').checked,bg:$('bg').value,dot:$('dot').value,ub:$('ub').checked,mode:radio('mode')||'0'};
   for(const k of NUM)p[k]=+$(k).value;
-  if(!(p.wcm>=2))p.wcm=2;if(p.wcm>60)p.wcm=60;
+  if(!(p.wcm>=2))p.wcm=2;if(p.wcm>120)p.wcm=120;
   return p;
 }
 function setParams(q){
@@ -646,14 +705,14 @@ function sync(){
   stage.style.setProperty('--shirt',p.shirt);
   for(const b of document.querySelectorAll('#sw button'))b.setAttribute('aria-pressed',b.dataset.c.toLowerCase()===p.shirt.toLowerCase());
   for(const b of document.querySelectorAll('#chips button'))b.setAttribute('aria-pressed',+b.dataset.w===p.wcm);
-  $('htOpts').hidden=p.mode!=='0';$('thOpts').hidden=p.mode!=='1';
+  for(const [id,m] of [['htOpts','0'],['thOpts','1']]){const el=$(id),off=p.mode!==m;el.classList.toggle('shut',off);el.inert=off;}
   $('choke').disabled=!p.ub;
   $('aiTogL').hidden=!aiImg;$('aiBtn').hidden=!!aiImg;
   const cell=p.dpi/p.lpi;
   $('cell').textContent=`Mỗi ô lưới ${(25.4/p.lpi).toFixed(2)} mm, tức ${cell.toFixed(1)} px ở ${p.dpi} DPI.`;
   if(img){const w=Math.round(p.wcm/2.54*p.dpi),h=Math.round(w*img.height/img.width);
     $('sizeInfo').textContent=`${p.wcm} × ${(p.wcm*img.height/img.width).toFixed(1)} cm → ${w} × ${h} px`;}
-  upSync(p);
+  uSync();thumbsSoon();
   drawHist();renderTips();
 }
 
@@ -693,7 +752,7 @@ function prepare(detect){
   if(!img)return;
   const p=params();
   let w=Math.max(1,Math.round(p.wcm/2.54*p.dpi)),h=Math.max(1,Math.round(w*img.height/img.width));
-  const MAX=24e6;
+  const MAX=48e6;
   if(w*h>MAX){const k=Math.sqrt(MAX/(w*h));w=Math.floor(w*k);h=Math.floor(h*k);toast(`Khổ quá lớn cho trình duyệt, đã giới hạn ${w}×${h} px`);}
   const on=aiOn(p),u=upOn(p),aiCh=on!==prepared.ai;
   W=w;H=h;prepared={wcm:p.wcm,dpi:p.dpi,ai:on,up:u};
@@ -774,7 +833,7 @@ function advise(){
   if(stats&&p.ub&&fresh){const area=(W/p.dpi*2.54)*(H/p.dpi*2.54);L.push({k:'info',t:`Mực trắng khoảng ${Math.round(stats.wcov*area)} cm², bằng ${(stats.wcov*100).toFixed(0)}% khổ in.`});}
   return L;
 }
-function renderTips(){
+function renderTips(){keepPlace(()=>{
   const L=advise();tipsCache=L;
   $('tips').innerHTML=L.map((x,i)=>`<li class="${x.k}"><span>${esc(x.t)}</span>${x.a?`<button data-i="${i}">${esc(x.a.l)}</button>`:''}</li>`).join('');
   const nw=L.filter(x=>x.k==='warn').length,na=L.filter(x=>x.auto&&x.a).length;
@@ -782,7 +841,7 @@ function renderTips(){
   $('ready').className='ready'+(nw?' bad':'');
   $('readyTxt').textContent=!img?'Chưa có ảnh':nw?`Còn ${nw} điểm nên sửa trước khi in`:'Sẵn sàng in';
   $('fixAll').hidden=!na;$('fixAll').textContent=na>1?`Sửa ${na} lỗi`:'Sửa ngay';
-}
+});}
 function applySet(set,label){
   setParams({...params(),...set});afterSet();remember();
   for(const k in set)flash(k);
@@ -899,7 +958,8 @@ async function loadFile(f){
     img=await loadImg(URL.createObjectURL(f));name=clean(f.name.replace(/\.[^.]+$/,''))||'thiet-ke';upReset();aiReset();
     prepare(true);remember();
     const cx=!info.trans&&info.uni<.6;
-    toast(info.trans?'Đã mở ảnh. Ảnh có nền trong suốt sẵn.':cx?'Đã mở ảnh. Nền nhiều màu nên chưa xóa theo màu.':`Đã mở ảnh và tự xóa nền ${cname(info.bg)}.`,cx?{l:'Xóa nền bằng AI',f:aiStart}:{l:'Auto',f:autoBest});
+    if(mode==='up')toast('Đã mở ảnh. Chọn mức phóng rồi bấm Phóng ảnh.');
+    else toast(info.trans?'Đã mở ảnh. Ảnh có nền trong suốt sẵn.':cx?'Đã mở ảnh. Nền nhiều màu nên chưa xóa theo màu.':`Đã mở ảnh và tự xóa nền ${cname(info.bg)}.`,cx?{l:'Xóa nền bằng AI',f:aiStart}:{l:'Auto',f:autoBest});
   }catch(e){toast('Không đọc được file này');}
 }
 function sampleArt(){
@@ -983,36 +1043,46 @@ $('aiBtn').onclick=aiStart;
 $('aiStop').onclick=()=>{if(aiW){aiW.terminate();aiW=null;}aiRun=null;aiThen=null;aiUI();toast('Đã hủy AI tách nền');};
 
 /* ---------- AI upscaling: Real-ESRGAN General x4v3 on the visitor's device ---------- */
-const UP_SIDE=6000,UP_AREA=25e6,UP_URL=new URL('models/real_esrgan_general_x4v3.onnx',location.href).href;
+const UP_SIDE=12000,UP_AREA=50e6,UP_URL=new URL('models/real_esrgan_general_x4v3.onnx',location.href).href;
 const upFits=k=>!!img&&Math.max(img.width,img.height)*k<=UP_SIDE&&img.width*img.height*k*k<=UP_AREA;
+const upKv=()=>radio('upk')||'auto';
+const U={s:1,x:0,y:0,fit:true,sp:.5,view:'split',focus:false,dev:'',ms:0,drag:null,raf:0,fast:false,hq:0,held:null,pts:new Map()};
 function upPick(){
   if(!img)return 0;
-  const p=params(),need=p.wcm/2.54*p.dpi/img.width,v=$('upK').value;
+  const p=params(),need=p.wcm/2.54*p.dpi/img.width,v=upKv();
   let k=v==='auto'?(need>2.2?4:2):+v;
   if(!upFits(k))k=k===4&&upFits(2)?2:0;
   return k;
 }
-function upReset(){upImg=null;upK=0;aiUp=null;$('up').checked=false;}
-function upSync(p){
+function upReset(){upImg=null;upK=0;aiUp=null;$('up').checked=false;U.fit=true;U.focus=false;U.view='split';U.sp=.5;U.ms=0;markU();}
+const upSrc=()=>aiOn(params())?aiImg:img;
+const upOut=()=>upImg?(aiOn(params())&&aiUp?aiUp:upImg):null;
+function uSync(){
+  const p=params(),k=upPick(),dp=w=>Math.round(w/(p.wcm/2.54)),done=!!(upImg&&upK===k);
   $('upTogL').hidden=!upImg;
-  if(!img){$('upInfo').textContent='';$('upBtn').disabled=true;drawUpCmp();return;}
-  const k=upPick(),need=p.wcm/2.54*p.dpi,dp=w=>Math.round(w/(p.wcm/2.54));
-  $('upBtn').hidden=!!(upImg&&upK===k);
-  $('upBtn').textContent=k?(upImg?`Phóng lại ${k} lần`:`Phóng ảnh ${k} lần`):'Phóng ảnh';
-  $('upBtn').disabled=!k||!!upRun;
-  $('upInfo').textContent=upImg?`Đã phóng ${upK} lần: ${img.width}×${img.height} → ${upImg.width}×${upImg.height} px, đủ ${dp(upImg.width)} DPI ở khổ ${p.wcm} cm.`
-    :k?`${img.width}×${img.height} px → ${img.width*k}×${img.height*k} px, đủ ${dp(img.width*k)} DPI ở khổ ${p.wcm} cm.`+($('upK').value==='4'&&k<4?' Ảnh này lớn nên chỉ phóng tối đa 2 lần.':'')+(img.width>=need?' Ảnh đã đủ nét cho khổ này, phóng chỉ giúp viền mịn hơn.':'')
-    :`Ảnh đã lớn (${img.width}×${img.height} px), không cần phóng thêm.`;
-  drawUpCmp();
+  $('uSrc').textContent=img?`${name} · ${img.width}×${img.height} px`+(aiOn(p)?' · đang dùng nền đã xóa bằng AI':''):'Kéo thả, dán (Ctrl+V) hoặc mở PNG, JPG, WEBP.';
+  $('upBtn').textContent=!img?'Phóng ảnh':!k?'Ảnh đã đủ lớn':done?`Đã phóng ${k} lần ✓`:upImg?`Phóng lại ${k} lần`:`Phóng ảnh ${k} lần`;
+  $('upBtn').disabled=!img||!k||done||!!upRun;
+  $('upInfo').textContent=!img?'Mở ảnh để xem kích thước sau khi phóng.'
+    :upImg?`Đã phóng ${upK} lần: ${img.width}×${img.height} → ${upImg.width}×${upImg.height} px, đủ ${dp(upImg.width)} DPI ở khổ ${p.wcm} cm.`
+    :k?`${img.width}×${img.height} → ${img.width*k}×${img.height*k} px, đủ ${dp(img.width*k)} DPI ở khổ ${p.wcm} cm.`+(upKv()==='4'&&k<4?' Ảnh này lớn nên chỉ phóng tối đa 2 lần.':'')+(img.width>=p.wcm/2.54*p.dpi?' Ảnh đã đủ nét cho khổ này, phóng chỉ giúp viền mịn hơn.':'')
+    :`Ảnh đã lớn (${img.width}×${img.height} px), không phóng thêm được.`;
+  $('upDl').disabled=!upImg;$('upToSep').disabled=!upImg;
+  $('upDlHint').textContent=upImg?`PNG ghi sẵn ${dp(upImg.width)} DPI để in đúng khổ ${p.wcm} cm. Gửi qua Zalo, Messenger hãy gửi dạng File.`:'Gửi qua Zalo, Messenger hãy gửi dạng File để giữ nguyên chất lượng.';
+  const best=w=>Math.floor(w/300*2.54);
+  $('uStat').textContent=!img?'Chưa có ảnh':upImg?`Gốc ${img.width}×${img.height} px → AI ${upImg.width}×${upImg.height} px (${upK}x)`+(U.ms?` · ${U.dev==='webgpu'?'card đồ họa':'CPU'} ${Math.max(1,Math.round(U.ms/1000))} giây`:'')+` · in đẹp tối đa ${best(upImg.width)} cm ở 300 DPI`
+    :`Gốc ${img.width}×${img.height} px · in đẹp tối đa ${best(img.width)} cm ở 300 DPI`;
+  uDraw();
 }
 function upUI(msg,f){
-  $('upProg').hidden=!msg;$('upBtn').disabled=!!msg||!upPick();if(!msg)return;
-  $('upMsg').textContent=msg;$('upMeter').classList.toggle('ind',!(f>=0));if(f>=0)$('upBar').style.width=Math.round(f*100)+'%';
+  $('upProg').hidden=!msg;$('upMini').hidden=!msg;
+  if(!msg){uSync();return;}
+  $('upBtn').disabled=true;$('upMsg').textContent=msg;$('upMini').textContent=msg;
+  $('upMeter').classList.toggle('ind',!(f>=0));if(f>=0)$('upBar').style.width=Math.round(f*100)+'%';
 }
 function upStart(){
   if(!img)return toast('Mở ảnh trước đã');
   if(upRun)return;
-  const sec=$('upSec');if(sec)sec.open=true;
   const k=upPick();
   if(!k)return toast('Ảnh đã đủ lớn, không cần phóng thêm');
   if(upImg&&upK===k)return applySet({up:true},'ảnh đã phóng bằng AI');
@@ -1037,11 +1107,14 @@ function upMsg(e){
     upUI(`Đang phóng ${r.k} lần${r.dev==='webgpu'?' bằng card đồ họa':' bằng CPU'}: ${Math.round(d.i/d.N*100)}%`+(d.i>2&&left>3?` · còn khoảng ${left>90?Math.round(left/60)+' phút':left+' giây'}`:''),d.i/d.N);
   }else if(d.t==='err')upFail(d.msg);
   else if(d.t==='done'){
-    upRun=null;upUI();if(r.img!==img)return;
+    upRun=null;
+    if(r.img!==img){upUI();return;}
     const c=document.createElement('canvas');c.width=d.w;c.height=d.h;
     c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buf),d.w,d.h),0,0);
-    upImg=c;upK=d.s;aiUp=aiMask?compose(c):null;upFocus=busiest(img,d.s);
-    applySet({up:true},`phóng ảnh ${d.s} lần bằng AI trong ${Math.max(1,Math.round((performance.now()-r.t0)/1000))} giây`);
+    upImg=c;upK=d.s;aiUp=aiMask?compose(c):null;
+    U.focus=true;U.dev=d.dev;U.ms=performance.now()-r.t0;U.view='split';U.sp=.5;markU();
+    upUI();
+    applySet({up:true},`phóng ảnh ${d.s} lần bằng AI trong ${Math.max(1,Math.round(U.ms/1000))} giây`);
   }
 }
 function upFail(msg){
@@ -1052,45 +1125,141 @@ function upFail(msg){
     :/memory|alloc|buffer|range/i.test(s)?'Máy không đủ bộ nhớ cho ảnh này. Chọn mức 2 lần rồi thử lại.'
     :'Máy này chưa chạy được AI phóng ảnh ('+s.slice(0,80)+').',{l:'Thử lại',f:upStart});
 }
-/* start the before/after view on the most detailed part of the image */
-function busiest(im,k){
+async function upDownload(){
+  const c=upOut();if(!c)return;
+  const p=params(),btn=$('upDl'),t=btn.textContent;btn.disabled=true;btn.textContent='Đang tạo PNG…';
+  try{await save(`${name}_ai-${upK}x.png`,await withDpi(await blobOf(c),Math.max(72,Math.round(c.width/(p.wcm/2.54)))));}
+  catch(e){toast('Không tạo được file PNG, có thể do thiếu bộ nhớ');}
+  finally{btn.textContent=t;btn.disabled=!upImg;}
+}
+
+/* --- before/after viewer: drag the white line, drag to pan, wheel or pinch to zoom --- */
+/* start on the most detailed part of the image; rr is the window size in source pixels */
+function busiest(im,rr){
   const n=96,s=n/Math.max(im.width,im.height),w=Math.max(3,Math.round(im.width*s)),h=Math.max(3,Math.round(im.height*s));
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);
   const d=g.getImageData(0,0,w,h).data,L=q=>(d[q]+d[q+1]+d[q+2])*d[q+3]/255,e=new Float32Array(w*h);
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4;e[y*w+x]=Math.abs(L(i+4)-L(i-4))+Math.abs(L(i+w*4)-L(i-w*4));}
-  const cs=(($('upCmp').clientWidth||320)*(window.devicePixelRatio||1))/k,r=Math.max(3,Math.min(w,h,Math.round(cs*s)));
+  const r=Math.max(3,Math.min(w,h,Math.round(rr*s)));
   let best=-1,bx=0,by=0;
   for(let y=0;y+r<=h;y+=2)for(let x=0;x+r<=w;x+=2){let t=0;for(let j=y;j<y+r;j++)for(let i=x;i<x+r;i++)t+=e[j*w+i];if(t>best){best=t;bx=x;by=y;}}
   return{fx:(bx+r/2)/w,fy:(by+r/2)/h};
 }
-function drawUpCmp(){
-  const w=$('upCmpW'),show=!!(upImg&&img);w.hidden=!show;$('upCmpHint').hidden=!show;if(!show)return;
-  const c=$('upCmp'),dpr=window.devicePixelRatio||1,S=Math.round((c.clientWidth||0)*dpr);if(!S)return;
-  if(c.width!==S){c.width=S;c.height=S;}
-  const g=c.getContext('2d'),f=upFocus||{fx:.5,fy:.5},k=upK;
-  const r=Math.max(8,Math.min(Math.round(S/k),img.width,img.height));
-  const sx=Math.round(Math.min(img.width-r,Math.max(0,f.fx*img.width-r/2))),sy=Math.round(Math.min(img.height-r,Math.max(0,f.fy*img.height-r/2)));
-  const cut=Math.round(upSp/100*S);
-  g.fillStyle=$('shirt').value;g.fillRect(0,0,S,S);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  g.save();g.beginPath();g.rect(0,0,cut,S);g.clip();g.drawImage(img,sx,sy,r,r,0,0,S,S);g.restore();
-  g.save();g.beginPath();g.rect(cut,0,S-cut,S);g.clip();g.drawImage(upImg,sx*k,sy*k,r*k,r*k,0,0,S,S);g.restore();
-  g.fillStyle='#fff';g.fillRect(cut-1,0,2,S);
+const ust=$('ustage');
+const uDims=()=>[ust.clientWidth,ust.clientHeight];
+const uDpr=()=>window.devicePixelRatio||1;
+function uFitS(){const [cw,ch]=uDims();return Math.max(1e-3,Math.min((cw-32)/img.width,(ch-32)/img.height));}
+function uClamp(){
+  const [cw,ch]=uDims(),w=img.width*U.s,h=img.height*U.s;
+  U.x=w<=cw?(cw-w)/2:Math.min(0,Math.max(cw-w,U.x));U.y=h<=ch?(ch-h)/2:Math.min(0,Math.max(ch-h,U.y));
 }
-function upHover(e){
-  const r=box.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
-  if(fx<0||fy<0||fx>1||fy>1)return;
-  upFocus={fx,fy};if(!upRaf)upRaf=requestAnimationFrame(()=>{upRaf=0;drawUpCmp();});
+function uZoomAt(s,mx,my){
+  if(!img)return;const f=uFitS(),s0=U.s;
+  s=Math.min(Math.max(f,8*(upImg?upK:1)/uDpr()),Math.max(f*.5,s));
+  U.fit=false;U.x=mx-(mx-U.x)*s/s0;U.y=my-(my-U.y)*s/s0;U.s=s;uClamp();uDraw(true);
 }
+const uZoomBy=k=>{const [cw,ch]=uDims();uZoomAt(U.s*k,cw/2,ch/2);};
+function uFit(){U.fit=true;uDraw();}
+function u100(){if(img)uZoomBy((upImg?upK:1)/uDpr()/U.s);}
+function markU(){for(const b of $('uViews').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.u===U.view);}
+function uDraw(fast){
+  if(fast)U.fast=true;if(U.raf)return;
+  U.raf=requestAnimationFrame(()=>{U.raf=0;const f=U.fast;U.fast=false;uPaint(f);});
+}
+function uPaint(fast){
+  if(mode!=='up')return;
+  const c=$('ucv'),[cw,ch]=uDims(),dpr=uDpr(),has=!!img;
+  $('uEmpty').hidden=has;
+  if(!cw||!ch)return;
+  const W2=Math.round(cw*dpr),H2=Math.round(ch*dpr);if(c.width!==W2||c.height!==H2){c.width=W2;c.height=H2;}
+  const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W2,H2);
+  const a=has?upSrc():null,b=has?upOut():null,v=b?U.view:'orig';
+  $('usplit').hidden=v!=='split';$('uTagL').hidden=!has||v==='ai';$('uTagR').hidden=!b||v==='orig';$('uTagR').textContent=b?`AI ${upK}x`:'AI';
+  if(!has){$('uZv').textContent='–';return;}
+  if(U.focus&&b){
+    U.focus=false;const s=upK/dpr;
+    if(s>uFitS()*1.15){const f=busiest(img,Math.min(cw,ch)/s);U.fit=false;U.s=s;U.x=cw/2-f.fx*img.width*s;U.y=ch/2-f.fy*img.height*s;}
+  }
+  if(U.fit){U.s=uFitS();U.x=(cw-img.width*U.s)/2;U.y=(ch-img.height*U.s)/2;}else uClamp();
+  const X=U.x*dpr,Y=U.y*dpr,DW=img.width*U.s*dpr,DH=img.height*U.s*dpr,cut=v==='split'?Math.round(U.sp*W2):v==='ai'?0:W2;
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality=fast?'low':'high';
+  if(cut>0){g.save();g.beginPath();g.rect(0,0,cut,H2);g.clip();g.drawImage(a,X,Y,DW,DH);g.restore();}
+  if(b&&cut<W2){g.save();g.beginPath();g.rect(cut,0,W2-cut,H2);g.clip();g.imageSmoothingEnabled=DW/b.width<2;g.drawImage(b,X,Y,DW,DH);g.restore();}
+  $('usplit').style.left=U.sp*100+'%';
+  $('uZv').textContent=Math.round(U.s*dpr/(b?upK:1)*100)+'%';
+  clearTimeout(U.hq);if(fast)U.hq=setTimeout(()=>uDraw(false),140);
+}
+function uSplitTo(e){const r=ust.getBoundingClientRect();U.sp=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));uDraw(true);}
+ust.addEventListener('pointerdown',e=>{
+  if(!img||e.button>0||e.target.closest('#uEmpty'))return;
+  ust.focus({preventScroll:true});U.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});ust.setPointerCapture(e.pointerId);
+  if(U.pts.size===2){const [p1,p2]=[...U.pts.values()];U.drag={t:'pinch',d:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,s:U.s};return;}
+  const r=ust.getBoundingClientRect(),near=Math.abs(e.clientX-r.left-U.sp*r.width)<(e.pointerType==='mouse'?10:26);
+  if(upImg&&U.view==='split'&&(near||e.target.closest('#usplit'))){U.drag={t:'split'};uSplitTo(e);}
+  else{U.drag={t:'pan',x:e.clientX,y:e.clientY,ox:U.x,oy:U.y};ust.classList.add('grabbing');}
+});
+ust.addEventListener('pointermove',e=>{
+  if(U.pts.has(e.pointerId))U.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const d=U.drag,r=ust.getBoundingClientRect();
+  if(!d){ust.style.cursor=upImg&&U.view==='split'&&Math.abs(e.clientX-r.left-U.sp*r.width)<10?'ew-resize':'';return;}
+  if(d.t==='split')uSplitTo(e);
+  else if(d.t==='pan'){U.fit=false;U.x=d.ox+e.clientX-d.x;U.y=d.oy+e.clientY-d.y;uClamp();uDraw(true);}
+  else if(U.pts.size===2){const [p1,p2]=[...U.pts.values()];uZoomAt(d.s*Math.hypot(p1.x-p2.x,p1.y-p2.y)/d.d,(p1.x+p2.x)/2-r.left,(p1.y+p2.y)/2-r.top);}
+});
+const uEnd=e=>{U.pts.delete(e.pointerId);if(!U.pts.size){U.drag=null;ust.classList.remove('grabbing');}};
+ust.addEventListener('pointerup',uEnd);ust.addEventListener('pointercancel',uEnd);
+ust.addEventListener('wheel',e=>{if(!img)return;e.preventDefault();const r=ust.getBoundingClientRect();uZoomAt(U.s*Math.pow(1.0015,-e.deltaY),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+ust.addEventListener('dblclick',e=>{if(!img||e.target.closest('#uEmpty'))return;const r=ust.getBoundingClientRect();if(U.fit)uZoomAt((upImg?upK:1)/uDpr(),e.clientX-r.left,e.clientY-r.top);else uFit();});
+new ResizeObserver(()=>{if(mode==='up')uDraw();}).observe(ust);
+function uKey(e,k){
+  if(e.key===' '&&!U.held&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY'){e.preventDefault();U.held=U.view;U.view='orig';uDraw();return;}
+  if(k>='1'&&k<='3'&&e.target.type!=='range'){U.view=['split','orig','ai'][+k-1];markU();uDraw();}
+  else if(k==='0')uFit();else if(k==='9')u100();
+  else if(k==='+'||k==='=')uZoomBy(1.25);else if(k==='-')uZoomBy(1/1.25);
+}
+$('uViews').onclick=e=>{const b=e.target.closest('button');if(!b)return;U.view=b.dataset.u;markU();uDraw();};
+$('uZIn').onclick=()=>uZoomBy(1.25);$('uZOut').onclick=()=>uZoomBy(1/1.25);$('uFit').onclick=uFit;$('u100').onclick=u100;
+$('uOpen').onclick=$('uOpen2').onclick=()=>$('file').click();
+$('uSample').onclick=()=>useSample();
+$('uPanel').addEventListener('change',e=>{if(e.target.name==='upk')uSync();});
 $('upBtn').onclick=upStart;
-$('upStop').onclick=()=>{if(upW){upW.terminate();upW=null;}upRun=null;upUI();sync();toast('Đã hủy phóng ảnh');};
-{
-  const cw=$('upCmpW');let on=false;
-  const mv=e=>{const r=cw.getBoundingClientRect();upSp=Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100));drawUpCmp();};
-  cw.addEventListener('pointerdown',e=>{on=true;cw.setPointerCapture(e.pointerId);mv(e);});
-  cw.addEventListener('pointermove',e=>{if(on||e.pointerType==='mouse')mv(e);});
-  const end=()=>{on=false;};cw.addEventListener('pointerup',end);cw.addEventListener('pointercancel',end);
-  $('upSec').addEventListener('toggle',drawUpCmp);
+$('upStop').onclick=()=>{if(upW){upW.terminate();upW=null;}upRun=null;upUI();toast('Đã hủy phóng ảnh');};
+$('upDl').onclick=upDownload;
+$('upGo').onclick=()=>setMode('up');
+$('upToSep').onclick=()=>{setMode('sep');if(!$('up').checked)applySet({up:true},'dùng ảnh đã phóng AI');};
+
+/* --- segmented controls: a pill that slides to the chosen option --- */
+let thRaf=0;
+function thumbsSoon(){if(!thRaf)thRaf=requestAnimationFrame(()=>{thRaf=0;thumbs();});}
+function thumbs(){
+  for(const g of document.querySelectorAll('.seg,.modes')){
+    let t=g.firstElementChild;
+    if(!t||!t.classList.contains('thumb')){t=document.createElement('i');t.className='thumb';t.setAttribute('aria-hidden','true');g.prepend(t);}
+    const on=g.querySelector(':scope>button[aria-pressed=true],:scope>label:has(input:checked)');
+    if(!on||!on.offsetWidth){t.style.opacity='0';t.dataset.shown='';continue;}
+    const jump=!t.dataset.shown;if(jump)t.style.transition='none';
+    t.style.width=on.offsetWidth+'px';t.style.height=on.offsetHeight+'px';t.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`;t.style.opacity='1';
+    if(jump){void t.offsetWidth;t.style.transition='';t.dataset.shown='1';}
+  }
 }
+document.documentElement.classList.add('thumbs');
+new MutationObserver(thumbsSoon).observe(document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+document.addEventListener('change',thumbsSoon);
+{const ro=new ResizeObserver(thumbsSoon);for(const g of document.querySelectorAll('.seg,.modes'))ro.observe(g);}
+
+/* --- keep the control under the pointer still when the tips list above it changes height --- */
+function keepPlace(fn){
+  const a=lastCtl&&lastCtl.isConnected&&mode==='sep'?lastCtl:null,tips=$('tips');
+  const y0=a?a.getBoundingClientRect().top:0;
+  const ok=a&&!tips.contains(a)&&(tips.compareDocumentPosition(a)&Node.DOCUMENT_POSITION_FOLLOWING)&&y0>0&&y0<innerHeight;
+  fn();
+  if(!ok)return;
+  const dy=a.getBoundingClientRect().top-y0;if(Math.abs(dy)<1)return;
+  const sp=$('sPanel');
+  if(sp.scrollHeight>sp.clientHeight+1&&getComputedStyle(sp).overflowY!=='visible')sp.scrollTop+=dy;else window.scrollBy(0,dy);
+}
+$('sPanel').addEventListener('pointerdown',e=>{lastCtl=e.target.closest('label,button,input,select,canvas')||e.target;},true);
+$('sPanel').addEventListener('focusin',e=>{lastCtl=e.target;});
 
 /* ---------- Auto: best settings for this image ---------- */
 function softFrac(){if(!lastHist)return 0;let tot=0,part=0;for(let i=1;i<256;i++){tot+=lastHist[i];if(i>12&&i<243)part+=lastHist[i];}return tot?part/tot:0;}
@@ -1169,8 +1338,8 @@ async function exp(kind){
 
 /* ---------- events ---------- */
 const aside=$('sPanel');
-aside.addEventListener('input',e=>{const id=e.target.id;if(id==='file')return;sync();if(id==='upK')return;if(['shirt','wcm','dpi'].includes(id))status();else run('prev');});
-aside.addEventListener('change',e=>{if(e.target.id==='file'||e.target.id==='upK')return;const p=params();if(needPrep(p))prepare(false);else if(!['shirt'].includes(e.target.id))run('full');remember();});
+aside.addEventListener('input',e=>{const t=e.target,id=t.id;if(id==='file')return;sync();if(['shirt','wcm','dpi'].includes(id))status();else if(t.type==='range'||t.type==='color')run('prev');});
+aside.addEventListener('change',e=>{if(e.target.id==='file')return;const p=params();if(needPrep(p))prepare(false);else if(!['shirt'].includes(e.target.id))run('full');remember();});
 $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value='';};
 $('sample').onclick=useSample;
@@ -1212,7 +1381,6 @@ stage.addEventListener('pointerdown',e=>{
 });
 stage.addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse')lupeMove(e);
-  if(upImg&&!drag)upHover(e);
   if(!drag)return;
   if(drag.t==='pan'){stage.scrollLeft=drag.l-(e.clientX-drag.x);stage.scrollTop=drag.s-(e.clientY-drag.y);}
   else{const r=box.getBoundingClientRect();sp=Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100));box.style.setProperty('--sp',sp+'%');}
@@ -1231,13 +1399,14 @@ document.addEventListener('keydown',e=>{
   if(mod&&k==='y'){e.preventDefault();(gm?gRedo:redo)();return;}
   if(mod||e.altKey)return;
   if(gm){gKey(e,k);return;}
+  if(mode==='up'){uKey(e,k);return;}
   if(e.key===' '&&!held&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY'){e.preventDefault();held=view;stage.dataset.view='orig';return;}
   const vs=['orig','res','mask','base','split'];
   if(k>='1'&&k<='5'&&e.target.type!=='range'){setView(vs[+k-1]);}
   else if(k==='0')fit();
   else if(k==='l')setLupe(!lupeOn);
 });
-document.addEventListener('keyup',e=>{if(e.key===' '&&held){stage.dataset.view=held;held=null;}});
+document.addEventListener('keyup',e=>{if(e.key===' '&&held){stage.dataset.view=held;held=null;}if(e.key===' '&&U.held){U.view=U.held;U.held=null;uDraw();}});
 let dragDepth=0;
 window.addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dragDepth++;$('drop').hidden=false;}});
 window.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;$('drop').hidden=true;}});
@@ -1552,11 +1721,12 @@ async function gExport(){
 /* --- mode --- */
 function markModes(){for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===mode);}
 function setMode(m){
-  mode=m==='gang'?'gang':'sep';document.body.dataset.mode=mode;markModes();$('lupe').hidden=true;
-  const h=mode==='gang'?'#gang-sheet':'#tach-mau';try{if(location.hash!==h)location.hash=h;}catch(e){}
+  mode=m==='gang'||m==='up'?m:'sep';document.body.dataset.mode=mode;markModes();$('lupe').hidden=true;
+  const h=mode==='gang'?'#gang-sheet':mode==='up'?'#phong-anh':'#tach-mau';try{if(location.hash!==h)location.hash=h;}catch(e){}
   if(mode==='gang'){if(!G.seeded&&!G.items.length)seedGang();renderItems();gRender();}
+  else if(mode==='up')uSync();
   else if(fitMode)fit();
-  undoBtns();
+  undoBtns();thumbsSoon();
 }
 
 /* --- gang events --- */
@@ -1615,7 +1785,7 @@ $('gAuto').onclick=()=>{gPack();gRemember();toast('Đã xếp lại tự động
 $('gRotSel').onclick=gRotate;$('gDel').onclick=gDelete;$('gExport').onclick=gExport;
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
 $('toGang').onclick=async()=>{const id=await addFromSep(1,true);if(!id)return;G.seeded=true;renderItems();gPack();gRemember();setMode('gang');toast(`Đã thêm “${name}” vào gang sheet`);};
-window.addEventListener('hashchange',()=>{const m=location.hash==='#gang-sheet'?'gang':'sep';if(m!==mode)setMode(m);});
+window.addEventListener('hashchange',()=>{const m=location.hash==='#gang-sheet'?'gang':location.hash==='#phong-anh'?'up':'sep';if(m!==mode)setMode(m);});
 const sheetsRO=new ResizeObserver(()=>{if(mode==='gang')redrawSheets();});sheetsRO.observe(sheetsEl);
 
 /* ---------- boot ---------- */
@@ -1624,7 +1794,7 @@ setParams(saved||DEF);cur=JSON.stringify(params());setView('res');
 let gsaved=null;try{gsaved=JSON.parse(localStorage.getItem(GKEY)||'null');}catch(e){}
 gSet(gsaved||GDEF);markModes();undoBtns();
 Promise.race([document.fonts?document.fonts.load('900 200px Archivo'):0,new Promise(r=>setTimeout(r,1500))]).catch(()=>{})
-  .then(()=>{useSample();if(location.hash==='#gang-sheet')setMode('gang');});
+  .then(()=>{useSample();if(location.hash==='#gang-sheet')setMode('gang');else if(location.hash==='#phong-anh')setMode('up');thumbsSoon();});
 }
 </script>
 </body>
