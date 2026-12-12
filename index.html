@@ -38,8 +38,8 @@ button.pri{background:var(--acc);border-color:transparent;color:#fff;box-shadow:
 button.pri:hover{background:var(--acc-h)}
 button.pri:disabled:hover{background:var(--acc)}
 button[aria-pressed=true]{border-color:var(--acc);color:var(--acc-ink);background:var(--acc-soft)}
-select,input[type=number]{font:inherit;font-size:16px;min-height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);transition:border-color .15s,box-shadow .15s}
-select:focus-visible,input[type=number]:focus-visible{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+select,input[type=number],input[type=password],textarea{font:inherit;font-size:16px;min-height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+select:focus-visible,input[type=number]:focus-visible,input[type=password]:focus-visible,textarea:focus-visible{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
 input[type=color]{width:44px;height:38px;padding:3px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);cursor:pointer;flex:none}
 /* sliders: thin track that fills with the accent colour, round white knob */
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:22px;cursor:pointer;--p:50%}
@@ -163,10 +163,31 @@ summary:hover::after{border-color:var(--ink)}
 #usplit i{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,.45);display:grid;place-items:center;font:700 16px/1 Inter,sans-serif;font-style:normal;cursor:ew-resize}
 .utag{position:absolute;top:10px;z-index:2;padding:4px 10px;border-radius:7px;background:rgba(17,24,39,.78);color:#fff;font-size:13px;font-weight:600;pointer-events:none;backdrop-filter:blur(4px)}
 .utag.l{left:10px}.utag.r{right:10px}
-#uEmpty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:40px;background:var(--bg)}
-#uEmpty::before,.empty::before{content:"";position:absolute;inset:16px;border:2px dashed var(--line2);border-radius:18px;pointer-events:none}
-#uEmpty b{font-size:24px;font-weight:800;line-height:1.2}
-#uEmpty p{margin:0;color:var(--mute);max-width:420px}
+#uEmpty,#mEmpty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:40px;background:var(--bg)}
+#uEmpty::before,#mEmpty::before,.empty::before{content:"";position:absolute;inset:16px;border:2px dashed var(--line2);border-radius:18px;pointer-events:none}
+#uEmpty b,#mEmpty b{font-size:24px;font-weight:800;line-height:1.2;font-family:Archivo,"Arial Narrow",system-ui,sans-serif}
+#uEmpty p,#mEmpty p{margin:0;color:var(--mute);max-width:440px}
+/* from-mockup tab */
+.mwork{display:flex;flex-direction:column;min-height:0}
+#mstage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;
+ background:repeating-conic-gradient(light-dark(#dfe2e7,#23262d) 0 25%,light-dark(#f1f3f6,#191b20) 0 50%) 0 0/20px 20px}
+#mcv{position:absolute;inset:0;width:100%;height:100%}
+#mstage[data-v=mock]{cursor:crosshair}
+#mBox{position:absolute;z-index:2;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 0 0 9999px rgba(10,12,16,.5);cursor:move;touch-action:none}
+#mBox i{position:absolute;width:16px;height:16px;border-radius:4px;background:#fff;border:2px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#mBox i[data-h=nw]{left:-9px;top:-9px;cursor:nwse-resize}#mBox i[data-h=ne]{right:-9px;top:-9px;cursor:nesw-resize}
+#mBox i[data-h=sw]{left:-9px;bottom:-9px;cursor:nesw-resize}#mBox i[data-h=se]{right:-9px;bottom:-9px;cursor:nwse-resize}
+#mBox span{position:absolute;left:0;top:-30px;padding:3px 8px;border-radius:6px;background:rgba(17,24,39,.85);color:#fff;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none}
+.swatch{width:26px;height:26px;border-radius:7px;border:1px solid var(--line2);flex:none}
+#mPanel textarea{width:100%;min-height:64px;padding:8px 10px;font-size:14px;resize:vertical;margin:4px 0 8px}
+#mKey{flex:1;min-width:0;font-size:14px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);text-decoration:none;transition:background-color .15s}
+a.btn:hover{background:var(--field)}
+#mPanel .row>button,#mPanel .row>a.btn{flex:1 1 0;min-width:0;padding:0 8px}
+details.sub{border:1px solid var(--line);border-radius:10px;padding:0 12px 6px;margin:10px 0 0}
+details.sub>summary{font-size:13.5px;padding:10px 0 4px;color:var(--mute)}
+details.sub[open]>summary{color:var(--ink)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--acc-soft);color:var(--acc-ink);vertical-align:1px;margin-left:4px}
 .eico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc-ink);margin-bottom:4px}
 .eico svg{width:28px;height:28px}
 
@@ -207,7 +228,8 @@ background-size:5px 5px;background-position:0 0,2.5px 2.5px}
 #toast button:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
 body:not([data-mode=sep]) .sep-only,body:not([data-mode=gang]) .gang-only,body:not([data-mode=up]) .up-only,body:not([data-mode=home]) .home-only{display:none!important}
 /* undo/redo keep their place in every tab so the header never changes size when switching */
-body[data-mode=up] #histGrp,body[data-mode=home] #histGrp{visibility:hidden}
+body:not([data-mode=mock]) .mock-only{display:none!important}
+body[data-mode=up] #histGrp,body[data-mode=home] #histGrp,body[data-mode=mock] #histGrp{visibility:hidden}
 #histGrp button,#projGrp button{display:inline-flex;align-items:center;gap:6px}
 #histGrp svg,#projGrp svg{width:16px;height:16px;flex:none}.gwork{display:flex;flex-direction:column;min-height:0}
 .gbar{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -262,7 +284,8 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
 .hchip{position:absolute;padding:7px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh2);font-size:13px;font-weight:600;white-space:nowrap}
 .hchip small{display:block;font-size:11.5px;font-weight:500;color:var(--mute)}
 .hchip.a{left:-22px;top:16%}.hchip.b{right:-18px;top:46%}.hchip.c{left:12%;bottom:-16px}
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:64px}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:64px}
+@media(max-width:1180px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tool{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:inherit;text-decoration:none;box-shadow:var(--sh1);transition:transform .2s var(--ease),box-shadow .2s,border-color .2s}
 .tool:hover{transform:translateY(-3px);box-shadow:var(--sh2);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
 .tool .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc-ink);margin-bottom:4px}
@@ -280,7 +303,7 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
  main{grid-template-columns:minmax(0,1fr)}
  .work{order:-1;height:66vh}
  .gwork{order:-1;height:70vh}
- .uwork{order:-1;height:66vh}
+ .uwork,.mwork{order:-1;height:66vh}
  aside{border-right:0;overflow:visible}
  .brand span,.bar .keys{display:none}
  claude-header{padding:8px 12px}
@@ -294,7 +317,7 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
 }
 @media(max-width:1120px){.brand span,#histGrp span,#projGrp span{display:none}#histGrp button,#projGrp button{padding:0 10px}}
 @media(max-width:900px){#modes button{padding:0 10px}}
-@media(max-width:560px){#modes{order:3;flex-basis:100%;margin-right:0}#projGrp{margin-left:auto}#modes svg{display:none}#modes button{padding:0 8px}}
+@media(max-width:560px){#modes{order:3;flex-basis:100%;margin-right:0}#projGrp{margin-left:auto}#modes svg{display:none}#modes{flex-wrap:nowrap}#modes button{padding:0 4px;font-size:clamp(11.5px,3.5vw,13px);white-space:nowrap}}
 </style>
 </head>
 <body data-mode="sep">
@@ -303,7 +326,7 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
     <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2f5be7"/><g fill="#fff"><circle cx="9" cy="9" r="3.4"/><circle cx="16" cy="9" r="2.7"/><circle cx="23" cy="9" r="2"/><circle cx="9" cy="16" r="2.7"/><circle cx="16" cy="16" r="2"/><circle cx="23" cy="16" r="1.3"/><circle cx="9" cy="23" r="2"/><circle cx="16" cy="23" r="1.3"/><circle cx="23" cy="23" r=".7"/></g></svg>
     <b>MAISONV</b><span>Tách màu DTF &amp; DTG</span>
   </a>
-  <div class="seg" id="modes" role="group" aria-label="Công cụ"><button data-m="sep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Tách màu</button><button data-m="up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="m20 4-7 7"/><path d="M10 20H4v-6"/><path d="m4 20 7-7"/></svg>Phóng ảnh AI</button><button data-m="gang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="8" height="5" rx="1.5"/></svg>Gang sheet</button></div>
+  <div class="seg" id="modes" role="group" aria-label="Công cụ"><button data-m="mock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z"/></svg>Từ mockup</button><button data-m="sep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Tách màu</button><button data-m="up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="m20 4-7 7"/><path d="M10 20H4v-6"/><path d="m4 20 7-7"/></svg>Phóng ảnh AI</button><button data-m="gang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="8" height="5" rx="1.5"/></svg>Gang sheet</button></div>
   <div class="grp" id="projGrp"><button id="openProj" title="Mở file dự án đã lưu (.maisonv.json)" aria-label="Mở dự án"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/></svg><span>Mở dự án</span></button><button id="saveProj" title="Lưu ảnh, thông số, nền AI, ảnh đã phóng và gang sheet vào một file để làm tiếp sau (Ctrl+S)" aria-label="Lưu dự án"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l4 4v12.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5 3Z"/><path d="M8 3v5h7V3"/><path d="M8 21v-6h8v6"/></svg><span>Lưu dự án</span></button></div>
   <input type="file" id="projFile" accept=".json,application/json" hidden>
   <div class="grp" id="histGrp"><button id="undo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Hoàn tác</span></button><button id="redo" title="Làm lại (Ctrl+Y)" aria-label="Làm lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>Làm lại</span></button></div>
@@ -316,7 +339,7 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
    <div>
     <p class="eyebrow"><i></i>Miễn phí · Không cần tài khoản · Ảnh không rời máy bạn</p>
     <h1>Chuẩn bị file in DTF &amp; DTG <em>chỉ trong vài giây</em></h1>
-    <p class="lead">Xóa nền, đổi vùng mờ thành chấm halftone, tạo lót trắng, phóng ảnh bằng AI và xếp gang sheet tiết kiệm film. Tất cả chạy ngay trên trình duyệt.</p>
+    <p class="lead">Lấy hình từ ảnh mockup áo, xóa nền, đổi vùng mờ thành chấm halftone, tạo lót trắng, phóng ảnh bằng AI và xếp gang sheet tiết kiệm film. Tất cả chạy ngay trên trình duyệt.</p>
     <div class="cta"><button class="pri big" id="hOpen">Mở ảnh để bắt đầu</button><button class="big" id="hSample">Xem ảnh mẫu</button><span class="hint">hoặc kéo thả, dán ảnh (Ctrl+V)</span></div>
    </div>
    <div class="hart" id="hArt" aria-hidden="true">
@@ -326,6 +349,7 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
    </div>
   </div>
   <nav class="tools" aria-label="Công cụ">
+   <a class="tool" href="#tu-mockup"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z"/></svg></span><b>Từ mockup</b><p>Có ảnh áo mockup (ví dụ ChatGPT vẽ)? Lấy hình in ra khỏi áo, làm phẳng nền đen hoặc màu áo, AI vẽ lại cho nét rồi phóng đúng khổ.</p><span class="go">Mở công cụ →</span></a>
    <a class="tool" href="#tach-mau"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span><b>Tách màu</b><p>Xóa nền theo màu hoặc bằng AI, đổi quầng sáng thành chấm in được, tạo lớp lót trắng và xuất PNG nền trong có ghi DPI.</p><span class="go">Mở công cụ →</span></a>
    <a class="tool" href="#phong-anh"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="m20 4-7 7"/><path d="M10 20H4v-6"/><path d="m4 20 7-7"/></svg></span><b>Phóng ảnh AI</b><p>Ảnh nhỏ, mờ, vỡ hạt được AI vẽ lại cho đủ nét. Nhập kích thước in theo cm, ảnh ra đúng khổ, giữ nền trong suốt.</p><span class="go">Mở công cụ →</span></a>
    <a class="tool" href="#gang-sheet"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="8" height="5" rx="1.5"/></svg></span><b>Gang sheet</b><p>Tự xếp nhiều thiết kế lên một tấm film cho đỡ tốn, kéo thả chỉnh tay, xoay hình và ước tính chi phí film.</p><span class="go">Mở công cụ →</span></a>
@@ -451,6 +475,57 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
   </div>
 </aside>
 
+<aside id="mPanel" class="mock-only">
+  <details open>
+    <summary>Ảnh mockup</summary>
+    <div class="row"><button class="pri" id="mOpen">Mở mockup…</button><button id="mSample">Mockup mẫu</button></div>
+    <input type="file" id="mFile" accept="image/png,image/jpeg,image/webp" hidden>
+    <p class="hint" id="mSrc">Ảnh áo có in hình, ví dụ mockup do ChatGPT vẽ. Kéo thả hoặc dán (Ctrl+V) cũng được.</p>
+  </details>
+  <details open>
+    <summary>1 · Vùng hình in</summary>
+    <p class="hint" id="mCropInfo">Trang tự khoanh vùng hình trên áo. Kéo khung, kéo các góc, hoặc kéo trên ảnh để khoanh lại.</p>
+    <div class="row"><button id="mAuto">Tự tìm lại</button><button id="mAll">Lấy cả ảnh</button></div>
+  </details>
+  <details open>
+    <summary>2 · Làm phẳng nền áo <span class="pill">miễn phí</span></summary>
+    <div class="row"><span class="swatch" id="mSw"></span><span class="hint" id="mShirtTxt">Màu áo: chưa có ảnh</span></div>
+    <div class="lbl">Nền của file ra</div>
+    <div class="modes" role="radiogroup" aria-label="Nền của file ra">
+      <label><input type="radio" name="mbg" value="pure" checked><span id="mPureL">Đen tuyền</span></label>
+      <label><input type="radio" name="mbg" value="shirt">Màu áo, phẳng</label>
+    </div>
+    <label class="rng"><span>Độ sạch nền</span><output id="mStr_o"></output><input type="range" id="mStr" min="0" max="100" step="1" value="50"></label>
+    <p class="hint">Nếp gấp, bóng sáng, sợi vải được đưa về một màu nền phẳng; vùng mờ như mây, khói vẫn giữ mềm. Tăng nếu nền còn vệt, giảm nếu mất chi tiết tối.</p>
+  </details>
+  <details open>
+    <summary>3 · AI vẽ lại cho nét <span class="pill">tùy chọn</span></summary>
+    <p class="hint">Nhờ ChatGPT vẽ lại vùng hình đã làm sạch: không cần API key, ảnh do bạn tự gửi. Ảnh trả về được làm phẳng nền rồi phóng đúng khổ như bản làm sạch.</p>
+    <textarea id="mNote" placeholder="Ghi chú thêm cho AI (không bắt buộc), ví dụ: giữ đúng chữ NIKOLAS, lông gấu xoăn rõ từng sợi"></textarea>
+    <div class="row"><button id="mGptImg">① Tải ảnh gửi ChatGPT</button><button id="mGptCopy">② Chép lời nhắc</button></div>
+    <div class="row"><a class="btn" id="mGptOpen" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">③ Mở ChatGPT ↗</a><button class="pri" id="mGptBack">④ Mở ảnh ChatGPT trả về</button></div>
+    <input type="file" id="mGenFile" accept="image/png,image/jpeg,image/webp" hidden>
+    <p class="hint" id="mGenInfo"></p>
+    <details class="sub">
+      <summary>Hoặc gọi thẳng API OpenAI (thử nghiệm)</summary>
+      <p class="hint">Dùng API key OpenAI của bạn; mỗi lần vẽ tính phí vào tài khoản đó, ảnh được gửi thẳng từ trình duyệt tới OpenAI. OpenAI có thể chặn kiểu gọi này từ trang web; khi đó hãy dùng cách ChatGPT ở trên.</p>
+      <div class="row"><input type="password" id="mKey" autocomplete="off" spellcheck="false" placeholder="API key OpenAI (sk-…)" aria-label="API key OpenAI"></div>
+      <label class="tog"><input type="checkbox" id="mKeep"> Nhớ key trên trình duyệt này</label>
+      <div class="row"><label class="hint" for="mModel">Mô hình</label><select id="mModel"><option value="gpt-image-2.6-sunburst">GPT Image 2.6 · chi tiết nhất</option><option value="gpt-image-2.6-flare">GPT Image 2.6 · nhanh</option><option value="gpt-image-2">GPT Image 2</option></select></div>
+      <div class="row"><label class="hint" for="mRes">Kích thước AI vẽ</label><select id="mRes"><option value="3686400">Lớn · khoảng 3,7 MP</option><option value="8294400">Rất lớn · 8 MP, thử nghiệm</option><option value="1572864">Vừa · 1,6 MP, rẻ hơn</option></select></div>
+      <div class="row"><label class="hint" for="mQ">Chất lượng</label><select id="mQ"><option value="high">Cao</option><option value="medium">Vừa</option></select></div>
+      <button class="wide" id="mGenBtn">Vẽ lại qua API</button>
+      <div id="mGenProg" hidden><div class="meter ind"><i></i></div><div class="row"><span class="hint" id="mGenMsg"></span><button id="mGenStop">Hủy</button></div></div>
+    </details>
+  </details>
+  <div class="foot">
+    <div class="dims" style="grid-template-columns:minmax(0,1fr);margin:0"><label class="num">Khổ in rộng<span><input type="number" id="mW" min="2" max="120" step="0.5" inputmode="decimal" aria-label="Khổ in rộng (cm)"><i>cm</i></span></label></div>
+    <button class="pri" id="mGo" disabled>Phóng AI đúng khổ →</button>
+    <div class="more two"><button id="mToSep" disabled>Sang Tách màu</button><button id="mDl" disabled>Tải PNG</button></div>
+    <p class="hint" id="mUseHint">Mở mockup để bắt đầu.</p>
+  </div>
+</aside>
+
 <aside id="uPanel" class="up-only">
   <details open>
     <summary>Ảnh cần phóng</summary>
@@ -524,6 +599,18 @@ button.big{min-height:50px;padding:0 24px;font-size:15.5px;border-radius:12px}
 <section class="gwork gang-only">
   <div class="gbar" id="gStats"></div>
   <div id="sheets"></div>
+</section>
+
+<section class="mwork mock-only">
+  <div class="ubar">
+    <div class="seg" id="mViews" role="group" aria-label="Chế độ xem"><button data-v="mock" aria-pressed="true" title="Phím 1">Mockup</button><button data-v="clean" aria-pressed="false" title="Phím 2">Đã làm sạch</button><button data-v="gen" aria-pressed="false" title="Phím 3">AI vẽ lại</button></div>
+  </div>
+  <div id="mstage" data-v="mock" aria-label="Ảnh mockup: kéo để khoanh vùng hình in">
+    <canvas id="mcv"></canvas>
+    <div id="mBox" hidden><span id="mBoxTag"></span><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div>
+    <div id="mEmpty"><span class="eico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z"/></svg></span><b>Lấy hình từ mockup áo</b><p>Kéo thả ảnh áo có in hình vào đây. Trang tách hình ra khỏi áo, làm phẳng nền theo màu áo, AI vẽ lại cho nét rồi phóng đúng khổ in.</p><div class="row"><button class="pri" id="mOpen2">Mở mockup…</button><button id="mSample2">Thử mockup mẫu</button></div></div>
+  </div>
+  <div class="bar"><span id="mStat">Chưa có ảnh</span><span class="keys">Kéo khung để chỉnh vùng · Kéo trên ảnh để khoanh lại</span></div>
 </section>
 
 <section class="uwork up-only">
@@ -1682,6 +1769,7 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject();return;}
   if(typing(e.target)||mode==='home')return;
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey,gm=mode==='gang';
+  if(mode==='mock'){if(!mod&&!e.altKey&&['1','2','3'].includes(k))mSetView(['mock','clean','gen'][+k-1]);return;}
   if(mod&&k==='z'){e.preventDefault();(e.shiftKey?(gm?gRedo:redo):(gm?gUndo:undo))();return;}
   if(mod&&k==='y'){e.preventDefault();(gm?gRedo:redo)();return;}
   if(mod||e.altKey)return;
@@ -1698,8 +1786,8 @@ let dragDepth=0;
 window.addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dragDepth++;$('drop').hidden=false;}});
 window.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;$('drop').hidden=true;}});
 window.addEventListener('dragover',e=>e.preventDefault());
-window.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;$('drop').hidden=true;const f0=e.dataTransfer.files[0];if(isProj(f0)){if(mode==='home')setMode('sep');loadFile(f0);return;}if(mode==='gang')gAddFiles([...e.dataTransfer.files]);else{if(mode==='home')setMode('sep');loadFile(e.dataTransfer.files[0]);}});
-window.addEventListener('paste',e=>{if(typing(e.target))return;const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(!fs.length)return;if(mode==='gang')gAddFiles(fs);else{if(mode==='home')setMode('sep');loadFile(fs[0]);}});
+window.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;$('drop').hidden=true;const f0=e.dataTransfer.files[0];if(isProj(f0)){if(mode==='home')setMode('sep');loadFile(f0);return;}if(mode==='mock'){mLoad(f0,true);return;}if(mode==='gang')gAddFiles([...e.dataTransfer.files]);else{if(mode==='home')setMode('sep');loadFile(e.dataTransfer.files[0]);}});
+window.addEventListener('paste',e=>{if(typing(e.target))return;const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(!fs.length)return;if(mode==='mock'){mLoad(fs[0],true);return;}if(mode==='gang')gAddFiles(fs);else{if(mode==='home')setMode('sep');loadFile(fs[0]);}});
 const stageRO=new ResizeObserver(()=>{if(fitMode)fit();});stageRO.observe(stage);
 const histRO=new ResizeObserver(()=>drawHist());histRO.observe(hc);
 
@@ -2009,10 +2097,338 @@ async function gExport(){
   finally{btn.disabled=false;btn.textContent='Xuất gang sheet PNG';}
 }
 
+/* ================= FROM MOCKUP: lift the printed design off a shirt photo ================= */
+const M={img:null,name:'',crop:null,shirt:null,S:null,T:null,body:0,est:0,wTouched:false,clean:null,genRaw:null,gen:null,genInfo:null,view:'mock',run:null,drag:null,fit:null,t:0};
+const MKEY='maisonv.mock.v1',OAKEY='maisonv.openai.key';
+const mDist=(r,g,b,c)=>Math.max(Math.abs(r-c[0]),Math.abs(g-c[1]),Math.abs(b-c[2]));
+const lumC=c=>.299*c[0]+.587*c[1]+.114*c[2];
+const hexC=c=>toHex(...c.map(v=>Math.max(0,Math.min(255,Math.round(v)))));
+const medOf=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]||0;};
+
+/* find the shirt colour, the print on it, and the shirt's body width (for a print-size estimate) */
+function mDetect(){
+  const im=M.img,k=Math.min(1,640/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),N=w*h;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data;
+  M.crop={x:0,y:0,w:im.width,h:im.height};M.body=0;M.wTouched=false;
+  /* the backdrop around the shirt: median colour of the photo's border */
+  const B=[[],[],[]],ring=i=>{for(let ch=0;ch<3;ch++)B[ch].push(d[i*4+ch]);};
+  for(let x=0;x<w;x++){ring(x);ring((h-1)*w+x);}for(let y=0;y<h;y++){ring(y*w);ring(y*w+w-1);}
+  const bk=B.map(medOf);
+  /* the shirt: the most common colour that is not the backdrop */
+  const Hc=new Uint32Array(4096),Sm=new Float64Array(4096*3);
+  for(let i=0,j=0;i<N;i++,j+=4){const r=d[j],gg=d[j+1],b=d[j+2];if(mDist(r,gg,b,bk)<24)continue;const q=(r>>4)<<8|(gg>>4)<<4|b>>4;Hc[q]++;Sm[q*3]+=r;Sm[q*3+1]+=gg;Sm[q*3+2]+=b;}
+  let bq=-1,bn=0;for(let q=0;q<4096;q++)if(Hc[q]>bn){bn=Hc[q];bq=q;}
+  if(bq<0||bn<N*.02){M.shirt=bk;return false;}
+  let sc=[Sm[bq*3]/bn,Sm[bq*3+1]/bn,Sm[bq*3+2]/bn];
+  {let n=0,s0=0,s1=0,s2=0;for(let j=0;j<N*4;j+=4)if(mDist(d[j],d[j+1],d[j+2],sc)<24){n++;s0+=d[j];s1+=d[j+1];s2+=d[j+2];}if(n)sc=[s0/n,s1/n,s2/n];}
+  M.shirt=sc.map(Math.round);
+  /* fabric mask; whatever is reachable from the photo border without crossing fabric lies outside the shirt */
+  const fab=new Uint8Array(N);for(let i=0,j=0;i<N;i++,j+=4)fab[i]=mDist(d[j],d[j+1],d[j+2],sc)<32?1:0;
+  const out=new Uint8Array(N),st=[],seed=i=>{if(!fab[i]&&!out[i]){out[i]=1;st.push(i);}};
+  for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x);}for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1);}
+  while(st.length){const i=st.pop(),x=i%w;if(x>0)seed(i-1);if(x<w-1)seed(i+1);if(i>=w)seed(i-w);if(i<N-w)seed(i+w);}
+  /* the print: clearly different from the fabric and enclosed by it; tiny specks are ignored */
+  const dv=new Uint8Array(N);for(let i=0,j=0;i<N;i++,j+=4)if(!out[i])dv[i]=Math.min(255,mDist(d[j],d[j+1],d[j+2],sc));
+  const seen=new Uint8Array(N),minC=Math.max(6,N*.0004);let x0=w,y0=h,x1=-1,y1=-1;
+  for(let s=0;s<N;s++){
+    if(seen[s]||dv[s]<60)continue;const q=[s];seen[s]=1;let n=0,a0=w,b0=h,a1=-1,b1=-1;
+    while(q.length){const i=q.pop(),x=i%w,y=(i/w)|0;n++;if(x<a0)a0=x;if(x>a1)a1=x;if(y<b0)b0=y;if(y>b1)b1=y;
+      if(x>0&&!seen[i-1]&&dv[i-1]>=60){seen[i-1]=1;q.push(i-1);}if(x<w-1&&!seen[i+1]&&dv[i+1]>=60){seen[i+1]=1;q.push(i+1);}
+      if(i>=w&&!seen[i-w]&&dv[i-w]>=60){seen[i-w]=1;q.push(i-w);}if(i<N-w&&!seen[i+w]&&dv[i+w]>=60){seen[i+w]=1;q.push(i+w);}}
+    if(n>=minC){if(a0<x0)x0=a0;if(a1>x1)x1=a1;if(b0<y0)y0=b0;if(b1>y1)y1=b1;}
+  }
+  if(x1<0)return false;
+  /* grow over soft glows (clouds, smoke) that fade into the fabric */
+  const m=Math.round(.06*Math.max(w,h)),wk=(x,y)=>dv[y*w+x]>=26;
+  const cR=(y,a,b)=>{let n=0;for(let x=a;x<=b;x++)if(wk(x,y))n++;return n;},cC=(x,a,b)=>{let n=0;for(let y=a;y<=b;y++)if(wk(x,y))n++;return n;};
+  let X0=x0,Y0=y0,X1=x1,Y1=y1;
+  for(let it=0,grew=true;grew&&it<m*4;it++){
+    grew=false;const tr=Math.max(2,(X1-X0+1)*.015),tc=Math.max(2,(Y1-Y0+1)*.015);
+    if(Y0>0&&y0-Y0<m&&cR(Y0-1,X0,X1)>=tr){Y0--;grew=true;}
+    if(Y1<h-1&&Y1-y1<m&&cR(Y1+1,X0,X1)>=tr){Y1++;grew=true;}
+    if(X0>0&&x0-X0<m&&cC(X0-1,Y0,Y1)>=tc){X0--;grew=true;}
+    if(X1<w-1&&X1-x1<m&&cC(X1+1,Y0,Y1)>=tc){X1++;grew=true;}
+  }
+  const p=Math.round(.02*Math.max(w,h));X0=Math.max(0,X0-p);Y0=Math.max(0,Y0-p);X1=Math.min(w-1,X1+p);Y1=Math.min(h-1,Y1+p);
+  M.crop={x:Math.round(X0/k),y:Math.round(Y0/k),w:Math.min(im.width,Math.round((X1-X0+1)/k)),h:Math.min(im.height,Math.round((Y1-Y0+1)/k))};
+  /* body width of the shirt across the print (the narrowest row skips the sleeves) */
+  let bw=0;
+  for(let y=(Y0+Y1)>>1;y<=Y1;y++){let a=-1,b=-1;for(let x=0;x<w;x++)if(!out[y*w+x]){if(a<0)a=x;b=x;}if(a>=0){const v=b-a+1;if(!bw||v<bw)bw=v;}}
+  M.body=bw>(X1-X0)*1.05?bw/k:0;
+  return true;
+}
+
+/* flatten the fabric: a slowly varying fabric colour is estimated on a coarse grid (folds, lighting),
+   every pixel is measured against it, and pixels that are only fabric noise become the flat background */
+function mFlatten(src,r,guess,mode,str){
+  const W=Math.max(1,Math.round(r.w)),H=Math.max(1,Math.round(r.h)),c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,Math.round(r.x),Math.round(r.y),W,H,0,0,W,H);
+  const P=g.getImageData(0,0,W,H).data;
+  const bw=Math.max(2,Math.round(Math.min(W,H)*.03)),edge=(x,y)=>x<bw||x>=W-bw||y<bw||y>=H-bw;
+  const R=[[],[],[]];
+  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){if(!edge(x,y))continue;const j=(y*W+x)*4;if(mDist(P[j],P[j+1],P[j+2],guess)<48){R[0].push(P[j]);R[1].push(P[j+1]);R[2].push(P[j+2]);}}
+  const S=R[0].length>20?R.map(medOf):guess.map(v=>v);
+  const dd=[];for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){if(!edge(x,y))continue;const j=(y*W+x)*4,v=mDist(P[j],P[j+1],P[j+2],S);if(v<48)dd.push(v);}
+  dd.sort((p,q)=>p-q);const nR=dd.length?dd[Math.floor(dd.length*.9)]:8,tF=Math.max(14,nR*1.6);
+  const T=mode==='shirt'?S.map(Math.round):lumC(S)<128?[0,0,0]:[255,255,255];
+  const gs=Math.max(12,Math.round(Math.max(W,H)/36)),gx=Math.ceil(W/gs),gy=Math.ceil(H/gs),GN=gx*gy,F=new Float32Array(GN*3),ok=new Uint8Array(GN);
+  {const cnt=new Uint32Array(GN),area=new Uint32Array(GN);
+   for(let y=0;y<H;y++){const cy=((y/gs)|0)*gx;for(let x=0;x<W;x++){const ci=cy+((x/gs)|0),j=(y*W+x)*4;area[ci]++;if(mDist(P[j],P[j+1],P[j+2],S)<tF){cnt[ci]++;F[ci*3]+=P[j];F[ci*3+1]+=P[j+1];F[ci*3+2]+=P[j+2];}}}
+   for(let i=0;i<GN;i++)if(cnt[i]>=area[i]*.5){ok[i]=1;F[i*3]/=cnt[i];F[i*3+1]/=cnt[i];F[i*3+2]/=cnt[i];}else F[i*3]=F[i*3+1]=F[i*3+2]=0;}
+  /* cells covered by the print borrow the fabric colour of their neighbours */
+  for(let pass=0;pass<gx+gy;pass++){
+    let todo=0;const nk=ok.slice();
+    for(let cy=0;cy<gy;cy++)for(let cx=0;cx<gx;cx++){
+      const i=cy*gx+cx;if(ok[i])continue;let n=0,a=0,b=0,e=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>=gx||Y>=gy)continue;const q=Y*gx+X;if(!ok[q])continue;n++;a+=F[q*3];b+=F[q*3+1];e+=F[q*3+2];}
+      if(n){F[i*3]=a/n;F[i*3+1]=b/n;F[i*3+2]=e/n;nk[i]=1;}else todo++;
+    }
+    ok.set(nk);if(!todo)break;
+  }
+  for(let i=0;i<GN;i++)if(!ok[i]){F[i*3]=S[0];F[i*3+1]=S[1];F[i*3+2]=S[2];}
+  for(let pass=0;pass<2;pass++){const G2=F.slice();for(let cy=0;cy<gy;cy++)for(let cx=0;cx<gx;cx++){let n=0,a=0,b=0,e=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>=gx||Y>=gy)continue;const q=(Y*gx+X)*3;n++;a+=G2[q];b+=G2[q+1];e+=G2[q+2];}const i=(cy*gx+cx)*3;F[i]=a/n;F[i+1]=b/n;F[i+2]=e/n;}}
+  /* noise gate: how far from the local fabric colour a pixel must be to count as print */
+  const f=.35+str/100*1.9,a0=Math.max(3,nR*.6)*f,a1=a0*2+10,T0=T[0],T1=T[1],T2=T[2];
+  const od=g.createImageData(W,H),O=od.data;
+  const remap=(v,b,t)=>v>=b?t+(v-b)*(255-t)/Math.max(1,255-b):t-(b-v)*t/Math.max(1,b);
+  for(let y=0;y<H;y++){
+    const fy=(y+.5)/gs-.5,yA=Math.max(0,Math.min(gy-1,Math.floor(fy))),yB=Math.min(gy-1,yA+1),ty=Math.max(0,Math.min(1,fy-yA));
+    for(let x=0;x<W;x++){
+      const fx=(x+.5)/gs-.5,xA=Math.max(0,Math.min(gx-1,Math.floor(fx))),xB=Math.min(gx-1,xA+1),tx=Math.max(0,Math.min(1,fx-xA));
+      const i00=(yA*gx+xA)*3,i01=(yA*gx+xB)*3,i10=(yB*gx+xA)*3,i11=(yB*gx+xB)*3,j=(y*W+x)*4;
+      const lerp=ch=>{const t0=F[i00+ch]+(F[i01+ch]-F[i00+ch])*tx,t1=F[i10+ch]+(F[i11+ch]-F[i10+ch])*tx;return t0+(t1-t0)*ty;};
+      const br=lerp(0),bg=lerp(1),bb=lerp(2),r0=P[j],g0=P[j+1],b0=P[j+2];
+      const dm=Math.max(Math.abs(r0-br),Math.abs(g0-bg),Math.abs(b0-bb));
+      let t=dm<=a0?0:dm>=a1?1:(dm-a0)/(a1-a0);t=t*t*(3-2*t);
+      O[j]=T0+(remap(r0,br,T0)-T0)*t;O[j+1]=T1+(remap(g0,bg,T1)-T1)*t;O[j+2]=T2+(remap(b0,bb,T2)-T2)*t;O[j+3]=255;
+    }
+  }
+  g.putImageData(od,0,0);
+  return{c,S,T};
+}
+
+const mSource=()=>M.view==='clean'||!M.gen?M.clean:M.gen;
+function mEst(){return M.body&&M.crop?Math.round(M.crop.w/M.body*52*2)/2:0;}
+function mRun(){
+  if(!M.img||!M.crop)return;
+  const r=mFlatten(M.img,M.crop,M.shirt,radio('mbg')||'pure',+$('mStr').value);M.clean=r.c;M.S=r.S;M.T=r.T;
+  if(M.genRaw)mRunGen();
+  M.est=mEst();if(!M.wTouched&&M.est)$('mW').value=Math.min(120,Math.max(2,M.est));
+  mSync();mDraw();
+}
+function mRunGen(){M.gen=mFlatten(M.genRaw,{x:0,y:0,w:M.genRaw.width,h:M.genRaw.height},M.T||M.shirt,radio('mbg')||'pure',+$('mStr').value).c;}
+function mRunSoon(){clearTimeout(M.t);M.t=setTimeout(mRun,70);}
+function mSetView(v){if(v==='gen'&&!M.gen||v==='clean'&&!M.clean)return;M.view=v;mSync();mDraw();}
+function mSync(){
+  const has=!!M.img,S=M.shirt,src=mSource(),w=+$('mW').value;
+  $('mSrc').textContent=has?`${M.name} · ${M.img.width} × ${M.img.height} px`:'Ảnh áo có in hình, ví dụ mockup do ChatGPT vẽ. Kéo thả hoặc dán (Ctrl+V) cũng được.';
+  $('mSw').style.background=S?hexC(S):'transparent';
+  $('mShirtTxt').textContent=S?`Màu áo: ${cname(S)} · ${hexC(S)}`:'Màu áo: chưa có ảnh';
+  $('mPureL').textContent=S&&lumC(S)>=128?'Trắng tinh':'Đen tuyền';
+  $('mStr_o').textContent=$('mStr').value;
+  for(const b of $('mViews').querySelectorAll('button')){const v=b.dataset.v;b.disabled=v==='gen'?!M.gen:v==='clean'?!M.clean:!has;b.setAttribute('aria-pressed',v===M.view);}
+  $('mGo').disabled=$('mToSep').disabled=$('mDl').disabled=!src;
+  $('mGo').textContent=src&&w>=2?`Phóng AI lên ${cmf(w)} cm →`:'Phóng AI đúng khổ →';
+  $('mUseHint').textContent=!src?'Mở mockup để bắt đầu.':`Dùng bản ${src===M.gen?'AI vẽ lại':'đã làm sạch'} (${src.width} × ${src.height} px). Phóng AI chạy miễn phí trên máy, ra PNG đúng khổ ở ${params().dpi} DPI.`+(M.est?` Khổ ước tính theo áo: khoảng ${cmf(M.est)} cm.`:'');
+  $('mGenBtn').disabled=!M.clean||!!M.run;$('mGenBtn').textContent=M.gen?'Vẽ lại qua API lần nữa':'Vẽ lại qua API';
+  $('mGptImg').disabled=$('mGptCopy').disabled=$('mGptBack').disabled=!M.clean;
+  $('mGenInfo').textContent=M.genInfo?`Bản AI vẽ lại: ${M.genInfo.model}, ${M.genInfo.size} px`+(M.genInfo.s?`, ${M.genInfo.s} giây.`:'.'):'';
+  $('mStat').textContent=!has?'Chưa có ảnh':`Mockup ${M.img.width} × ${M.img.height} px · vùng hình ${Math.round(M.crop.w)} × ${Math.round(M.crop.h)} px`+(M.gen?` · AI vẽ lại ${M.gen.width} × ${M.gen.height} px`:'');
+  thumbsSoon();
+}
+function mDraw(){
+  const st=$('mstage'),cv=$('mcv'),box=$('mBox'),dpr=window.devicePixelRatio||1,W=st.clientWidth,H=st.clientHeight;
+  $('mEmpty').hidden=!!M.img;st.dataset.v=M.img?M.view:'none';
+  if(!W||!H)return;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  if(!M.img){box.hidden=true;return;}
+  const im=M.view==='gen'&&M.gen?M.gen:M.view==='clean'&&M.clean?M.clean:M.img,pad=24;
+  const s=Math.min((W-2*pad)/im.width,(H-2*pad)/im.height),dw=im.width*s,dh=im.height*s,ox=(W-dw)/2,oy=(H-dh)/2;
+  M.fit={s,ox,oy,im};
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,ox,oy,dw,dh);
+  if(im===M.img&&M.crop){
+    const r=M.crop;box.hidden=false;
+    Object.assign(box.style,{left:ox+r.x*s+'px',top:oy+r.y*s+'px',width:r.w*s+'px',height:r.h*s+'px'});
+    const e=mEst();$('mBoxTag').textContent=`${Math.round(r.w)} × ${Math.round(r.h)} px`+(e?` · khoảng ${cmf(e)} cm trên áo`:'');
+  }else box.hidden=true;
+}
+/* crop box: drag it, drag a corner, or drag on the photo to draw a new one */
+const mst=$('mstage');
+mst.addEventListener('pointerdown',e=>{
+  const f=M.fit;if(!M.img||!f||f.im!==M.img||e.button>0||e.target.closest('#mEmpty'))return;
+  const r=mst.getBoundingClientRect(),px=(e.clientX-r.left-f.ox)/f.s,py=(e.clientY-r.top-f.oy)/f.s;
+  const kind=e.target.dataset&&e.target.dataset.h||(e.target.closest('#mBox')?'move':'new');
+  if(kind==='new'&&(px<0||py<0||px>M.img.width||py>M.img.height))return;
+  M.drag={kind,px,py,c0:{...M.crop},moved:false};mst.setPointerCapture(e.pointerId);e.preventDefault();
+});
+mst.addEventListener('pointermove',e=>{
+  const D=M.drag;if(!D)return;
+  const f=M.fit,r=mst.getBoundingClientRect(),px=(e.clientX-r.left-f.ox)/f.s,py=(e.clientY-r.top-f.oy)/f.s;
+  const IW=M.img.width,IH=M.img.height,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),mn=Math.max(8,12/f.s);
+  let {x,y,w,h}=D.c0;
+  if(D.kind==='move'){x=cl(x+px-D.px,0,IW-w);y=cl(y+py-D.py,0,IH-h);}
+  else if(D.kind==='new'){const ax=cl(D.px,0,IW),ay=cl(D.py,0,IH),bx=cl(px,0,IW),by=cl(py,0,IH);x=Math.min(ax,bx);y=Math.min(ay,by);w=Math.max(mn,Math.abs(bx-ax));h=Math.max(mn,Math.abs(by-ay));x=Math.min(x,IW-w);y=Math.min(y,IH-h);}
+  else{
+    let xe=x+w,ye=y+h;const qx=cl(px,0,IW),qy=cl(py,0,IH),k=D.kind;
+    if(k[1]==='w')x=Math.min(qx,xe-mn);else xe=Math.max(qx,x+mn);
+    if(k[0]==='n')y=Math.min(qy,ye-mn);else ye=Math.max(qy,y+mn);
+    w=xe-x;h=ye-y;
+  }
+  M.crop={x,y,w,h};D.moved=true;mDraw();
+});
+const mUp=()=>{const D=M.drag;if(!D)return;M.drag=null;if(!D.moved)return;const c=M.crop;M.crop={x:Math.round(c.x),y:Math.round(c.y),w:Math.max(8,Math.round(c.w)),h:Math.max(8,Math.round(c.h))};mRun();};
+mst.addEventListener('pointerup',mUp);mst.addEventListener('pointercancel',mUp);
+new ResizeObserver(()=>{if(mode==='mock')mDraw();}).observe(mst);
+
+/* a sample: a black tee with the NIGHT RIDE print, fabric grain and folds */
+function mSampleMock(){
+  const S=1400,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
+  let gr=g.createLinearGradient(0,0,0,S);gr.addColorStop(0,'#f2f2f0');gr.addColorStop(1,'#e0e0dd');g.fillStyle=gr;g.fillRect(0,0,S,S);
+  const tee=new Path2D('M560 170 Q700 262 840 170 L1050 220 L1265 410 L1150 560 L1015 480 L1035 1260 Q700 1282 365 1260 L385 480 L250 560 L135 410 L350 220 Z');
+  g.save();g.shadowColor='rgba(0,0,0,.28)';g.shadowBlur=40;g.shadowOffsetY=14;g.fillStyle='#171717';g.fill(tee);g.restore();
+  g.save();g.clip(tee);
+  g.globalCompositeOperation='lighten';g.drawImage(sampleArt(),420,330,560,560);g.globalCompositeOperation='source-over';
+  const fold=(x,y,r,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,a>0?`rgba(255,255,255,${a})`:`rgba(0,0,0,${-a})`);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);};
+  fold(520,430,380,.06);fold(920,1000,420,-.4);fold(470,1120,260,.05);fold(1000,520,240,-.3);
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let k=0;k<30000;k++){g.fillStyle=rnd()<.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.2)';g.fillRect(rnd()*S,rnd()*S,2,2);}
+  g.restore();
+  g.strokeStyle='#242424';g.lineWidth=14;g.beginPath();g.moveTo(562,176);g.quadraticCurveTo(700,264,838,176);g.stroke();
+  return c;
+}
+function mSet(c,nm){
+  M.img=c;M.name=nm;M.gen=M.genRaw=M.genInfo=null;M.view='mock';
+  const found=mDetect();mRun();
+  toast(found?`Đã khoanh vùng hình in trên áo ${cname(M.shirt)}. Kéo khung nếu cần chỉnh, rồi xem tab “Đã làm sạch”.`:'Chưa thấy rõ hình in: kéo trên ảnh để khoanh vùng hình.',found?{l:'Xem đã làm sạch',f:()=>mSetView('clean')}:undefined);
+}
+/* a dropped or pasted image: once a design is cleaned, an image whose edges are already the flat
+   background colour is most likely the redraw coming back from ChatGPT; anything else is a new mockup */
+function mBorder(im){
+  const k=Math.min(1,160/Math.max(im.width,im.height)),w=Math.max(2,Math.round(im.width*k)),h=Math.max(2,Math.round(im.height*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data,B=[[],[],[]],at=i=>{for(let ch=0;ch<3;ch++)B[ch].push(d[i*4+ch]);};
+  for(let x=0;x<w;x++){at(x);at((h-1)*w+x);}for(let y=0;y<h;y++){at(y*w);at(y*w+w-1);}
+  return B.map(medOf);
+}
+async function mLoad(f,guess){
+  if(!f||!f.type.startsWith('image/'))return toast('Hãy chọn ảnh PNG, JPG hoặc WEBP');
+  let im;try{im=await loadImg(URL.createObjectURL(f));}catch(e){return toast('Không đọc được ảnh này');}
+  const nm=clean(f.name.replace(/\.[^.]+$/,''))||'mockup';
+  if(guess&&M.clean&&M.T&&mDist(...mBorder(im),M.T)<40){
+    mGenSet(im,{model:'ảnh dán vào',size:`${im.width} × ${im.height}`});
+    toast('Đã dùng ảnh này làm bản AI vẽ lại.',{l:'Mở làm mockup mới',f:()=>mSet(toCanvas(im),nm)});
+    return;
+  }
+  mSet(toCanvas(im),nm);
+}
+
+/* B: a generative image model redraws the cleaned print (the visitor's own OpenAI key, sent straight to OpenAI) */
+function mGenSize(a,P){
+  a=Math.min(3,Math.max(1/3,a));let w=Math.sqrt(P*a),h=Math.sqrt(P/a);const s=Math.min(1,3840/w,3840/h);
+  w=Math.floor(w*s/16)*16;h=Math.floor(h*s/16)*16;
+  while(w*h<655360){w+=16;h=Math.max(16,Math.round(w/a/16)*16);}
+  return[w,h];
+}
+const mStd=a=>a>1.2?'1536x1024':a<1/1.2?'1024x1536':'1024x1024';
+function mPrompt(){
+  const T=M.T||[0,0,0],bg=T.every(v=>v===0)?'pure solid black (#000000)':T.every(v=>v===255)?'pure solid white (#FFFFFF)':`flat solid ${hexC(T).toUpperCase()}`,note=$('mNote').value.trim();
+  const c=M.clean,ar=c?(c.width>=c.height?`${(c.width/c.height).toFixed(2)}:1 (landscape or square)`:`1:${(c.height/c.width).toFixed(2)} (portrait)`):'';
+  return`This image is a graphic design cropped from a photo of a printed T-shirt. Recreate exactly the same artwork as a flat, print-ready digital illustration on a ${bg} background that fills the whole canvas edge to edge. Remove every trace of the fabric: no cloth texture, folds, wrinkles, seams, lighting or shadows from the shirt. Keep the composition, proportions, characters, colors, lettering and every element exactly as in the original, only redrawn sharper with crisp clean edges and fine, high-resolution detail. Do not add, remove, crop or move anything. No T-shirt, no mockup, no border, no frame, no watermark.`+(ar?` Keep the same aspect ratio, about ${ar}, at the highest resolution you can.`:'')+(note?` Additional instructions: ${note}`:'');
+}
+/* the redraw done by hand in ChatGPT: download the cleaned crop, copy the prompt, open the image it returns */
+async function mGenSet(im,info){
+  M.genRaw=toCanvas(im);M.genInfo=info;mRunGen();M.view='gen';mSync();mDraw();
+  toast(`Đã nhận ảnh AI vẽ lại (${im.width} × ${im.height} px), nền đã làm phẳng. So với bản làm sạch bằng các nút phía trên ảnh.`);
+}
+$('mGptImg').onclick=async()=>{if(M.clean)save(`${M.name}_gui-chatgpt.png`,await blobOf(M.clean));};
+$('mGptCopy').onclick=async()=>{
+  const p=mPrompt();
+  try{await navigator.clipboard.writeText(p);toast('Đã chép lời nhắc. Trong ChatGPT: đính kèm ảnh vừa tải, dán lời nhắc rồi gửi.');}
+  catch(e){const t=$('mNote');const old=t.value;t.value=p;t.select();document.execCommand&&document.execCommand('copy');t.value=old;toast('Đã chép lời nhắc');}
+};
+$('mGptBack').onclick=()=>$('mGenFile').click();
+$('mGenFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!M.clean)return;
+  try{const im=await loadImg(URL.createObjectURL(f));mGenSet(im,{model:'ChatGPT',size:`${im.width} × ${im.height}`});}catch(er){toast('Không đọc được ảnh này');}
+};
+function mKeySave(){try{const k=$('mKey').value.trim();if($('mKeep').checked&&k)localStorage.setItem(OAKEY,k);else localStorage.removeItem(OAKEY);}catch(e){}}
+function mPrefsSave(){try{localStorage.setItem(MKEY,JSON.stringify({model:$('mModel').value,res:$('mRes').value,q:$('mQ').value,bg:radio('mbg'),str:$('mStr').value}));}catch(e){}}
+function mGenUI(on,msg){$('mGenProg').hidden=!on;if(msg)$('mGenMsg').textContent=msg;mSync();}
+function mGenErr(e){
+  const s=e.status,m=String(e.message||'');
+  if(s===401)return'API key không đúng hoặc đã bị thu hồi. Kiểm tra lại key trên platform.openai.com.';
+  if(s===403)return/verif/i.test(m)?'Tài khoản OpenAI cần xác minh tổ chức (Organization Verification) trước khi dùng mô hình vẽ ảnh.':'OpenAI từ chối yêu cầu: '+m.slice(0,140);
+  if(s===429)return/quota|billing|credit|balance/i.test(m)?'Tài khoản OpenAI hết hạn mức hoặc hết tiền. Nạp thêm rồi thử lại.':'Gửi quá nhiều yêu cầu, đợi một chút rồi thử lại.';
+  if(e.code==='moderation_blocked'||/safety|moderation/i.test(m))return'AI từ chối vẽ ảnh này theo chính sách nội dung của OpenAI.';
+  if(!s)return'Trình duyệt không gọi được OpenAI (OpenAI chặn gọi API từ trang web, key sai hoặc mất mạng). Dùng cách ChatGPT ① → ④ ở trên.';
+  return'Lỗi từ OpenAI: '+m.slice(0,160);
+}
+async function mGenStart(){
+  if(!M.clean)return toast('Mở mockup trước đã');
+  if(M.run)return;
+  const key=$('mKey').value.trim();if(!key){$('mKey').focus();return toast('Nhập API key OpenAI trước');}
+  mKeySave();
+  const src=M.clean,a=src.width/src.height,[w,h]=mGenSize(a,+$('mRes').value);
+  const ctl=new AbortController(),t0=performance.now(),sec=()=>Math.max(1,Math.round((performance.now()-t0)/1000));
+  M.run={ctl};mGenUI(true,'Đang gửi ảnh tới OpenAI…');
+  const tick=setInterval(()=>{$('mGenMsg').textContent=`AI đang vẽ lại… ${sec()} giây (thường 30 giây đến 2 phút)`;},1000);
+  let model=$('mModel').value,size=`${w}x${h}`,res=null;
+  try{
+    const k=Math.min(1,2048/Math.max(src.width,src.height)),blob=await blobOf(k<1?resizeTo(src,Math.round(src.width*k),Math.round(src.height*k)):src);
+    if(ctl.signal.aborted)throw Object.assign(new Error('abort'),{name:'AbortError'});
+    for(let attempt=0;attempt<3&&!res;attempt++){
+      const fd=new FormData();
+      fd.append('model',model);fd.append('image',blob,'design.png');fd.append('prompt',mPrompt());fd.append('size',size);
+      fd.append('quality',$('mQ').value);fd.append('output_format','png');fd.append('background','opaque');fd.append('n','1');
+      const r=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{Authorization:'Bearer '+key},body:fd,signal:ctl.signal});
+      let j=null;try{j=await r.json();}catch(e){}
+      if(r.ok){res=j;break;}
+      const er=j&&j.error||{},msg=er.message||('HTTP '+r.status);
+      /* an unknown model or size is rejected before any charge: fall back once */
+      if((r.status===400||r.status===404)&&/model/i.test(msg)&&model!=='gpt-image-2'){model='gpt-image-2';continue;}
+      if(r.status===400&&/size|resolution|dimension/i.test(msg)&&size!==mStd(a)){size=mStd(a);continue;}
+      throw Object.assign(new Error(msg),{status:r.status,code:er.code||er.type||''});
+    }
+    const b64=res&&res.data&&res.data[0]&&res.data[0].b64_json;if(!b64)throw new Error('OpenAI không trả về ảnh');
+    const im=await loadImg('data:image/png;base64,'+b64);
+    mGenSet(im,{model,size:`${im.width} × ${im.height}`,s:sec()});
+  }catch(e){toast(e.name==='AbortError'?'Đã hủy vẽ lại':mGenErr(e));}
+  finally{clearInterval(tick);M.run=null;mGenUI(false);mDraw();}
+}
+
+/* hand the result to the other tools */
+function mUse(){
+  const src=mSource();if(!src)return false;
+  const w=+$('mW').value;if(w>=2)$('wcm').value=r1(Math.min(120,w));
+  img=toCanvas(src);name=clean(M.name+(src===M.gen?'-ai-ve-lai':'-tu-mockup'))||'tu-mockup';
+  upReset();aiReset();prepare(true);remember();return true;
+}
+$('mGo').onclick=()=>{if(!mUse())return;const r=document.querySelector('input[name=upk][value=size]');if(r)r.checked=true;setMode('up');upStart();};
+$('mToSep').onclick=()=>{if(mUse())setMode('sep');};
+$('mDl').onclick=async()=>{const s=mSource();if(s)save(`${M.name}${s===M.gen?'_ai-ve-lai':'_lam-sach'}.png`,await blobOf(s));};
+$('mOpen').onclick=$('mOpen2').onclick=()=>$('mFile').click();
+$('mFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)mLoad(f);};
+$('mSample').onclick=$('mSample2').onclick=()=>mSet(mSampleMock(),'mockup-mau');
+$('mAuto').onclick=()=>{if(!M.img)return;mDetect();mRun();};
+$('mAll').onclick=()=>{if(!M.img)return;M.crop={x:0,y:0,w:M.img.width,h:M.img.height};mRun();};
+$('mViews').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)mSetView(b.dataset.v);};
+$('mGenBtn').onclick=mGenStart;$('mGenStop').onclick=()=>{if(M.run)M.run.ctl.abort();};
+$('mKeep').onchange=mKeySave;
+$('mPanel').addEventListener('input',e=>{const id=e.target.id;if(id==='mStr'){$('mStr_o').textContent=e.target.value;mRunSoon();}else if(id==='mW'){M.wTouched=true;mSync();}});
+$('mPanel').addEventListener('change',e=>{const t=e.target;if(t.name==='mbg')mRun();if(t.name==='mbg'||['mStr','mModel','mRes','mQ'].includes(t.id))mPrefsSave();});
+{
+  try{const k=localStorage.getItem(OAKEY);if(k){$('mKey').value=k;$('mKeep').checked=true;}}catch(e){}
+  let pr=null;try{pr=JSON.parse(localStorage.getItem(MKEY)||'null');}catch(e){}
+  if(pr){for(const [id,v] of [['mModel',pr.model],['mRes',pr.res],['mQ',pr.q],['mStr',pr.str]])if(v!=null&&[...($(id).options||[])].some(o=>o.value===String(v))||id==='mStr'&&v!=null)$(id).value=v;
+    const rb=pr.bg&&document.querySelector(`input[name=mbg][value="${pr.bg}"]`);if(rb)rb.checked=true;}
+}
+
 /* --- mode --- */
 function markModes(){for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===mode);}
-const HASH={sep:'#tach-mau',up:'#phong-anh',gang:'#gang-sheet',home:''};
-const hashMode=()=>location.hash==='#gang-sheet'?'gang':location.hash==='#phong-anh'?'up':location.hash==='#tach-mau'?'sep':'home';
+const HASH={mock:'#tu-mockup',sep:'#tach-mau',up:'#phong-anh',gang:'#gang-sheet',home:''};
+const hashMode=()=>Object.keys(HASH).find(k=>HASH[k]&&HASH[k]===location.hash)||'home';
 function setMode(m){
   mode=HASH[m]!==undefined?m:'sep';document.body.dataset.mode=mode;markModes();$('lupe').hidden=true;
   const h=HASH[mode];
@@ -2021,6 +2437,7 @@ function setMode(m){
   if(mode==='home'){$('home').scrollTop=0;}
   else if(mode==='gang'){if(!G.seeded&&!G.items.length)seedGang();renderItems();gRender();}
   else if(mode==='up')uSync();
+  else if(mode==='mock'){mSync();mDraw();}
   else if(fitMode)fit();
   undoBtns();thumbsSoon();
 }
