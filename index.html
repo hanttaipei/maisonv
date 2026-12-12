@@ -205,7 +205,7 @@ background-size:5px 5px;background-position:0 0,2.5px 2.5px}
 #toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);z-index:11;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding:8px 10px 8px 16px;border-radius:11px;font-size:14px;max-width:min(92vw,560px);box-shadow:0 10px 30px rgba(16,24,40,.35)}
 #toast button{min-height:32px;padding:0 10px;font-size:13px;background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
 #toast button:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
-body:not([data-mode=sep]) .sep-only,body:not([data-mode=gang]) .gang-only,body:not([data-mode=up]) .up-only,body:not([data-mode=home]) .home-only,
+body:not([data-mode=sep]) .sep-only,body:not([data-mode=gang]) .gang-only,body:not([data-mode=up]) .up-only,body:not([data-mode=home]) .home-only{display:none!important}
 /* undo/redo keep their place in every tab so the header never changes size when switching */
 body[data-mode=up] #histGrp,body[data-mode=home] #histGrp{visibility:hidden}
 #histGrp button{display:inline-flex;align-items:center;gap:6px}
