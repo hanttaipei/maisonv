@@ -506,9 +506,7 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
     <div class="lbl">Ảnh chụp, nền nhiều màu</div>
     <div class="row"><button id="aiBtn">Xóa nền bằng AI</button><label class="tog" id="aiTogL" hidden><input type="checkbox" id="ai"> Dùng nền AI</label></div>
     <div id="aiProg" hidden><div class="meter" id="aiMeter"><i id="aiBar"></i></div><div class="row"><span class="hint" id="aiMsg"></span><button id="aiStop">Hủy</button></div></div>
-    <label class="rng" id="aieL" hidden><span>Gọn viền AI</span><output id="aie_o"></output><input type="range" id="aie" min="0" max="3" step="1" value="0"></label>
-    <p class="hint">AI chạy ngay trên máy bạn, ảnh không gửi đi đâu. Viền tóc, lông được làm mịn theo ảnh gốc và lọc hết màu nền cũ; còn quầng mờ quanh hình thì tăng Gọn viền.</p>
-    <p class="hint">Máy có card đồ họa hỗ trợ WebGPU dùng mô hình <a href="https://github.com/ZhengPeng7/BiRefNet" target="_blank" rel="noopener">BiRefNet</a> (giấy phép MIT, lần đầu tải khoảng 118 MB); máy yếu hơn và phần lớn điện thoại dùng ORMBG (Apache 2.0, khoảng 42 MB). Các lần sau dùng lại, không tải nữa.</p>
+    <p class="hint">AI chạy ngay trên máy bạn, ảnh không gửi đi đâu. Lần đầu cần tải mô hình 44–88 MB, các lần sau dùng lại. Dùng mô hình mã nguồn mở ORMBG, giấy phép Apache 2.0.</p>
   </details>
 
   <details open>
@@ -646,8 +644,8 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
   </details>
   <details open>
     <summary>Cách hoạt động</summary>
-    <p class="hint">AI vẽ lại chi tiết khi phóng: lông, tóc, vải và viền chữ nét hơn, bớt nhòe và vỡ hạt JPG. Ảnh trong suốt giữ nguyên nền trong. AI chạy ngay trên máy bạn, ảnh không gửi đi đâu.</p>
-    <p class="hint">Máy có card đồ họa hỗ trợ WebGPU dùng mô hình Real-ESRGAN x4plus (lần đầu tải khoảng 32 MB). Máy yếu hơn và phần lớn điện thoại dùng bản nhỏ General x4v3 (5 MB): nhanh hơn nhưng ít chi tiết hơn. Ảnh dùng chung với tab Tách màu. <a href="models/LICENSE-Real-ESRGAN.txt" target="_blank" rel="noopener">Giấy phép BSD-3</a>.</p>
+    <p class="hint">AI vẽ lại chi tiết khi phóng: viền chữ nét hơn, bớt nhòe và vỡ hạt JPG. Ảnh trong suốt giữ nguyên nền trong. AI chạy ngay trên máy bạn, ảnh không gửi đi đâu, lần đầu tải mô hình khoảng 5 MB.</p>
+    <p class="hint">Ảnh dùng chung với tab Tách màu. Mô hình Real-ESRGAN, <a href="models/LICENSE-Real-ESRGAN.txt" target="_blank" rel="noopener">giấy phép BSD-3</a>.</p>
   </details>
   <div class="foot">
     <button class="pri" id="upDl" disabled>Tải PNG đã phóng</button>
@@ -1005,13 +1003,8 @@ onmessage=e=>{
 </script>
 
 <script type="text/plain" id="upwk">
-/* Real-ESRGAN x4plus (RRDBNet, 23 blocks) where the graphics card runs 16-bit floats: it redraws fur, hair and cloth.
-   The small General x4v3 runs on the CPU, and takes over if the card fails. */
-const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',X=4;
-let ort=null,sess=null,dev='',bytes=null,cur=null,IN='',OUT='';
-/* tiles of T px with a margin of P px on each side: S new pixels per tile; the model returns O = 4·T */
-let T=128,P=12,S=104,TT=T*T,O=T*X,OO=O*O;
-const geo=M=>{T=M.t;P=M.p;S=T-2*P;TT=T*T;O=T*X;OO=O*O;};
+const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',T=128,P=12,S=T-2*P,X=4,TT=T*T,O=T*X,OO=O*O;
+let ort=null,sess=null,dev='',bytes=null;
 async function grab(url,on){
   let c=null;
   try{c=await caches.open('maisonv-models');const h=await c.match(url);if(h){const b=new Uint8Array(await h.arrayBuffer());on(b.length);return b;}}catch(e){c=null;}
@@ -1022,33 +1015,34 @@ async function grab(url,on){
   if(c)try{await c.put(url,new Response(b.slice()));}catch(e){}
   return b;
 }
-async function f16(){try{if(!navigator.gpu)return false;const a=await navigator.gpu.requestAdapter();return !!(a&&a.features.has('shader-f16'));}catch(e){return false;}}
-async function open(M,ep){
-  if(!bytes||bytes.M.id!==M.id){
-    postMessage({t:'stage',s:'model',mdl:M.name});
-    const u=[M.model].concat(M.data?[M.data]:[]),g=u.map(()=>0);
-    const rep=()=>{const l=g.reduce((a,b)=>a+b,0);postMessage({t:'prog',l,tt:Math.max(M.size,l)});};
-    const b=await Promise.all(u.map((x,i)=>grab(x,v=>{g[i]=v;rep();})));
-    bytes={M,a:b[0],b:b[1]||null};
-  }
-  const o={executionProviders:[ep],logSeverityLevel:3};if(bytes.b)o.externalData=[{path:M.ext,data:bytes.b.slice()}];
-  sess=await ort.InferenceSession.create(bytes.a.slice(),o);dev=ep;cur=M;geo(M);IN=sess.inputNames[0];OUT=sess.outputNames[0];
-}
-async function load(m,small){
+async function load(m,wasmOnly){
   if(sess)return;
   postMessage({t:'stage',s:'lib'});
-  if(!ort){ort=await import(ORT+'ort.webgpu.min.mjs');ort.env.wasm.wasmPaths=ORT;ort.env.logLevel='error';}
-  if(!small&&m.hq&&await f16()){
-    try{await open(m.hq,'webgpu');return;}
-    catch(e){sess=null;postMessage({t:'note',msg:String(e&&e.message||e)});}
+  if(!ort){ort=await import(ORT+'ort.webgpu.min.mjs');ort.env.wasm.wasmPaths=ORT;}
+  if(!bytes){
+    postMessage({t:'stage',s:'model'});
+    const g=[0,0],rep=()=>postMessage({t:'prog',l:g[0]+g[1],tt:Math.max(m.size,g[0]+g[1])});
+    const [a,b]=await Promise.all([grab(m.model,v=>{g[0]=v;rep();}),grab(m.data,v=>{g[1]=v;rep();})]);
+    bytes={a,b};
   }
   const eps=['wasm'];
-  if(!small&&navigator.gpu)try{if(await navigator.gpu.requestAdapter())eps.unshift('webgpu');}catch(e){}
+  if(!wasmOnly&&navigator.gpu)try{if(await navigator.gpu.requestAdapter())eps.unshift('webgpu');}catch(e){}
   let err;
-  for(const ep of eps){try{await open(m.fast,ep);return;}catch(e){err=e;}}
+  for(const ep of eps){
+    try{sess=await ort.InferenceSession.create(bytes.a.slice(),{executionProviders:[ep],externalData:[{path:m.ext,data:bytes.b.slice()}]});dev=ep;return;}
+    catch(e){err=e;}
+  }
   throw err;
 }
-const run1=x=>sess.run({[IN]:new ort.Tensor('float32',x,[1,3,T,T])}).then(r=>r[OUT].data);
+const run1=x=>sess.run({image:new ort.Tensor('float32',x,[1,3,T,T])}).then(r=>r.upscaled_image.data);
+async function infer(m,x){
+  try{return await run1(x);}
+  catch(e){
+    if(dev!=='webgpu')throw e;
+    try{await sess.release();}catch(_){}
+    sess=null;await load(m,true);postMessage({t:'stage',s:'run',dev});return await run1(x);
+  }
+}
 /* spread edge colours into fully transparent pixels so the model sees no dark fringe */
 function bleed(src,w,h){
   const n=w*h,c=new Uint8ClampedArray(src),f=new Uint8Array(n);
@@ -1070,117 +1064,69 @@ function bleed(src,w,h){
   }
   return c;
 }
-async function job(m){
-  const {w,h,s}=m,src=new Uint8ClampedArray(m.buf);
-  let hasA=false;for(let i=3;i<src.length;i+=4)if(src[i]<255){hasA=true;break;}
-  const rgb=hasA?bleed(src,w,h):src,W2=w*s,H2=h*s,out=new Uint8ClampedArray(W2*H2*4),f=X/s,ff=f*f;
-  const nx=Math.ceil(w/S),ny=Math.ceil(h/S),N=nx*ny,x=new Float32Array(3*TT),al=new Float32Array(3*TT);
-  postMessage({t:'stage',s:'run',dev,N,mdl:cur.name});
-  let i=0;
-  for(let ty=0;ty<ny;ty++)for(let tx=0;tx<nx;tx++){
-    i++;
-    const cx=tx*S,cy=ty*S,cw=Math.min(S,w-cx),ch=Math.min(S,h-cy);
-    let amin=255,amax=0;
-    for(let j=0;j<T;j++){
-      const yy=Math.min(h-1,Math.max(0,cy-P+j));
-      for(let k=0;k<T;k++){
-        const xx=Math.min(w-1,Math.max(0,cx-P+k)),q=(yy*w+xx)*4,o=j*T+k;
-        x[o]=rgb[q]/255;x[o+TT]=rgb[q+1]/255;x[o+2*TT]=rgb[q+2]/255;
-        if(hasA){const a=src[q+3];if(a<amin)amin=a;if(a>amax)amax=a;al[o]=al[o+TT]=al[o+2*TT]=a/255;}
-      }
-    }
-    if(hasA&&amax===0){postMessage({t:'tile',i,N});continue;}
-    const y=await run1(x),ya=hasA&&amin<255?await run1(al):null;
-    for(let oy=0;oy<ch*s;oy++)for(let ox=0;ox<cw*s;ox++){
-      let r=0,g=0,b=0,a=0;
-      for(let dy=0;dy<f;dy++){
-        const row=(P*X+oy*f+dy)*O+P*X+ox*f;
-        for(let dx=0;dx<f;dx++){const q=row+dx;r+=y[q];g+=y[q+OO];b+=y[q+2*OO];if(ya)a+=(ya[q]+ya[q+OO]+ya[q+2*OO])/3;}
-      }
-      const d=((cy*s+oy)*W2+cx*s+ox)*4;
-      out[d]=r/ff*255;out[d+1]=g/ff*255;out[d+2]=b/ff*255;out[d+3]=ya?a/ff*255:255;
-    }
-    postMessage({t:'tile',i,N});
-  }
-  return out;
-}
 onmessage=async e=>{
   const m=e.data,t0=performance.now();
   try{
     await load(m,false);
-    let out;
-    try{out=await job(m);}
-    catch(er){
-      /* the card failed part way: the small model on the CPU does the whole picture again */
-      if(dev!=='webgpu')throw er;
-      try{await sess.release();}catch(_){}
-      sess=null;await load(m,true);out=await job(m);
+    const {w,h,s}=m,src=new Uint8ClampedArray(m.buf);
+    let hasA=false;for(let i=3;i<src.length;i+=4)if(src[i]<255){hasA=true;break;}
+    const rgb=hasA?bleed(src,w,h):src,W2=w*s,H2=h*s,out=new Uint8ClampedArray(W2*H2*4),f=X/s,ff=f*f;
+    const nx=Math.ceil(w/S),ny=Math.ceil(h/S),N=nx*ny,x=new Float32Array(3*TT),al=new Float32Array(3*TT);
+    postMessage({t:'stage',s:'run',dev,N});
+    let i=0;
+    for(let ty=0;ty<ny;ty++)for(let tx=0;tx<nx;tx++){
+      i++;
+      const cx=tx*S,cy=ty*S,cw=Math.min(S,w-cx),ch=Math.min(S,h-cy);
+      let amin=255,amax=0;
+      for(let j=0;j<T;j++){
+        const yy=Math.min(h-1,Math.max(0,cy-P+j));
+        for(let k=0;k<T;k++){
+          const xx=Math.min(w-1,Math.max(0,cx-P+k)),q=(yy*w+xx)*4,o=j*T+k;
+          x[o]=rgb[q]/255;x[o+TT]=rgb[q+1]/255;x[o+2*TT]=rgb[q+2]/255;
+          if(hasA){const a=src[q+3];if(a<amin)amin=a;if(a>amax)amax=a;al[o]=al[o+TT]=al[o+2*TT]=a/255;}
+        }
+      }
+      if(hasA&&amax===0){postMessage({t:'tile',i,N});continue;}
+      const y=await infer(m,x),ya=hasA&&amin<255?await infer(m,al):null;
+      for(let oy=0;oy<ch*s;oy++)for(let ox=0;ox<cw*s;ox++){
+        let r=0,g=0,b=0,a=0;
+        for(let dy=0;dy<f;dy++){
+          const row=(P*X+oy*f+dy)*O+P*X+ox*f;
+          for(let dx=0;dx<f;dx++){const q=row+dx;r+=y[q];g+=y[q+OO];b+=y[q+2*OO];if(ya)a+=(ya[q]+ya[q+OO]+ya[q+2*OO])/3;}
+        }
+        const d=((cy*s+oy)*W2+cx*s+ox)*4;
+        out[d]=r/ff*255;out[d+1]=g/ff*255;out[d+2]=b/ff*255;out[d+3]=ya?a/ff*255:255;
+      }
+      postMessage({t:'tile',i,N});
     }
-    postMessage({t:'done',w:m.w*m.s,h:m.h*m.s,s:m.s,buf:out.buffer,ms:Math.round(performance.now()-t0),dev,mdl:cur.name},[out.buffer]);
+    postMessage({t:'done',w:W2,h:H2,s,buf:out.buffer,ms:Math.round(performance.now()-t0),dev},[out.buffer]);
   }catch(er){postMessage({t:'err',msg:String(er&&er.message||er)});}
 };
 </script>
 
 <script type="text/plain" id="aiwk">
-/* BiRefNet lite (MIT) on the graphics card, from an export rebuilt for WebGPU (same weights, 16-bit floats),
-   copied with Real-ESRGAN x4plus to the site's own Hugging Face repository slim9999/maisonv-models.
-   ORMBG (Apache 2.0) through Transformers.js on the CPU, and when the card cannot run BiRefNet. */
-const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',Q=1024,
-  BIREF='https://huggingface.co/slim9999/maisonv-models/resolve/7e6a04b9b7e0379c5b4a393882affd4986f31876/birefnet_lite_webgpu_fp16.onnx',BSZ=123224205,
-  LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js',MODEL='onnx-community/ormbg-ONNX';
-let ort=null,sess=null,T=null,seg=null,dev='',mdl='',noCard=false;
+const LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js',MODEL='onnx-community/ormbg-ONNX';
+let T=null,seg=null,dev='';
 const files={};
 function prog(p){
   if(p.status!=='progress'||!p.file||!p.total)return;
   files[p.file]=[p.loaded||0,p.total];let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1];}
   postMessage({t:'prog',l,tt:t});
 }
-async function grab(url,on){
-  let c=null;
-  try{c=await caches.open('maisonv-models');const h=await c.match(url);if(h){const b=new Uint8Array(await h.arrayBuffer());on(b.length);return b;}}catch(e){c=null;}
-  const r=await fetch(url);if(!r.ok)throw new Error('fetch '+r.status);
-  const parts=[],rd=r.body.getReader();let got=0;
-  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;on(got);}
-  const b=new Uint8Array(got);let o=0;for(const p of parts){b.set(p,o);o+=p.length;}
-  if(c)try{await c.put(url,new Response(b));}catch(e){}
-  return b;
-}
-async function f16(){try{if(!navigator.gpu)return false;const a=await navigator.gpu.requestAdapter();return !!(a&&a.features.has('shader-f16'));}catch(e){return false;}}
-async function loadB(){
-  if(sess)return;
-  postMessage({t:'stage',s:'lib'});
-  if(!ort){ort=await import(ORT+'ort.webgpu.min.mjs');ort.env.wasm.wasmPaths=ORT;ort.env.logLevel='error';}
-  postMessage({t:'stage',s:'model'});
-  const b=await grab(BIREF,v=>postMessage({t:'prog',l:v,tt:Math.max(BSZ,v)}));
-  sess=await ort.InferenceSession.create(b,{executionProviders:['webgpu'],logSeverityLevel:3});dev='webgpu';mdl='BiRefNet';
-}
-/* the model sees the picture squeezed to 1024 × 1024; its logits are stretched back to the picture's shape before the sigmoid, which keeps edges crisp */
-async function cutB(m){
-  postMessage({t:'stage',s:'run',dev});
-  const N=Q*Q,x=new Float32Array(3*N),s=new Uint8Array(m.sq),mu=[.485,.456,.406],sd=[.229,.224,.225];
-  for(let i=0;i<N;i++)for(let c=0;c<3;c++)x[c*N+i]=(s[i*4+c]/255-mu[c])/sd[c];
-  const o=await sess.run({[sess.inputNames[0]]:new ort.Tensor('float32',x,[1,3,Q,Q])}),L=o[sess.outputNames[0]].data;
-  const {w,h}=m,a=new Uint8Array(w*h),X0=new Int32Array(w),FX=new Float32Array(w);
-  for(let x=0;x<w;x++){let u=(x+.5)*Q/w-.5;u=u<0?0:u>Q-1?Q-1:u;X0[x]=Math.floor(u);FX[x]=u-X0[x];}
-  for(let y=0;y<h;y++){
-    let v=(y+.5)*Q/h-.5;v=v<0?0:v>Q-1?Q-1:v;
-    const y0=Math.floor(v),fy=v-y0,r0=y0*Q,r1=Math.min(Q-1,y0+1)*Q;
-    for(let x=0;x<w;x++){
-      const x0=X0[x],x1=Math.min(Q-1,x0+1),fx=FX[x];
-      const l=(L[r0+x0]*(1-fx)+L[r0+x1]*fx)*(1-fy)+(L[r1+x0]*(1-fx)+L[r1+x1]*fx)*fy;
-      a[y*w+x]=255/(1+Math.exp(-l))+.5;
-    }
-  }
-  return a;
-}
-async function loadO(){
+async function load(wasmOnly){
   if(seg)return;
   postMessage({t:'stage',s:'lib'});
   if(!T){T=await import(LIB);T.env.allowLocalModels=false;try{await caches.open('maisonv-probe');}catch(e){T.env.useBrowserCache=false;}}
-  postMessage({t:'stage',s:'model'});
-  seg=await T.pipeline('background-removal',MODEL,{device:'wasm',dtype:'q8',progress_callback:prog});dev='wasm';mdl='ORMBG';
+  const tries=[{device:'wasm',dtype:'q8'}];
+  if(!wasmOnly)try{if(navigator.gpu){const a=await navigator.gpu.requestAdapter();if(a&&a.features.has('shader-f16'))tries.unshift({device:'webgpu',dtype:'fp16'});}}catch(e){}
+  let err;
+  for(const o of tries){
+    try{postMessage({t:'stage',s:'model'});seg=await T.pipeline('background-removal',MODEL,{...o,progress_callback:prog});dev=o.device;return;}
+    catch(e){err=e;}
+  }
+  throw err;
 }
-async function cutO(m){
+async function cut(m){
   postMessage({t:'stage',s:'run',dev});
   const out=await seg([new T.RawImage(new Uint8ClampedArray(m.buf.slice(0)),m.w,m.h,4)]);
   const r=Array.isArray(out)?out[0]:out,c=r.channels,d=r.data,n=m.w*m.h,a=new Uint8Array(n);
@@ -1191,136 +1137,12 @@ async function cutO(m){
 onmessage=async e=>{
   const m=e.data,t0=performance.now();
   try{
-    let a=null;
-    if(!seg&&!noCard&&m.big&&(sess||await f16())){
-      try{await loadB();a=await cutB(m);}
-      catch(er){noCard=true;try{if(sess)await sess.release();}catch(_){}sess=null;postMessage({t:'note',msg:String(er&&er.message||er)});}
-    }
-    if(!a){await loadO();a=await cutO(m);}
-    postMessage({t:'done',w:m.w,h:m.h,mask:a.buffer,ms:Math.round(performance.now()-t0),dev,mdl},[a.buffer]);
+    await load(false);
+    let a;
+    try{a=await cut(m);}
+    catch(er){if(dev!=='webgpu')throw er;seg=null;await load(true);a=await cut(m);}
+    postMessage({t:'done',w:m.w,h:m.h,mask:a.buffer,ms:Math.round(performance.now()-t0),dev},[a.buffer]);
   }catch(er){postMessage({t:'err',msg:String(er&&er.message||er)});}
-};
-</script>
-
-<script type="text/plain" id="rfwk">
-/* AI cut-out edges. The model sees the picture at about 1024 px, so its mask is soft, and the soft pixels still
-   carry the old background colour (a dark rim on fur cut from black). Two steps fix that at full size:
-   a guided filter (He, Sun & Tang) makes the mask follow the hairs and edges of the full picture, and
-   blur fusion (Forte & Pitié) estimates the subject's own colour in the soft pixels.
-   Both are fitted on maps of at most 1024 px; only the last step runs on every pixel, a band of rows at a time. */
-let J=null;
-/* mean over a (2r+1)² window, clipped at the borders: rows with a running sum, then columns with a running row */
-function box(s,d,w,h,r,t,acc){
-  for(let y=0;y<h;y++){
-    const o=y*w;let v=0;
-    for(let x=0;x<=Math.min(r,w-1);x++)v+=s[o+x];
-    for(let x=0;x<w;x++){
-      if(x>0){if(x+r<w)v+=s[o+x+r];if(x-r-1>=0)v-=s[o+x-r-1];}
-      t[o+x]=v/(Math.min(w-1,x+r)-Math.max(0,x-r)+1);
-    }
-  }
-  acc.fill(0);
-  for(let y=0;y<=Math.min(r,h-1);y++){const o=y*w;for(let x=0;x<w;x++)acc[x]+=t[o+x];}
-  for(let y=0;y<h;y++){
-    if(y>0){
-      if(y+r<h){const o=(y+r)*w;for(let x=0;x<w;x++)acc[x]+=t[o+x];}
-      if(y-r-1>=0){const o=(y-r-1)*w;for(let x=0;x<w;x++)acc[x]-=t[o+x];}
-    }
-    const n=Math.min(h-1,y+r)-Math.max(0,y-r)+1,o=y*w;
-    for(let x=0;x<w;x++)d[o+x]=acc[x]/n;
-  }
-  return d;
-}
-function init(m){
-  const {wl:w,hl:h}=m,n=w*h,g=new Uint8Array(m.g),mk=new Uint8Array(m.m);
-  const F=()=>new Float32Array(n),t=F(),acc=new Float64Array(w),bx=(s,r)=>box(s,F(),w,h,r,t,acc);
-  const I=[F(),F(),F()],p=F();
-  for(let i=0;i<n;i++){for(let c=0;c<3;c++)I[c][i]=g[i*4+c]/255;p[i]=g[i*4+3]?mk[i*4+3]/255:0;}
-  /* colour guided filter: in every window the mask is fitted as a·colour + b, then a and b are averaged */
-  const r=Math.max(2,Math.round(Math.max(w,h)/512)),eps=1e-3,tmp=F();
-  const mI=I.map(c=>bx(c,r)),mp=bx(p,r);
-  const cov=[0,1,2].map(c=>{for(let i=0;i<n;i++)tmp[i]=I[c][i]*p[i];const d=bx(tmp,r);for(let i=0;i<n;i++)d[i]-=mI[c][i]*mp[i];return d;});
-  const V=[[0,0],[0,1],[0,2],[1,1],[1,2],[2,2]].map(([u,v])=>{for(let i=0;i<n;i++)tmp[i]=I[u][i]*I[v][i];const d=bx(tmp,r);for(let i=0;i<n;i++)d[i]-=mI[u][i]*mI[v][i];return d;});
-  const A=[F(),F(),F()],B=F();
-  for(let i=0;i<n;i++){
-    const a11=V[0][i]+eps,a12=V[1][i],a13=V[2][i],a22=V[3][i]+eps,a23=V[4][i],a33=V[5][i]+eps;
-    const c11=a22*a33-a23*a23,c12=a13*a23-a12*a33,c13=a12*a23-a13*a22,c22=a11*a33-a13*a13,c23=a13*a12-a11*a23,c33=a11*a22-a12*a12;
-    const det=a11*c11+a12*c12+a13*c13,x=cov[0][i],y=cov[1][i],z=cov[2][i];
-    const ar=(c11*x+c12*y+c13*z)/det,ag=(c12*x+c22*y+c23*z)/det,ab=(c13*x+c23*y+c33*z)/det;
-    A[0][i]=ar;A[1][i]=ag;A[2][i]=ab;B[i]=mp[i]-ar*mI[0][i]-ag*mI[1][i]-ab*mI[2][i];
-  }
-  const mA=A.map(c=>bx(c,r)),mB=bx(B,r),al=F();
-  for(let i=0;i<n;i++){const q=mA[0][i]*I[0][i]+mA[1][i]*I[1][i]+mA[2][i]*I[2][i]+mB[i];al[i]=q<0?0:q>1?1:q;}
-  /* blur fusion: a wide pass, then a narrow one that starts from its result */
-  const s=Math.max(w,h)/1024,r1=Math.max(4,Math.round(45*s)),r2=Math.max(1,Math.round(3*s));
-  const fuse=(Fi,Bi,rr)=>{
-    const ba=bx(al,rr),bF=[],bB=[];
-    for(let c=0;c<3;c++){
-      for(let i=0;i<n;i++)tmp[i]=Fi[c][i]*al[i];const f=bx(tmp,rr);for(let i=0;i<n;i++)f[i]/=ba[i]+1e-5;bF.push(f);
-      for(let i=0;i<n;i++)tmp[i]=Bi[c][i]*(1-al[i]);const b=bx(tmp,rr);for(let i=0;i<n;i++)b[i]/=1-ba[i]+1e-5;bB.push(b);
-    }
-    return{bF,bB};
-  };
-  const f1=fuse(I,I,r1),F1=[F(),F(),F()];
-  for(let c=0;c<3;c++)for(let i=0;i<n;i++){const a=al[i],v=f1.bF[c][i]+a*(I[c][i]-a*f1.bF[c][i]-(1-a)*f1.bB[c][i]);F1[c][i]=v<0?0:v>1?1:v;}
-  const f2=fuse(F1,f1.bB,r2);
-  /* ten values per map pixel, side by side: a (3), b, blurred subject colour (3), blurred background colour (3) */
-  const M=new Float32Array(n*10);
-  for(let i=0;i<n;i++){const o=i*10;M[o]=mA[0][i];M[o+1]=mA[1][i];M[o+2]=mA[2][i];M[o+3]=mB[i];
-    for(let c=0;c<3;c++){M[o+4+c]=f2.bF[c][i];M[o+7+c]=f2.bB[c][i];}}
-  J={job:m.job,W:m.W,H:m.H,w,h,M,lv:m.lv|0};
-}
-/* one band of rows: the maps are read with bilinear weights, alpha = a·colour + b, colour = the subject's estimated colour */
-function strip(m){
-  if(!J||J.job!==m.job)throw new Error('stale');
-  const {W,H,w,h,M,lv}=J,hs=m.hs,src=new Uint8ClampedArray(m.buf),al=new Float32Array(W*hs);
-  const kx=w/W,ky=h/H,X0=new Int32Array(W),X1=new Int32Array(W),FX=new Float32Array(W),v=new Float32Array(10);
-  for(let x=0;x<W;x++){let u=(x+.5)*kx-.5;if(u<0)u=0;if(u>w-1)u=w-1;const a=Math.floor(u);X0[x]=a;X1[x]=Math.min(w-1,a+1);FX[x]=u-a;}
-  for(let j=0;j<hs;j++){
-    let u=(m.ys+j+.5)*ky-.5;if(u<0)u=0;if(u>h-1)u=h-1;
-    const y0=Math.floor(u),fy=u-y0,r0=y0*w,r1=Math.min(h-1,y0+1)*w;
-    for(let x=0;x<W;x++){
-      const q=(j*W+x)*4,fx=FX[x],a00=(r0+X0[x])*10,a01=(r0+X1[x])*10,a10=(r1+X0[x])*10,a11=(r1+X1[x])*10;
-      const w00=(1-fx)*(1-fy),w01=fx*(1-fy),w10=(1-fx)*fy,w11=fx*fy;
-      for(let k=0;k<10;k++)v[k]=M[a00+k]*w00+M[a01+k]*w01+M[a10+k]*w10+M[a11+k]*w11;
-      let a=(v[0]*src[q]+v[1]*src[q+1]+v[2]*src[q+2])/255+v[3];a=a<0?0:a>1?1:a;
-      al[j*W+x]=a*src[q+3]/255;
-      for(let c=0;c<3;c++){const I=src[q+c]/255;src[q+c]=(v[4+c]+a*(I-a*v[4+c]-(1-a)*v[7+c]))*255+.5;}
-    }
-  }
-  /* "Gọn viền": the edge pulled in by half a pixel, one pixel or two */
-  let e=al;
-  if(lv){
-    const mn=(s,d,cross)=>{
-      for(let j=0;j<hs;j++)for(let x=0;x<W;x++){
-        const i=j*W+x;let a=s[i];
-        if(x>0&&s[i-1]<a)a=s[i-1];if(x<W-1&&s[i+1]<a)a=s[i+1];if(j>0&&s[i-W]<a)a=s[i-W];if(j<hs-1&&s[i+W]<a)a=s[i+W];
-        if(!cross){
-          if(j>0){if(x>0&&s[i-W-1]<a)a=s[i-W-1];if(x<W-1&&s[i-W+1]<a)a=s[i-W+1];}
-          if(j<hs-1){if(x>0&&s[i+W-1]<a)a=s[i+W-1];if(x<W-1&&s[i+W+1]<a)a=s[i+W+1];}
-        }
-        d[i]=a;
-      }
-      return d;
-    };
-    const t=new Float32Array(W*hs);
-    if(lv===1){mn(al,t,true);for(let i=0;i<t.length;i++)t[i]=(t[i]+al[i])/2;e=t;}
-    else if(lv===2)e=mn(al,t,false);
-    else e=mn(mn(al,t,false),new Float32Array(W*hs),true);
-  }
-  const out=new Uint8ClampedArray(W*m.ch*4);
-  for(let j=0;j<m.ch;j++){
-    const s0=(m.c0+j)*W,d0=j*W*4;
-    for(let x=0;x<W;x++){const s=(s0+x)*4,d=d0+x*4;out[d]=src[s];out[d+1]=src[s+1];out[d+2]=src[s+2];out[d+3]=e[s0+x]*255+.5;}
-  }
-  return out;
-}
-onmessage=e=>{
-  const m=e.data;
-  try{
-    if(m.t==='init'){init(m);postMessage({id:m.id});}
-    else{const o=strip(m);postMessage({id:m.id,buf:o.buffer},[o.buffer]);}
-  }catch(er){postMessage({id:m.id,err:String(er&&er.message||er)});}
 };
 </script>
 
@@ -1331,20 +1153,18 @@ const stage=$('stage'),box=$('box'),cvO=$('cvO'),cvR=$('cvR'),cvB=$('cvB'),tP=do
 const gO=cvO.getContext('2d',{willReadFrequently:true}),gR=cvR.getContext('2d'),gB=cvB.getContext('2d'),gP=tP.getContext('2d',{willReadFrequently:true});
 const SW=[['Đen','#141414'],['Trắng','#f4f4f2'],['Xám','#8e9095'],['Đỏ','#b3202a'],['Xanh navy','#1e2b4d'],['Xanh rêu','#4a5a3a'],['Vàng','#e8b62c'],['Hồng','#e98aa9'],['Be','#d9c7a7']];
 const CHIPS=[['Ngực trái',9],['Tay áo',7],['A4',21],['Mặt trước',28],['Khổ lớn',35]];
-const DEF={proc:'dtf',shirt:'#141414',ko:true,ai:false,up:false,bg:'#000000',tol:10,wcm:25,dpi:300,lo:6,hi:94,gam:1,mode:'0',thr:50,lpi:30,ang:22.5,dot:'round',ub:true,choke:1,bri:0,sat:0,con:0,kall:false,kc:'#000000',kmode:'color',kt:10,holes:false,dis:0,dsz:4,dseed:1,vig:'0',vs:55,aie:0};
+const DEF={proc:'dtf',shirt:'#141414',ko:true,ai:false,up:false,bg:'#000000',tol:10,wcm:25,dpi:300,lo:6,hi:94,gam:1,mode:'0',thr:50,lpi:30,ang:22.5,dot:'round',ub:true,choke:1,bri:0,sat:0,con:0,kall:false,kc:'#000000',kmode:'color',kt:10,holes:false,dis:0,dsz:4,dseed:1,vig:'0',vs:55};
 /* phones and tablets (iOS Safari caps one canvas at about 16.7 MP) get smaller pixel budgets */
 const TOUCH=matchMedia('(pointer:coarse)').matches;
-/* phones and tablets under 8 GB keep to the small AI models: the large ones can run the tab out of memory */
-const BIG=!TOUCH||(navigator.deviceMemory||0)>=8;
 const HT={lo:6,hi:94,gam:1,mode:'0',thr:50,lpi:30,ang:22.5,dot:'round'};
-const NUM=['tol','wcm','dpi','lo','hi','gam','thr','lpi','ang','choke','bri','sat','con','kt','dis','dsz','dseed','vs','aie'];
-const FMT={lo:v=>v+'%',hi:v=>v+'%',gam:v=>v.toFixed(2),thr:v=>v+'%',lpi:v=>v+' LPI',ang:v=>v+'°',bri:v=>(v>0?'+':'')+v,sat:v=>(v>0?'+':'')+v+'%',con:v=>(v>0?'+':'')+v,tol:v=>v+'%',kt:v=>v+'%',dis:v=>v?v+'%':'Tắt',dsz:v=>cmf(v/10,2)+' cm',vs:v=>v+'%',aie:v=>['Tắt','Nhẹ','Vừa','Mạnh'][v]||'Tắt'};
+const NUM=['tol','wcm','dpi','lo','hi','gam','thr','lpi','ang','choke','bri','sat','con','kt','dis','dsz','dseed','vs'];
+const FMT={lo:v=>v+'%',hi:v=>v+'%',gam:v=>v.toFixed(2),thr:v=>v+'%',lpi:v=>v+' LPI',ang:v=>v+'°',bri:v=>(v>0?'+':'')+v,sat:v=>(v>0?'+':'')+v+'%',con:v=>(v>0?'+':'')+v,tol:v=>v+'%',kt:v=>v+'%',dis:v=>v?v+'%':'Tắt',dsz:v=>cmf(v/10,2)+' cm',vs:v=>v+'%'};
 const KEY='maisonv.v1';
 
 let img=null,name='thiet-ke',info={},W=0,H=0,PW=0,PH=0,kP=1,pendingSrc=null,pendingPrev=null;
 let busy=false,queued=null,fresh=false,waiters=[],idleT=0,lastHist=null,stats=null,covMap=null;
 let zoom=1,fitMode=true,picking=false,drag=null,prepared={wcm:0,dpi:0,ai:false,up:false},tt=0,lupeOn=true,sp=50,tipsCache=[];
-let aiMask=null,aiImg=null,aiW=null,aiRun=null,aiThen=null,aiCut=0,rfTok=0,rfLv=-1,rfT=0;
+let aiMask=null,aiImg=null,aiW=null,aiRun=null,aiThen=null;
 let upImg=null,upK=0,upW=null,upRun=null,aiUp=null,lastCtl=null;
 const aiOn=p=>!!(p.ai&&aiImg);
 const upOn=p=>!!(p.up&&upImg);
@@ -1428,9 +1248,7 @@ function sync(){
   $('choke').disabled=!p.ub;$('holes').disabled=$('tol').disabled=!p.ko;
   for(const [id,c] of [['kShirt',p.shirt],['kBlack','#000000'],['kWhite','#ffffff']])$(id).setAttribute('aria-pressed',p.kc.toLowerCase()===c.toLowerCase());
   const aiF=!!aiImg&&document.activeElement===$('aiBtn');
-  $('aiTogL').hidden=$('aieL').hidden=!aiImg;$('aiBtn').hidden=!!aiImg;if(aiF)$('ai').focus();
-  /* a new "Gọn viền" level (slider, undo, project) redoes the AI edges once the slider rests */
-  if(aiMask&&p.aie!==rfLv){clearTimeout(rfT);rfT=setTimeout(aiRefine,180);}
+  $('aiTogL').hidden=!aiImg;$('aiBtn').hidden=!!aiImg;if(aiF)$('ai').focus();
   $('choke_o').textContent=p.choke?cmf(p.choke/p.dpi*2.54,3)+' cm':'0 cm';
   $('cell').textContent=`Mỗi ô lưới rộng ${cmf(2.54/p.lpi,3)} cm (${p.lpi} ô mỗi inch).`;
   if(img)$('sizeInfo').textContent=`Khổ in ${cmf(p.wcm)} × ${cmf(p.wcm*img.height/img.width)} cm ở ${p.dpi} DPI.`;
@@ -1560,7 +1378,7 @@ function advise(){
     const parts=[];if(p.dis)parts.push(`hiệu ứng cũ ${p.dis}%`);if(p.vig!=='0')parts.push('viền mờ dần');
     L.push({k:'info',t:`Đang bật ${parts.join(' và ')} (mục Hiệu ứng in): một phần hình được cố ý để trống.`,a:{l:'Tắt hiệu ứng',set:{dis:0,vig:'0'}}});
   }
-  if(aiOn(p))L.push({k:'ok',t:'Nền đã được AI tách, viền tóc và lông đã làm mịn và lọc màu nền cũ.'+(p.aie?'':' Còn quầng mờ quanh hình thì tăng Gọn viền AI trong mục Xóa nền.')});
+  if(aiOn(p))L.push({k:'ok',t:'Nền đã được AI tách. Viền còn lem thì tăng “Bỏ alpha dưới” trong mục Levels.'});
   else if(info.trans)L.push({k:'ok',t:'Ảnh đã có nền trong suốt, không cần xóa nền.'});
   else if(info.bg){
     const nm=cname(info.bg),u=Math.round(info.uni*100);
@@ -1868,58 +1686,12 @@ function resumeBtn(){
 
 /* ---------- AI background removal (runs on the visitor's device) ---------- */
 const AI_MAX=2048,mb=v=>(v/1048576).toFixed(1).replace('.',',');
-function aiReset(){if(aiRun){if(aiW){aiW.terminate();aiW=null;}aiRun=null;}aiUI();aiCut++;rfTok++;rfLv=-1;clearTimeout(rfT);aiMask=null;aiImg=null;aiUp=null;aiThen=null;$('ai').checked=false;sync();}
-/* the quick cut-out: the picture through the model's mask, ready at once */
+function aiReset(){if(aiRun){if(aiW){aiW.terminate();aiW=null;}aiRun=null;aiUI();}aiMask=null;aiImg=null;aiUp=null;aiThen=null;$('ai').checked=false;sync();}
 function compose(base){
   const c=document.createElement('canvas');c.width=base.width;c.height=base.height;const g=c.getContext('2d');
   g.drawImage(base,0,0);g.globalCompositeOperation='destination-in';g.imageSmoothingQuality='high';g.drawImage(aiMask,0,0,c.width,c.height);return c;
 }
-/* the refined cut-out (worker rfwk): the mask follows the picture's own hairs and edges at full size and the old
-   background colour leaves the soft pixels. About 2 MP of rows go at a time, with two spare rows on each side for "Gọn viền". */
-let rfW=null,rfSeq=0;const rfP=new Map();
-function rfCall(m,tr){
-  if(!rfW){
-    rfW=new Worker(wkUrl('rfwk'));
-    rfW.onmessage=e=>{const d=e.data,f=rfP.get(d.id);if(!f)return;rfP.delete(d.id);if(d.err)f.rej(new Error(d.err));else f.res(d);};
-    rfW.onerror=e=>{const L=[...rfP.values()];rfP.clear();rfW.terminate();rfW=null;for(const f of L)f.rej(new Error(e.message||'worker'));};
-  }
-  return new Promise((res,rej)=>{const id=++rfSeq;rfP.set(id,{res,rej});rfW.postMessage({...m,id},tr);});
-}
-async function refine(base,mask,lv,live){
-  const w=base.width,h=base.height,k=Math.min(1,1024/Math.max(w,h)),wl=Math.max(1,Math.round(w*k)),hl=Math.max(1,Math.round(h*k)),job=++rfSeq;
-  const c=document.createElement('canvas');c.width=wl;c.height=hl;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
-  g.drawImage(base,0,0,wl,hl);const gi=g.getImageData(0,0,wl,hl);g.clearRect(0,0,wl,hl);g.drawImage(mask,0,0,wl,hl);const mi=g.getImageData(0,0,wl,hl);
-  await rfCall({t:'init',job,W:w,H:h,wl,hl,g:gi.data.buffer,m:mi.data.buffer,lv},[gi.data.buffer,mi.data.buffer]);
-  const o=document.createElement('canvas');o.width=w;o.height=h;const og=o.getContext('2d');
-  const SH=Math.max(16,Math.floor(2e6/w)),s=document.createElement('canvas');s.width=w;const sg=s.getContext('2d',{willReadFrequently:true});
-  for(let y0=0;y0<h;y0+=SH){
-    if(!live())throw new Error('stale');
-    const ys=Math.max(0,y0-2),hs=Math.min(h,y0+SH+2)-ys,ch=Math.min(SH,h-y0);
-    s.height=hs;sg.drawImage(base,0,ys,w,hs,0,0,w,hs);const d=sg.getImageData(0,0,w,hs);
-    const r=await rfCall({t:'strip',job,ys,hs,c0:y0-ys,ch,buf:d.data.buffer},[d.data.buffer]);
-    og.putImageData(new ImageData(new Uint8ClampedArray(r.buf),w,ch),0,y0);
-  }
-  o._m=mask;o._lv=lv;return o;
-}
-/* the refined cut-out replaces the quick one when it is ready; a newer mask, picture or edge level drops an older run */
-function aiSetMask(mc){aiMask=mc;aiImg=compose(img);aiUp=upImg?compose(upImg):null;return aiRefine();}
-async function aiRefine(){
-  clearTimeout(rfT);
-  if(!aiMask||!img)return false;
-  const t=++rfTok,m=aiMask,lv=+$('aie').value,up=upImg,live=()=>t===rfTok,ok=c=>!!c&&c._m===m&&c._lv===lv;
-  rfLv=lv;
-  try{
-    const a=ok(aiImg)?aiImg:await refine(img,m,lv,live);
-    const b=!up?null:ok(aiUp)&&aiUp._b===up?aiUp:await refine(up,m,lv,live);
-    if(!live())return false;
-    aiImg=a;if(b&&up===upImg){b._b=up;aiUp=b;}
-  }catch(e){
-    if(live()&&e.message!=='stale')toast('Chưa làm mịn được viền AI, đang dùng viền thô'+(e.message?` (${String(e.message).slice(0,60)})`:'')+'.');
-    return false;
-  }
-  if(mode==='sep'&&needPrep(params()))prepare(false);
-  sync();return true;
-}
+function aiSetMask(mc){aiMask=mc;aiImg=compose(img);aiUp=upImg?compose(upImg):null;}
 function aiUI(msg,f){
   $('aiProg').hidden=!msg;$('aiBtn').disabled=!!msg;if(!msg)return;
   $('aiMsg').textContent=msg;$('aiMeter').classList.toggle('ind',!(f>=0));if(f>=0)$('aiBar').style.width=Math.round(f*100)+'%';
@@ -1935,37 +1707,27 @@ function aiStart(){
   const k=Math.min(1,AI_MAX/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
   g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);const id=g.getImageData(0,0,w,h);
-  /* BiRefNet takes the picture squeezed to 1024 × 1024 */
-  const q=document.createElement('canvas');q.width=q.height=1024;const qg=q.getContext('2d',{willReadFrequently:true});
-  qg.imageSmoothingQuality='high';qg.drawImage(img,0,0,1024,1024);const sq=qg.getImageData(0,0,1024,1024);
   if(!aiW){
     try{aiW=new Worker(wkUrl('aiwk'),{type:'module'});}
     catch(e){return aiFail('worker');}
     aiW.onmessage=aiMsg;aiW.onerror=e=>aiFail(e.message||'worker');
   }
   aiRun={img,t0:performance.now()};aiUI('Đang khởi động AI…',-1);
-  aiW.postMessage({w,h,big:BIG,buf:id.data.buffer,sq:sq.data.buffer},[id.data.buffer,sq.data.buffer]);
+  aiW.postMessage({w,h,buf:id.data.buffer},[id.data.buffer]);
 }
 function aiMsg(e){
   const d=e.data;if(!aiRun)return;
   if(d.t==='stage')aiSay(d.s==='lib'?'Đang tải thư viện AI…':d.s==='model'?'Đang tải mô hình AI…':`Đang tách nền${d.dev==='webgpu'?' bằng card đồ họa':', có thể mất 10–40 giây'}…`,-1);
-  else if(d.t==='prog')aiUI(`Đang tải mô hình AI (chỉ lần đầu): ${mb(d.l)} / ${mb(d.tt)} MB`,d.l/d.tt);
-  else if(d.t==='note')aiSay('Card đồ họa chưa chạy được BiRefNet, chuyển sang mô hình nhẹ ORMBG…',-1);
+  else if(d.t==='prog')aiUI(`Đang tải mô hình AI: ${mb(d.l)} / ${mb(d.tt)} MB`,d.l/d.tt);
   else if(d.t==='err')aiFail(d.msg);
   else if(d.t==='done'){
-    const run=aiRun;aiRun=null;
-    if(run.img!==img){aiUI();return;}
+    const run=aiRun;aiRun=null;aiUI();
+    if(run.img!==img)return;
     const mc=document.createElement('canvas');mc.width=d.w;mc.height=d.h;const mg=mc.getContext('2d'),id=mg.createImageData(d.w,d.h),a=new Uint8Array(d.mask);
     for(let i=0;i<a.length;i++)id.data[i*4+3]=a[i];
-    mg.putImageData(id,0,0);
-    /* the edges are refined before the cut-out is switched on, so the print is processed once */
-    const k=++aiCut;aiSay('Đang làm mịn viền tóc, lông…',-1);
-    aiSetMask(mc).then(()=>{
-      if(k!==aiCut||aiMask!==mc)return;
-      aiUI();
-      applySet({ai:true,ko:false},`xóa nền bằng AI${d.mdl?' '+d.mdl:''} trong ${Math.max(1,Math.round((performance.now()-run.t0)/1000))} giây`);back($('ai'));
-      if(aiThen){const f=aiThen;aiThen=null;f();}
-    });
+    mg.putImageData(id,0,0);aiSetMask(mc);
+    applySet({ai:true,ko:false},`xóa nền bằng AI trong ${Math.max(1,Math.round((performance.now()-run.t0)/1000))} giây`);back($('ai'));
+    if(aiThen){const f=aiThen;aiThen=null;f();}
   }
 }
 function aiFail(msg){
@@ -1976,16 +1738,13 @@ function aiFail(msg){
     :'Máy này chưa chạy được AI tách nền ('+String(msg).slice(0,80)+').',{l:'Thử lại',f:aiStart});
 }
 $('aiBtn').onclick=aiStart;
-$('aiStop').onclick=()=>{if(aiW){aiW.terminate();aiW=null;}aiRun=null;aiThen=null;aiCut++;aiUI();toast('Đã hủy AI tách nền');};
+$('aiStop').onclick=()=>{if(aiW){aiW.terminate();aiW=null;}aiRun=null;aiThen=null;aiUI();toast('Đã hủy AI tách nền');};
 
-/* ---------- AI upscaling on the visitor's device: Real-ESRGAN x4plus on the graphics card, General x4v3 elsewhere ---------- */
+/* ---------- AI upscaling: Real-ESRGAN General x4v3 on the visitor's device ---------- */
 const UP_SIDE=12000,UP_AREA=TOUCH?16e6:50e6,UP_URL=new URL('models/real_esrgan_general_x4v3.onnx',location.href).href;
-/* x4plus takes any tile size: 192 px tiles with a 16 px margin; x4v3 was exported for 128 px tiles */
-const UPM={hq:{id:'x4plus',name:'Real-ESRGAN x4plus',model:'https://huggingface.co/slim9999/maisonv-models/resolve/7e6a04b9b7e0379c5b4a393882affd4986f31876/realesrgan_x4plus_fp16.onnx',size:33754617,t:192,p:16},
-  fast:{id:'x4v3',name:'Real-ESRGAN General x4v3',model:UP_URL,data:UP_URL.replace(/\.onnx$/,'.data'),ext:'real_esrgan_general_x4v3.data',size:5001777,t:128,p:12}};
 const upFits=k=>!!img&&Math.max(img.width,img.height)*k<=UP_SIDE&&img.width*img.height*k*k<=UP_AREA;
 const upKv=()=>radio('upk')||'size';
-const U={s:1,x:0,y:0,fit:true,sp:.5,view:'split',focus:false,dev:'',mdl:'',ms:0,drag:null,raf:0,fast:false,hq:0,held:null,pts:new Map()};
+const U={s:1,x:0,y:0,fit:true,sp:.5,view:'split',focus:false,dev:'',ms:0,drag:null,raf:0,fast:false,hq:0,held:null,pts:new Map()};
 let upRaw=null,upKey='';
 const pcm=(px,dpi)=>px/dpi*2.54,r1=v=>Math.round(v*10)/10;
 const szcm=(w,h,dpi)=>`${cmf(pcm(w,dpi))} × ${cmf(pcm(h,dpi))} cm`;
@@ -2038,7 +1797,7 @@ function uSync(){
   $('upDl').disabled=!upImg;$('upToSep').disabled=!upImg;
   $('upDlHint').textContent=upImg?`PNG ghi sẵn ${p.dpi} DPI, in ra đúng ${szcm(upImg.width,upImg.height,p.dpi)}. Gửi qua Zalo, Messenger hãy chọn gửi dạng File.`:'Gửi qua Zalo, Messenger hãy chọn gửi dạng File để giữ nguyên chất lượng.';
   $('uTagR').textContent=upImg?`AI · ${szcm(upImg.width,upImg.height,p.dpi)}`:'AI';
-  $('uStat').textContent=!img?'Chưa có ảnh':upImg?`Gốc ${szcm(img.width,img.height,p.dpi)} → AI ${szcm(upImg.width,upImg.height,p.dpi)} ở ${p.dpi} DPI`+(U.ms?` · ${U.mdl?U.mdl.replace('Real-ESRGAN ','')+', ':''}${U.dev==='webgpu'?'card đồ họa':'CPU'} ${Math.max(1,Math.round(U.ms/1000))} giây`:'')
+  $('uStat').textContent=!img?'Chưa có ảnh':upImg?`Gốc ${szcm(img.width,img.height,p.dpi)} → AI ${szcm(upImg.width,upImg.height,p.dpi)} ở ${p.dpi} DPI`+(U.ms?` · ${U.dev==='webgpu'?'card đồ họa':'CPU'} ${Math.max(1,Math.round(U.ms/1000))} giây`:'')
     :`Gốc ${szcm(img.width,img.height,p.dpi)} ở ${p.dpi} DPI`;
   uDraw();
 }
@@ -2075,11 +1834,11 @@ function upStart(){
     upW.onmessage=upMsg;upW.onerror=e=>upFail(e.message||'worker');
   }
   upRun={img,k:P.k,P,t0:performance.now(),t1:0,dev:''};upUI('Đang khởi động AI phóng ảnh…',-1);
-  upW.postMessage({w:c.width,h:c.height,s:P.k,buf:id.data.buffer,hq:BIG?UPM.hq:null,fast:UPM.fast},[id.data.buffer]);
+  upW.postMessage({w:c.width,h:c.height,s:P.k,buf:id.data.buffer,model:UP_URL,data:UP_URL.replace(/\.onnx$/,'.data'),ext:'real_esrgan_general_x4v3.data',size:5001777},[id.data.buffer]);
 }
 function upFinish(P){
   const c=P.v==='size'||upRaw.k!==P.k?resizeTo(upRaw.c,P.w,P.h):upRaw.c;
-  upImg=c;upK=P.k;upKey=P.key;aiUp=aiMask?compose(c):null;if(aiMask)aiRefine();
+  upImg=c;upK=P.k;upKey=P.key;aiUp=aiMask?compose(c):null;
   U.focus=true;U.view='split';U.sp=.5;markU();
   upUI();
   const what=P.v==='size'?`phóng AI thành ${szcm(P.w,P.h,P.dpi)}`:`phóng ảnh ${P.k} lần bằng AI`;
@@ -2091,9 +1850,8 @@ function upMsg(e){
   const d=e.data,r=upRun;if(!r)return;
   if(d.t==='stage'){
     if(d.s==='run'){r.dev=d.dev;r.t1=performance.now();}
-    upSay(d.s==='lib'?'Đang tải thư viện AI…':d.s==='model'?`Đang tải mô hình ${d.mdl||'phóng ảnh'}…`:`Đang phóng ${r.k} lần${d.dev==='webgpu'?' bằng card đồ họa':' bằng CPU, có thể mất vài phút'}…`,-1);
-  }else if(d.t==='prog')upUI(`Đang tải mô hình (chỉ lần đầu): ${mb(d.l)} / ${mb(d.tt)} MB`,d.l/d.tt);
-  else if(d.t==='note')upSay('Card đồ họa chưa chạy được x4plus, chuyển sang mô hình nhỏ…',-1);
+    upSay(d.s==='lib'?'Đang tải thư viện AI…':d.s==='model'?'Đang tải mô hình phóng ảnh…':`Đang phóng ${r.k} lần${d.dev==='webgpu'?' bằng card đồ họa':' bằng CPU, có thể mất vài phút'}…`,-1);
+  }else if(d.t==='prog')upUI(`Đang tải mô hình: ${mb(d.l)} / ${mb(d.tt)} MB`,d.l/d.tt);
   else if(d.t==='tile'){
     const el=(performance.now()-r.t1)/1000,left=Math.round(el/d.i*(d.N-d.i));
     upUI(`Đang phóng ${r.k} lần${r.dev==='webgpu'?' bằng card đồ họa':' bằng CPU'}: ${Math.round(d.i/d.N*100)}%`+(d.i>2&&left>3?` · còn khoảng ${left>90?Math.round(left/60)+' phút':left+' giây'}`:''),d.i/d.N);
@@ -2103,7 +1861,7 @@ function upMsg(e){
     if(r.img!==img){upUI();return;}
     const c=document.createElement('canvas');c.width=d.w;c.height=d.h;
     c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buf),d.w,d.h),0,0);
-    upRaw={img,k:d.s,c};U.dev=d.dev;U.mdl=d.mdl||'';U.ms=performance.now()-r.t0;
+    upRaw={img,k:d.s,c};U.dev=d.dev;U.ms=performance.now()-r.t0;
     upFinish(r.P);
   }
 }
@@ -2363,8 +2121,8 @@ async function exp(kind){
 
 /* ---------- events ---------- */
 const aside=$('sPanel');
-aside.addEventListener('input',e=>{const t=e.target,id=t.id;if(id==='file')return;sync();if(['shirt','wcm','dpi'].includes(id))status();else if((t.type==='range'||t.type==='color')&&id!=='aie')run('prev');});
-aside.addEventListener('change',e=>{if(e.target.id==='file')return;const p=params();if(e.target.id==='wcm'&&+e.target.value!==p.wcm)e.target.value=p.wcm;if(needPrep(p))prepare(false);else if(!['shirt','aie'].includes(e.target.id))run('full');remember();});
+aside.addEventListener('input',e=>{const t=e.target,id=t.id;if(id==='file')return;sync();if(['shirt','wcm','dpi'].includes(id))status();else if(t.type==='range'||t.type==='color')run('prev');});
+aside.addEventListener('change',e=>{if(e.target.id==='file')return;const p=params();if(e.target.id==='wcm'&&+e.target.value!==p.wcm)e.target.value=p.wcm;if(needPrep(p))prepare(false);else if(!['shirt'].includes(e.target.id))run('full');remember();});
 $('open').onclick=$('sOpen2').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(mode==='home')setMode('sep');loadFile(f);};
 $('saveProj').onclick=saveProject;$('openProj').onclick=()=>$('projFile').click();
