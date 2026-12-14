@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#0c0b0a" media="(prefers-color-scheme: dark)">
 <script>/* apply the saved light or dark choice before the page paints */try{const t=localStorage.getItem('maisonv.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}
 /* the home page banner is a CSS background, found late: fetch it first when the home page is what opens */
-if(!/^#(tach-mau|phong-anh|gang-sheet)$/.test(location.hash)){const l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=matchMedia('(max-width:900px)').matches?'assets/banner-m.webp':'assets/banner.webp';document.head.appendChild(l);}</script>
+if(!/^#(tach-mau|phong-anh|gang-sheet)$/.test(location.hash)){const l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=matchMedia('(max-width:900px),(pointer:coarse) and (max-height:500px)').matches?'assets/banner-m.webp':'assets/banner.webp';document.head.appendChild(l);}</script>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f7ecd6'/%3E%3Cstop offset='.5' stop-color='%23d6bc90'/%3E%3Cstop offset='1' stop-color='%23a98a5a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230c0b0a'/%3E%3Cpath transform='translate(9.1 6.5) scale(.0765)' fill='url(%23g)' d='M13 18 104 136 300 648 136 320ZM587 18 464 320 300 648 496 136ZM148 204 215 278 300 648ZM452 204 300 648 385 278ZM300 422 315 464 314 502 300 636 286 502 285 464Z'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -379,8 +379,9 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
  #sw button,#split i,#usplit i{forced-color-adjust:none}
 }
 [hidden]{display:none!important}
-@media(max-width:900px){
- html,body{height:auto}body{overflow:auto}html{scroll-padding-bottom:calc(var(--footH,210px) + 16px)}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
+ /* a swipe down at the top of the page doesn't reload it and lose the work */
+ html,body{height:auto;overscroll-behavior-y:none}body{overflow:auto}html{scroll-padding-bottom:calc(var(--footH,210px) + 16px)}
  main{grid-template-columns:minmax(0,1fr)}
  .work{order:-1;height:66vh;height:66svh}
  .gwork{order:-1;height:70vh;height:70svh}
@@ -405,7 +406,7 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
  .facts b{font-size:23px}
 }
 /* phones: bigger targets for fingers, a smaller stats bar over the film */
-@media(max-width:900px){
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){
  .selbar button{min-height:44px;padding:0 14px}
  #chips button,#uChips button,#gChips button{min-height:40px}
  .qty button{min-height:44px;width:44px}.ctl input[type=number]{min-height:44px}
@@ -414,17 +415,17 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
  body.noup #upPin{display:block}body.noup #upDl{display:none}
 }
 /* phones held sideways: the picture or film gets nearly the whole screen height, the export button sits at the end of the panel */
-@media(max-width:900px) and (max-height:500px){
+@media(max-width:900px) and (max-height:500px),(pointer:coarse) and (max-height:500px){
  .work,.gwork,.uwork{height:calc(100vh - 24px);height:calc(100svh - 24px)}
  .foot>button.pri{position:static;box-shadow:none}
  body{padding-bottom:0}
  #toast{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 }
 /* wider screens: notices sit over the picture, clear of the panel and its export button */
-@media(min-width:901px){body:not([data-mode=home]) #toast{left:calc(50% + 180px);max-width:min(calc(100vw - 400px),560px)}}
+@media(min-width:901px) and (min-height:501px),(min-width:901px) and (pointer:fine){body:not([data-mode=home]) #toast{left:calc(50% + 180px);max-width:min(calc(100vw - 400px),560px)}}
 @media(max-width:1340px){#histGrp span,#projGrp span{display:none}#histGrp button,#projGrp button{padding:0 10px}}
 @media(max-width:1120px){.brand span{display:none}}
-@media(max-width:900px){#modes button{padding:0 10px}}
+@media(max-width:900px),(pointer:coarse) and (max-height:500px){#modes button{padding:0 10px}}
 @media(max-width:920px){#modes{order:3;flex-basis:100%;margin-right:0}#projGrp{margin-left:auto}}
 @media(max-width:560px){#modes svg{display:none}#modes button{padding:0 8px}}
 /* phones: logo and the five icon buttons share one row */
@@ -1197,11 +1198,11 @@ const NUM=['tol','wcm','dpi','lo','hi','gam','thr','lpi','ang','choke','bri','sa
 const FMT={lo:v=>v+'%',hi:v=>v+'%',gam:v=>v.toFixed(2),thr:v=>v+'%',lpi:v=>v+' LPI',ang:v=>v+'°',bri:v=>(v>0?'+':'')+v,sat:v=>(v>0?'+':'')+v+'%',con:v=>(v>0?'+':'')+v,tol:v=>v+'%',kt:v=>v+'%',dis:v=>v?v+'%':'Tắt',dsz:v=>cmf(v/10,2)+' cm',vs:v=>v+'%'};
 const KEY='maisonv.v1';
 
-let img=null,name='thiet-ke',info={},W=0,H=0,PW=0,PH=0,kP=1,pendingSrc=null,pendingPrev=null;
+let img=null,imgFile=null,name='thiet-ke',info={},W=0,H=0,PW=0,PH=0,kP=1,pendingSrc=null,pendingPrev=null;
 let busy=false,queued=null,fresh=false,waiters=[],idleT=0,lastHist=null,stats=null,covMap=null;
 let zoom=1,fitMode=true,picking=false,drag=null,prepared={wcm:0,dpi:0,ai:false,up:false},tt=0,lupeOn=true,sp=50,tipsCache=[];
 let aiMask=null,aiImg=null,aiW=null,aiRun=null,aiThen=null;
-let upImg=null,upK=0,upW=null,upRun=null,aiUp=null,lastCtl=null;
+let upImg=null,upK=0,upW=null,upRun=null,aiUp=null,lastCtl=null,upDlBusy=false;
 const aiOn=p=>!!(p.ai&&aiImg);
 const upOn=p=>!!(p.up&&upImg);
 /* the picture the print canvases are drawn from; a new upscale or AI mask means redrawing even if the switches stay the same */
@@ -1350,6 +1351,7 @@ worker.onerror=e=>{
 };
 function ensureFull(){
   if(fresh)return Promise.resolve();
+  if(!W)return Promise.reject(new Error('memory'));
   return new Promise((res,rej)=>{waiters.push(e=>e?rej(new Error('worker')):res());if(queued==='prev')queued='full';if(!busy&&!queued)run('full');});
 }
 
@@ -1370,16 +1372,23 @@ function prepare(detect){
   if(dpi<p.dpi&&!detect)toast(`Khổ ${cmf(p.wcm)} cm ở ${p.dpi} DPI quá lớn cho trình duyệt này: vẫn in đúng ${cmf(p.wcm)} cm, file ghi ${Math.round(dpi)} DPI`);
   const on=aiOn(p),u=upOn(p),aiCh=on!==prepared.ai,src=srcOf(p);
   W=w;H=h;prepared={wcm:p.wcm,dpi:p.dpi,ai:on,up:u,src};dirty=false;
-  for(const c of [cvO,cvR,cvB]){c.width=w;c.height=h;}
-  gO.imageSmoothingEnabled=true;gO.imageSmoothingQuality='high';
-  gO.drawImage(src,0,0,w,h);
-  pendingSrc=gO.getImageData(0,0,w,h);
-  kP=Math.min(1,1300/Math.max(w,h));
-  if(kP<.9){PW=Math.max(1,Math.round(w*kP));PH=Math.max(1,Math.round(h*kP));tP.width=PW;tP.height=PH;
-    gP.imageSmoothingQuality='high';gP.drawImage(cvO,0,0,PW,PH);pendingPrev=gP.getImageData(0,0,PW,PH);}
-  else{PW=PH=0;pendingPrev=null;}
+  try{
+    for(const c of [cvO,cvR,cvB]){c.width=w;c.height=h;}
+    gO.imageSmoothingEnabled=true;gO.imageSmoothingQuality='high';
+    gO.drawImage(src,0,0,w,h);
+    pendingSrc=gO.getImageData(0,0,w,h);
+    kP=Math.min(1,1300/Math.max(w,h));
+    if(kP<.9){PW=Math.max(1,Math.round(w*kP));PH=Math.max(1,Math.round(h*kP));tP.width=PW;tP.height=PH;
+      gP.imageSmoothingQuality='high';gP.drawImage(cvO,0,0,PW,PH);pendingPrev=gP.getImageData(0,0,PW,PH);}
+    else{PW=PH=0;pendingPrev=null;}
+  }catch(e){
+    /* out of memory: no half-drawn canvas is kept or exported, and the next change of settings tries again */
+    W=H=PW=PH=0;prepared={};pendingSrc=pendingPrev=null;fresh=false;for(const c of [cvO,cvR,cvB])c.width=c.height=0;
+    waiters.splice(0).forEach(f=>f(e));sync();
+    return toast(`Máy không đủ bộ nhớ để xử lý ảnh ở khổ ${cmf(p.wcm)} cm, ${p.dpi} DPI. Thử khổ nhỏ hơn hoặc DPI thấp hơn.`);
+  }
   if(detect||aiCh){info=analyze(pendingSrc);if(detect)applyDetect();}
-  const sw=(u?upImg:img).width;
+  const sw=src.width;
   $('srcInfo').textContent=`${name} · ${u?'ảnh đã phóng AI, ':'ảnh '}in đẹp tối đa ${cmf(sw/300*2.54)} cm ngang ở 300 DPI`;
   lastHist=null;stats=null;covMap=null;
   sync();
@@ -1510,8 +1519,9 @@ function advise(){
 }
 /* while the picture is processed the list stays as it was (tips that need the results would drop out and come back),
    and a list that just changed ignores clicks for a moment, so a click meant for the old list can't hit another tip */
-let tipsImg=null,tipsHtml='',tipsT=0;
-function renderTips(){if(img&&!fresh&&tipsImg===img)return;tipsImg=img;const ae=document.activeElement,lost=!!ae&&($('tips').contains(ae)||ae===$('fixAll'));keepPlace(()=>{
+/* a new analysis (another picture or project) shows at once, even while the picture is still processed */
+let tipsImg=null,tipsInfo=null,tipsHtml='',tipsT=0;
+function renderTips(){if(img&&!fresh&&tipsImg===img&&tipsInfo===info)return;tipsImg=img;tipsInfo=info;const ae=document.activeElement,lost=!!ae&&($('tips').contains(ae)||ae===$('fixAll'));keepPlace(()=>{
   const L=advise();tipsCache=L;
   const th=L.map((x,i)=>`<li class="${x.k}"><span><span class="sr">${x.k==='warn'?'Cần sửa: ':x.k==='info'?'Gợi ý: ':'Ổn: '}</span>${esc(x.t)}</span>${x.a?`<button data-i="${i}">${esc(x.a.l)}</button>`:''}</li>`).join('');
   if(th!==tipsHtml){tipsHtml=th;$('tips').innerHTML=th;tipsT=performance.now();}
@@ -1525,7 +1535,7 @@ function applySet(set,label,join){
   const was=cur;setParams({...params(),...set});afterSet();remember(join);
   for(const k in set)flash(k);
   const ch=cur!==was;
-  toast('Đã áp dụng: '+label,ch?{l:'Hoàn tác',f:undo}:null);
+  toast('Đã áp dụng: '+label,ch?{l:'Hoàn tác',f:undoAt()}:null);
   return ch;
 }
 function flash(k){
@@ -1549,6 +1559,9 @@ function restore(s){setParams(JSON.parse(s));afterSet();store();undoBtns();}
 function resetHist(){past=[];future=[];cur=JSON.stringify(params());store();undoBtns();}
 function undo(){if(!past.length)return;future.push(cur);cur=past.pop();restore(cur);}
 function redo(){if(!future.length)return;past.push(cur);cur=future.pop();restore(cur);}
+/* a notice's Hoàn tác undoes the step it tells about: after another change it says so instead of undoing that one */
+const STALE='Đã có thay đổi khác sau bước này. Dùng nút Hoàn tác ở đầu trang để lùi từng bước.';
+const undoAt=()=>{const at=cur;return()=>{if(cur!==at)return toast(STALE);undo();};};
 
 /* ---------- view ---------- */
 let view='res';
@@ -1655,14 +1668,15 @@ async function saveProject(){
   if(!img&&!G.items.length)return toast('Chưa có gì để lưu. Mở ảnh hoặc thêm thiết kế trước.');
   if(projBusy)return;projBusy=true;$('saveProj').disabled=true;toast('Đang đóng gói dự án…');
   /* everything is read now, before the first await: edits made while the images encode go in the next save */
-  const im=img,nm=img?name:'gang-sheet',st=img?params():null,uk=upKv(),mask=aiMask,up=upImg?{c:upImg,k:upK,key:upKey,dpi:upD}:null;
+  const im=img,imf=imgFile,nm=img?name:'gang-sheet',st=img?params():null,uk=upKv(),mask=aiMask,up=upImg?{c:upImg,k:upK,key:upKey,dpi:upD}:null;
   const gang=G.items.length?{s:{...gs(),price:$('gPrice').value},items:JSON.parse(JSON.stringify(G.items)),sheets:JSON.parse(JSON.stringify(G.sheets)),manual:G.manual,skip:[...G.skip],lib:G.items.map(it=>[it.id,lib.get(it.id)]).filter(e=>e[1])}:null;
   try{
     /* the JSON holds a placeholder for each image; the file is put together from parts, without one giant string */
-    const urls=[],ph=async c=>{urls.push(await pngUrl(c));return`@@IMG${urls.length-1}@@`;};
+    const urls=[],put=u=>{urls.push(u);return`@@IMG${urls.length-1}@@`;},ph=async c=>put(await pngUrl(c));
     const o={app:'maisonv',v:2,saved:new Date().toISOString(),name:nm};
     if(im){
-      o.image=await ph(im);o.settings=st;o.upk=uk;
+      /* the picture goes in as it was opened (a JPG stays a JPG): redrawing a big photo needs a canvas a phone may not have */
+      o.image=typeof imf==='string'?put(imf):imf&&/^image\/(png|jpeg|webp)$/.test(imf.type)?put(await dataUrl(imf)):await ph(im);o.settings=st;o.upk=uk;
       if(mask)o.mask=await ph(mask);
       if(up)o.up={image:await ph(up.c),k:up.k,key:up.key,dpi:up.dpi};
     }
@@ -1674,7 +1688,7 @@ async function saveProject(){
     for(let i=0;i<parts.length;i++)if(i%2)out.push('"',urls[+parts[i]],'"');else out.push(parts[i]);
     await save(`${nm}.maisonv.json`,new Blob(out,{type:'application/json'}));
   }catch(e){toast('Không lưu được dự án'+(e&&e.message?' ('+String(e.message).slice(0,60)+')':''));}
-  finally{projBusy=false;$('saveProj').disabled=false;}
+  finally{projBusy=false;$('saveProj').disabled=false;back($('saveProj'));}
 }
 /* every image or project load gets a number: if a newer one starts while an older one is still decoding, the older one is dropped */
 let loadSeq=0;
@@ -1692,19 +1706,22 @@ async function openProject(o,s0){
   if(o.gang&&Array.isArray(o.gang.items))gl=await decodeGang(o.gang,miss);
   if(seq!==loadSeq)return null;
   if(gl&&!gl.size)gl=null;
+  /* the AI cut-outs are made before anything changes: when memory runs out, the project opens without them */
+  let cut=null;
+  if(im&&maskC){try{cut={a:compose(im,maskC),u:upC?compose(upC,maskC):null};}catch(e){maskC=null;miss.push('lớp xóa nền AI (máy không đủ bộ nhớ)');}}
   noStore=true;
   try{
     if(im){
-      img=im;name=clean(o.name||'du-an')||'du-an';upReset();aiReset();
+      img=im;imgFile=o.image;name=clean(o.name||'du-an')||'du-an';upReset();aiReset();
       if(upC){upImg=upC;upK=[2,4].includes(+o.up.k)?+o.up.k:0;upKey=String(o.up.key||'').slice(0,40);
         /* files saved before the DPI was kept: a "Theo cm" picture was made for the width in the settings */
         const sw=o.settings&&+o.settings.wcm;upD=+o.up.dpi>=50&&+o.up.dpi<=2400?+o.up.dpi:upKey[0]==='s'&&sw>=2?upC.width*2.54/sw:0;}
-      if(maskC)aiSetMask(maskC);
+      if(cut){aiMask=maskC;aiImg=cut.a;aiUp=cut.u;}
       const r=[...document.querySelectorAll('input[name=upk]')].find(x=>x.value===String(o.upk));if(r)r.checked=true;
       const st=o.settings&&typeof o.settings==='object'?{...o.settings}:{};if(!upImg)st.up=false;if(!aiImg)st.ai=false;
       /* the border check copies only the border lines of the canvas prepare() just drew */
       setParams(st);fitMode=true;
-      if(mode==='up'){info=quickInfo(img);defer();}else{prepare(false);info=analyzeCv(gO,W,H);}
+      if(mode==='up'){info=quickInfo(img);defer();}else{prepare(false);info=W?analyzeCv(gO,W,H):quickInfo(img);}
       renderTips();resetHist();
     }
     if(gl&&!applyGang(o.gang,gl))gl=null;
@@ -1764,7 +1781,7 @@ async function loadFile(f){
     const im=await loadImg(URL.createObjectURL(f));
     if(seq!==loadSeq)return;
     if(!im.width||!im.height)throw new Error('size');
-    img=im;name=clean(f.name.replace(/\.[^.]+$/,''))||'thiet-ke';upReset();aiReset();fitMode=true;
+    img=im;imgFile=f;name=clean(f.name.replace(/\.[^.]+$/,''))||'thiet-ke';upReset();aiReset();fitMode=true;
     if(mode==='up'){info=quickInfo(img);applyDetect();defer();}else prepare(true);
     resetHist();
     const cx=!info.trans&&info.uni<.6;
@@ -1783,9 +1800,13 @@ function resumeBtn(){
 /* ---------- AI background removal (runs on the visitor's device) ---------- */
 const AI_MAX=2048,mb=v=>(v/1048576).toFixed(1).replace('.',',');
 function aiReset(){if(aiRun){if(aiW){aiW.terminate();aiW=null;}aiRun=null;aiUI();}aiMask=null;aiImg=null;aiUp=null;aiThen=null;$('ai').checked=false;sync();}
+/* the cut-out is at most as big as one canvas may be (phones: about 16 MP), however big the photo:
+   the print canvases are never bigger than that either */
+const CUT_PX=TOUCH?16e6:200e6;
 function compose(base,m){
-  const c=document.createElement('canvas');c.width=base.width;c.height=base.height;const g=c.getContext('2d');
-  g.drawImage(base,0,0);g.globalCompositeOperation='destination-in';g.imageSmoothingQuality='high';g.drawImage(m||aiMask,0,0,c.width,c.height);return c;
+  const k=Math.min(1,Math.sqrt(CUT_PX/(base.width*base.height))),c=document.createElement('canvas');c.width=Math.max(1,Math.floor(base.width*k));c.height=Math.max(1,Math.floor(base.height*k));
+  const g=c.getContext('2d');if(!g)throw new Error('memory canvas');g.imageSmoothingQuality='high';
+  g.drawImage(base,0,0,c.width,c.height);g.globalCompositeOperation='destination-in';g.drawImage(m||aiMask,0,0,c.width,c.height);return c;
 }
 /* both cut-out pictures are made before either is kept: when memory runs out, nothing is left half done */
 function aiSetMask(mc){const a=compose(img,mc),u=upImg?compose(upImg,mc):null;aiMask=mc;aiImg=a;aiUp=u;}
@@ -1898,7 +1919,7 @@ function uSync(){
     if(P.cut)info+=bySize?` Ở ${p.dpi} DPI khổ này quá lớn cho trình duyệt nên file ghi ${Math.round(P.dpi)} DPI, vẫn in đúng ${cmf(p.wcm)} cm.`:' Ảnh này lớn nên chỉ phóng tối đa 2 lần.';
   }
   $('upInfo').textContent=info;
-  $('upDl').disabled=!upImg;$('upToSep').disabled=!upImg;
+  $('upDl').disabled=!upImg||upDlBusy;$('upToSep').disabled=!upImg;
   /* phones pin one button to the bottom of the screen: Mở ảnh, then Phóng, and Tải once there is an upscaled picture */
   const go=$('upPin');go.textContent=img?$('upBtn').textContent:'Mở ảnh…';go.disabled=!!img&&$('upBtn').disabled;document.body.classList.toggle('noup',!upImg);
   $('upDlHint').textContent=upImg?`PNG ghi sẵn ${Math.round(ud)} DPI, in ra đúng ${szcm(upImg.width,upImg.height,ud)}. Khi gửi qua Zalo hoặc Messenger, hãy chọn gửi dạng File.`:'Khi gửi qua Zalo hoặc Messenger, hãy chọn gửi dạng File để giữ nguyên chất lượng.';
@@ -1913,16 +1934,17 @@ function upUI(msg,f){
   $('upBtn').disabled=$('upPin').disabled=true;$('upMsg').textContent=msg;$('upMini').textContent=msg;
   $('upMeter').classList.toggle('ind',!(f>=0));if(f>=0)$('upBar').style.width=Math.round(f*100)+'%';
 }
-/* high-quality resize; halves first for big reductions so fine lines don't alias */
+/* high-quality resize; halves first for big reductions so fine lines don't alias. Each half is freed once used:
+   phones count a canvas's memory until it is collected */
 function resizeTo(src,w,h){
-  let c=src;
+  let c=src;const free=x=>{if(x!==src)x.width=x.height=0;};
   while(c.width>w*2&&c.height>h*2){
     const t=document.createElement('canvas');t.width=Math.max(w,Math.round(c.width/2));t.height=Math.max(h,Math.round(c.height/2));
-    const g=t.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,t.width,t.height);c=t;
+    const g=t.getContext('2d');if(!g)throw new Error('memory canvas');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,t.width,t.height);free(c);c=t;
   }
   if(c.width===w&&c.height===h)return c;
   const o=document.createElement('canvas');o.width=w;o.height=h;
-  const g=o.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,w,h);return o;
+  const g=o.getContext('2d');if(!g)throw new Error('memory canvas');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,w,h);free(c);return o;
 }
 function upStart(){
   const join=autoJoin;autoJoin=null;
@@ -1953,7 +1975,10 @@ function upFinish(P,join){
   upUI();
   const what=P.v==='size'?`phóng AI thành ${szcm(P.w,P.h,P.dpi)}`:`phóng ảnh ${P.k} lần bằng AI`;
   setTimeout(()=>back($('upDl')));
-  applySet({up:true},(join?'Auto, ':'')+what+(U.ms?` trong ${Math.max(1,Math.round(U.ms/1000))} giây`:''),join);
+  const lbl=what+(U.ms?` trong ${Math.max(1,Math.round(U.ms/1000))} giây`:'');
+  /* Auto was undone while this picture was made: it is kept, but not switched on */
+  if(join&&join!==cur&&!past.includes(join))return toast(`Đã ${what}. Auto đã được hoàn tác nên ảnh phóng chưa được dùng.`,{l:'Dùng ảnh đã phóng',f:()=>applySet({up:true},lbl)});
+  applySet({up:true},(join&&join===cur?'Auto, ':'')+lbl,join);
 }
 const upSay=(m,f)=>{upUI(m,f);say(m);};
 function upMsg(e){
@@ -1989,11 +2014,11 @@ function upFail(msg){
     :'Máy này chưa chạy được AI phóng ảnh ('+s.slice(0,80)+').',{l:'Thử lại',f:upStart});
 }
 async function upDownload(){
-  const c=upOut();if(!c)return;
+  const c=upOut();if(!c||upDlBusy)return;upDlBusy=true;
   const p=params(),d=upDpi(c,p),btn=$('upDl'),t=btn.textContent;btn.disabled=true;btn.classList.add('working');btn.textContent='Đang tạo PNG…';say('Đang tạo PNG…');
   try{await save(`${name}_ai_${r1(pcm(c.width,d))}x${r1(pcm(c.height,d))}cm.png`,await withDpi(await blobOf(c),d));}
   catch(e){toast('Không tạo được file PNG, có thể do thiếu bộ nhớ');}
-  finally{btn.textContent=t;btn.classList.remove('working');btn.disabled=!upImg;}
+  finally{upDlBusy=false;btn.textContent=t;btn.classList.remove('working');btn.disabled=!upImg;back(btn);}
 }
 
 /* --- before/after viewer: drag the white line, drag to pan, wheel or pinch to zoom --- */
@@ -2192,7 +2217,7 @@ async function autoBest(){
     const src=upOn(p)?upImg:img,edpi=src.width/(p.wcm/2.54),useUp=edpi<200&&!!upImg&&!upOn(p);
     if(useUp)set.up=true;
     /* mine: the newest undo step is Auto's own, either just made or the AI cut-out it started (when nothing else changed) */
-    const ch=applySet(set,'Auto',join),mine=ch||!!join&&join===cur,und=mine?{l:'Hoàn tác',f:undo}:null;
+    const ch=applySet(set,'Auto',join),mine=ch||!!join&&join===cur,und=mine?{l:'Hoàn tác',f:undoAt()}:null;
     const parts=[mode==='0'?`Halftone ${lpi} LPI, bỏ alpha dưới ${set.lo}%`:'Threshold 50% (hình nét, ít vùng mờ)',set.ub?`lót trắng co viền ${cmf(set.choke*2.54/pdpi(p),3)} cm`:'không lót trắng'];
     if(bgSet.ai)parts.unshift('nền AI');else if(bgSet.ko)parts.unshift('xóa nền '+cname(hex(bgSet.bg))+(glow?', knock-out màu '+cname(hex(p.bg))+' cho vùng glow':''));
     if(useUp)parts.push('dùng ảnh đã phóng');
@@ -2231,7 +2256,7 @@ async function save(fn,blob,quiet){
 }
 let expBusy=false;
 async function exp(kind){
-  if(!W||expBusy)return;
+  if(expBusy)return;if(!W)return toast('Chưa có file in cho ảnh này ở khổ đang chọn. Thử khổ nhỏ hơn hoặc DPI thấp hơn.');
   const offUb=()=>toast('Lớp lót trắng đang tắt',{l:'Bật',f:()=>applySet({ub:true},'bật lót trắng')});
   if(kind==='base'&&!params().ub)return offUb();
   /* one file at a time: the overlay stays until the PNG is written, and the buttons wait */
@@ -2251,7 +2276,7 @@ async function exp(kind){
       await save(name+'_mockup.jpg',await blobOf(c,'image/jpeg',.9));
     }
   }catch(e){toast(img!==im0?'Đã mở ảnh khác nên chưa xuất file. Bấm xuất lại nếu cần.':'Không xuất được file');}
-  finally{expBusy=false;for(const b of bs)b.disabled=!img;if(!busy)$('busy').hidden=true;}
+  finally{expBusy=false;for(const b of bs)b.disabled=!img;if(!busy)$('busy').hidden=true;back(bs[kind==='base'?1:kind==='mock'?2:0]);}
 }
 
 /* ---------- events ---------- */
@@ -2461,7 +2486,11 @@ function checker(g){
 /* export: a design printed at another size than its pixels is resized smoothly, once per export, instead of taking every
    n-th pixel (jagged edges, halftone dots dropped unevenly). One whose pixels are all fully clear or fully solid
    (halftone, threshold) stays that way, so the film gets no half-transparent pixels */
-let fitCache=null;const hardA=new WeakMap();
+let fitCache=null,fitList=[],fitPx=0;const hardA=new WeakMap();
+/* the copies one export keeps at once: a phone has room for far fewer, and none bigger than one canvas may be.
+   The oldest copies are freed first */
+const FIT_ONE=TOUCH?16e6:200e6,FIT_ALL=TOUCH?36e6:600e6;
+function fitFree(px){while(fitList.length&&fitPx+px>FIT_ALL){const o=fitList.shift();o.m.delete(o.key);o.c.width=o.c.height=0;fitPx-=o.px;}}
 function isHard(src){
   if(hardA.has(src))return hardA.get(src);let hard=true;
   try{const g=src.getContext('2d',{willReadFrequently:true}),w=src.width,h=src.height;
@@ -2470,12 +2499,15 @@ function isHard(src){
   hardA.set(src,hard);return hard;
 }
 function fitSrc(src,w,h){
-  if(!fitCache||Math.abs(w/src.width-1)<.02&&Math.abs(h/src.height-1)<.02)return src;
+  /* a design at its own size, or too big to copy on this device, goes onto the film as it is */
+  if(!fitCache||Math.abs(w-src.width)<=1&&Math.abs(h-src.height)<=1||w*h>FIT_ONE)return src;
   let m=fitCache.get(src);if(!m)fitCache.set(src,m=new Map());
   const key=w+'x'+h;let c=m.get(key);if(c)return c;
-  c=resizeTo(src,w,h);
-  if(c!==src&&isHard(src)){const g=c.getContext('2d',{willReadFrequently:true}),id=g.getImageData(0,0,w,h),d=id.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]<128?0:255;g.putImageData(id,0,0);}
-  m.set(key,c);return c;
+  fitFree(w*h);
+  try{c=resizeTo(src,w,h);
+    if(isHard(src)){const g=c.getContext('2d',{willReadFrequently:true}),id=g.getImageData(0,0,w,h),d=id.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]<128?0:255;g.putImageData(id,0,0);}}
+  catch(e){if(c&&c!==src)c.width=c.height=0;return src;}
+  m.set(key,c);fitList.push({m,key,c,px:w*h});fitPx+=w*h;return c;
 }
 function drawPl(g,src,p,w,h,k,snap){
   let x=p.x*k,y=p.y*k,ww=w*k,hh=h*k;
@@ -2603,11 +2635,13 @@ function addCanvas(src,o){
 /* one add at a time: a second tap while the design is still being processed adds nothing */
 let addBusy=false;
 async function addFromSep(qty,silent){
-  if(addBusy)return 0;
-  if(!img||!W){toast('Chưa có thiết kế ở tab Tách màu');return 0;}
+  if(addBusy){toast('Đang thêm thiết kế, chờ một chút.');return 0;}
+  if(!img){toast('Chưa có thiết kế ở tab Tách màu');return 0;}
   addBusy=true;
   try{
-    try{syncPrep();await ensureFull();}catch(e){return 0;}
+    const im0=img;try{syncPrep();if(!W)return 0;await ensureFull();}catch(e){return 0;}
+    /* another picture or project was opened meanwhile: its design is not the one asked for */
+    if(img!==im0)return 0;
     const p=params(),c=trim(cvR,gR.getImageData(0,0,W,H).data,W,H);
     if(!c){toast('Thiết kế đang trống, không có gì để thêm');return 0;}
     const id=addCanvas(c,{name,dpi:pdpi(p),lpi:p.mode==='0'?p.lpi:0,qty:qty||1});
@@ -2620,21 +2654,27 @@ function pngDpi(u){
   for(let o=8;o+12<=u.length;){const len=dv.getUint32(o),t=String.fromCharCode(u[o+4],u[o+5],u[o+6],u[o+7]);if(t==='pHYs'&&u[o+16]===1)return Math.round(dv.getUint32(o+8)*.0254);if(t==='IDAT')break;o+=12+len;}
   return 0;
 }
+/* a design bigger than one canvas may be (phones and tablets: about 16 MP) is read a little smaller, at the same size in cm */
+const ADD_PX=TOUCH?16e6:120e6;
+async function readDesign(f,dpi){
+  const im=await loadImg(URL.createObjectURL(f)),s=Math.min(1,Math.sqrt(ADD_PX/(im.width*im.height))),w=Math.max(1,Math.floor(im.width*s)),h=Math.max(1,Math.floor(im.height*s));
+  const c0=document.createElement('canvas');c0.width=w;c0.height=h;const g=c0.getContext('2d',{willReadFrequently:true});if(!g)throw new Error('canvas');
+  g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);
+  return{c0,d:g.getImageData(0,0,w,h).data,w,h,dpi:dpi*w/im.width};
+}
 async function gAddFiles(files){
   let n=0,low=0;const opaque=[];
   for(const f of files){
     if(!f||!f.type.startsWith('image/'))continue;
     try{
       /* Canva and Photoshop's web export write 72 or 96 DPI into print designs: below 150 DPI the value is not a print size */
-      const d0=pngDpi(new Uint8Array(await f.arrayBuffer())),dpi=d0>=150?d0:300,im=await loadImg(URL.createObjectURL(f)),w=im.width,h=im.height;
-      const c0=document.createElement('canvas');c0.width=w;c0.height=h;const g=c0.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
-      const d=g.getImageData(0,0,w,h).data,nm=clean(f.name.replace(/\.[^.]+$/,''))||'thiet-ke';
+      const d0=pngDpi(new Uint8Array(await f.arrayBuffer())),dpi=d0>=150?d0:300,{c0,d,w,h,dpi:ed}=await readDesign(f,dpi),nm=clean(f.name.replace(/\.[^.]+$/,''))||'thiet-ke';
       /* a file with (almost) no transparent pixel still has its background. Text and patches cut close to the design
          have little transparency at the border, but some inside or at the corners */
       let tp=0;for(let i=3;i<d.length;i+=4)if(d[i]<250)tp++;
-      if(tp<w*h*.001){opaque.push({c0,nm,dpi,f});continue;}
-      const c=trim(c0,d,w,h);if(!c)continue;
-      addCanvas(c,{name:nm,dpi,qty:1});n++;if(d0&&d0<150)low++;
+      if(tp<w*h*.001){c0.width=c0.height=0;opaque.push({nm,dpi,f});continue;}
+      const c=trim(c0,d,w,h);c0.width=c0.height=0;if(!c)continue;
+      addCanvas(c,{name:nm,dpi:ed,qty:1});n++;if(d0&&d0<150)low++;
     }catch(e){toast('Không đọc được '+f.name);}
   }
   let r=0;if(n){renderItems();gPack();r=gRemember(true);}
@@ -2644,20 +2684,23 @@ async function gAddFiles(files){
   if(opaque.length){
     msg.push((opaque.length===1?`“${opaque[0].nm}” chưa`:`${opaque.length} file chưa`)+' có nền trong suốt: nền sẽ in thành một khối mực');
     if(opaque.length===1)acts.push({l:'Tách màu trước',f:()=>{setMode('sep');loadFile(opaque[0].f);}});
-    acts.push({l:opaque.length===1?'Vẫn thêm':`Vẫn thêm cả ${opaque.length}`,f:()=>{
-      let k=0;for(const o of opaque){const w=o.c0.width,h=o.c0.height,c=trim(o.c0,o.c0.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,w,h);if(c){addCanvas(c,{name:o.nm,dpi:o.dpi,qty:1});k++;}}
+    /* the files are read again: their full-size pictures are not kept while the notice waits */
+    acts.push({l:opaque.length===1?'Vẫn thêm':`Vẫn thêm cả ${opaque.length}`,f:async()=>{
+      let k=0;for(const o of opaque){try{const r=await readDesign(o.f,o.dpi),c=trim(r.c0,r.d,r.w,r.h);r.c0.width=r.c0.height=0;if(c){addCanvas(c,{name:o.nm,dpi:r.dpi,qty:1});k++;}}catch(e){toast('Không đọc được '+o.f.name);}}
       if(!k)return;renderItems();gPack();const r2=gRemember(true);
-      toast(`Đã thêm ${k} thiết kế, giữ nguyên nền`+(r2===2?'. '+lostMsg():'')+'.',r2===2?{l:'Hoàn tác',f:gUndo}:null);}});
+      toast(`Đã thêm ${k} thiết kế, giữ nguyên nền`+(r2===2?'. '+lostMsg():'')+'.',r2===2?{l:'Hoàn tác',f:gUndoAt()}:null);}});
   }
-  if(r===2)acts.push({l:'Hoàn tác',f:gUndo});
+  if(r===2)acts.push({l:'Hoàn tác',f:gUndoAt()});
   if(msg.length)toast(msg.join('. ')+'.',acts,!!(low||opaque.length));
 }
 /* the first visit to Gang sheet adds the design from Tách màu, once there is one */
 let seeding=false;
 async function seedGang(){
-  if(seeding)return;seeding=true;
-  try{if(img&&await addFromSep(1,true))G.seeded=true;}finally{seeding=false;}
-  renderItems();gPack();gRemember();
+  if(seeding)return;seeding=true;let id=0;
+  try{if(img)id=await addFromSep(1,true);}finally{seeding=false;}
+  /* the film is packed again only when a design came in: a project opened meanwhile keeps its hand-placed designs */
+  if(id){G.seeded=true;renderItems();gPack();}
+  gRemember();
 }
 
 /* --- editing --- */
@@ -2668,10 +2711,11 @@ function gFill(id,force){
   const base=packAll(false);G.heur=base.hh;
   /* a design that doesn't fit the film is never placed, however many copies are asked for */
   if(base.skip.includes(id))return toast(`“${lib.get(id).name}” không vừa tấm film nên không lấp được chỗ trống. Giảm kích thước hoặc chọn film lớn hơn.`);
+  if(it.qty>=999)return toast(`“${lib.get(id).name}” đã có 999 bản, mức tối đa của một thiết kế.`);
   const n0=base.sheets.length;if(!n0)return;
   /* a copy may only go where the film gets neither longer in total nor an extra sheet */
   const tot=r=>r.sheets.reduce((t,s)=>t+s.len,0),T0=tot(base),t0=performance.now();let add=0;
-  while(add<400&&performance.now()-t0<2500){
+  while(add<400&&it.qty<999&&performance.now()-t0<2500){
     it.qty++;const r=packAll(true);
     if(r.sheets.length>n0||tot(r)>T0+.05||r.skip.length>base.skip.length){it.qty--;break;}add++;
   }
@@ -2690,7 +2734,7 @@ function gRotate(){
 function gDelete(){
   const S=needSel();if(!S)return;const sh=G.sheets[S.si],p=sh.pl.splice(S.pi,1)[0],it=itm(p.id);
   if(it)it.qty=Math.max(0,it.qty-1);if(!sh.pl.length)G.sheets.splice(S.si,1);else relen(sh);
-  G.sel=null;G.manual=true;gRender();gRemember();toast('Đã xóa 1 bản',{l:'Hoàn tác',f:gUndo});
+  G.sel=null;G.manual=true;gRender();gRemember();toast('Đã xóa 1 bản',{l:'Hoàn tác',f:gUndoAt()});
 }
 let grt=0,gqt=0,gd=null,tapD=null;
 /* moved designs stay inside the film margins (and inside the max length) */
@@ -2698,13 +2742,21 @@ const inside=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 function gNudge(dx,dy){
   const S=G.sel;if(!S)return;const s=gs(),sh=G.sheets[S.si],p=sh.pl[S.pi],[w,h]=plWH(p);
   p.x=inside(p.x+dx,s.m,s.fw*10-s.m-w);p.y=inside(p.y+dy,s.m,s.maxL*10-s.m-h);
-  relen(sh);G.manual=true;gRender();clearTimeout(grt);grt=setTimeout(()=>{grt=0;gRemember();gSay();},400);
+  relen(sh);G.manual=true;gRender();gShow();clearTimeout(grt);grt=setTimeout(()=>{grt=0;gRemember();gSay();},400);
 }
 /* keyboard selection: Enter / Shift+Enter on a sheet (or ] and [ anywhere) step through its designs */
 function gCycle(si,d){
   const sh=G.sheets[si];if(!sh||!sh.pl.length)return;
   const n=sh.pl.length,j=G.sel&&G.sel.si===si?(G.sel.pi+d+n)%n:d>0?0:n-1;
-  G.sel={si,pi:j};redrawSheets();gSay();
+  G.sel={si,pi:j};redrawSheets();gShow();gSay();
+}
+/* the film scrolls so the design chosen or moved with the keyboard, and its Xoay/Xóa bar, are in view */
+function gShow(){
+  const S=G.sel,el=$('sheets'),p=S&&G.sheets[S.si]&&G.sheets[S.si].pl[S.pi],c=p&&el.querySelector(`canvas[data-i="${S.si}"]`);if(!c||!c._k)return;
+  const k=c._k,[w,h]=plWH(p),r=c.getBoundingClientRect(),v=el.getBoundingClientRect(),pad=64,t=r.top+p.y*k-pad,b=r.top+(p.y+h)*k+pad,l=r.left+GUT+p.x*k-8,rt=l+w*k+16;
+  if(t<v.top)el.scrollTop-=v.top-t;else if(b>v.bottom)el.scrollTop+=Math.min(b-v.bottom,t-v.top);
+  if(l<v.left)el.scrollLeft-=v.left-l;else if(rt>v.right)el.scrollLeft+=Math.min(rt-v.right,l-v.left);
+  gSelUI();
 }
 function gSay(){
   const S=G.sel;if(!S||!G.sheets[S.si])return;const p=G.sheets[S.si].pl[S.pi];if(!p)return;const L=lib.get(p.id),[w,h]=plWH(p);
@@ -2726,7 +2778,7 @@ const lostMsg=()=>`Đã xếp lại ${G.sheets.length>1?'các tấm':'tấm'} fi
    quiet: the caller shows its own toast and adds lostMsg() to it */
 function gRemember(quiet){
   const s=gSnap(),lost=G.lost;G.lost=false;if(s===gCur)return 0;if(gCur)gPast.push(gCur);if(gPast.length>60)gPast.shift();gCur=s;gFut=[];undoBtns();libGC();
-  if(lost&&!quiet)toast(lostMsg()+'.',{l:'Hoàn tác',f:gUndo});
+  if(lost&&!quiet)toast(lostMsg()+'.',{l:'Hoàn tác',f:gUndoAt()});
   return lost?2:1;
 }
 /* designs that neither the sheet nor its undo history use any more free their full-size pixels */
@@ -2736,11 +2788,18 @@ function libGC(){
   for(const s of [gCur,...gPast,...gFut])for(const m of s.matchAll(/"id":(\d+)/g))keep.add(+m[1]);
   for(const id of [...lib.keys()])if(!keep.has(id))lib.delete(id);
 }
-function gRestore(s){const o=JSON.parse(s);G.lost=false;G.items=o.items;G.sheets=o.sheets;G.manual=o.manual;G.skip=o.skip||[];G.sel=null;gSet(o.s);renderItems();gRender();undoBtns();}
+/* keyboard focus on a design's controls comes back to the same control in the rebuilt list */
+function gRestore(s){
+  const ae=document.activeElement,li=ae&&ae.closest&&ae.closest('#gItems li'),q=!li?'':ae.dataset.a?`[data-a="${ae.dataset.a}"]`:ae.classList.contains('iq')?'.iq':ae.classList.contains('iw')?'.iw':'';
+  const o=JSON.parse(s);G.lost=false;G.items=o.items;G.sheets=o.sheets;G.manual=o.manual;G.skip=o.skip||[];G.sel=null;gSet(o.s);renderItems();gRender();undoBtns();
+  if(li){const l2=$('gItems').querySelector(`li[data-id="${li.dataset.id}"]`);(l2&&(q&&l2.querySelector(q)||l2.querySelector('button'))||$('gItems').querySelector('button')||$('gAddPng')).focus({preventScroll:true});}
+}
 /* an arrow-key move waits 400 ms before it becomes an undo step: undo, redo and leaving the page take it in first */
 function gFlush(){if(grt){clearTimeout(grt);grt=0;gRemember();}if(gqt){clearTimeout(gqt);gqt=0;gPack();gRemember();}}
 function gUndo(){gFlush();if(!gPast.length)return;gFut.push(gCur);gCur=gPast.pop();gRestore(gCur);}
 function gRedo(){gFlush();if(!gFut.length)return;gPast.push(gCur);gCur=gFut.pop();gRestore(gCur);}
+/* an arrow-key move still waiting to become a step counts as a change after the notice's step */
+const gUndoAt=()=>{const at=gCur;return()=>{gFlush();if(gCur!==at)return toast(STALE);gUndo();};};
 
 /* --- export --- */
 /* a PNG written in bands of rows: the sheet never sits in one big canvas, so a phone can export a metre of film at 300 DPI */
@@ -2814,7 +2873,7 @@ async function gExport(from,plan,force){
     }
     if(n>1)toast(TOUCH?`Đã tạo đủ ${n} tấm.`:`Đã tải ${n} tấm. Nếu trình duyệt hỏi có cho tải nhiều file không, hãy chọn Cho phép.`,null,!TOUCH);
   }catch(e){toast('Không xuất được, có thể do thiếu bộ nhớ. Thử 150 DPI hoặc film ngắn hơn.');}
-  finally{gBusy=false;fitCache=null;btn.disabled=false;btn.classList.remove('working');btn.textContent='Xuất gang sheet PNG';}
+  finally{gBusy=false;fitFree(Infinity);fitCache=null;btn.disabled=false;btn.classList.remove('working');btn.textContent='Xuất gang sheet PNG';back(btn);}
 }
 
 /* --- mode --- */
@@ -2874,7 +2933,8 @@ sheetsEl.addEventListener('pointercancel',()=>{tapD=null;gUp();});
 sheetsEl.addEventListener('touchstart',e=>{const c=e.target.closest&&e.target.closest('canvas');if(!c||!c._k||e.touches.length!==1)return;const h=hitPl(c,e.touches[0]),S=G.sel;if(h.j>=0&&S&&S.si===h.i&&S.pi===h.j)e.preventDefault();},{passive:false});
 sheetsEl.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;
   if(b.dataset.a==='png')$('gFile').click();
-  else if(!seeding){const id=await addFromSep(1);if(id){renderItems();gPack();gRemember();}}});
+  else if(seeding)toast('Đang thêm thiết kế từ Tách màu, chờ một chút.');
+  else{const id=await addFromSep(1);if(id){renderItems();gPack();gRemember();}}});
 $('gItems').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const id=+b.closest('li').dataset.id,it=itm(id),a=b.dataset.a;if(!it)return;
   /* the second click of a double click would land on the next design once this one is gone */
@@ -2883,12 +2943,15 @@ $('gItems').addEventListener('click',e=>{
   else if(a==='fill')gFill(id);
   else if(a==='rm'){const nm=lib.get(id).name,ix=G.items.findIndex(x=>x.id===id);G.items=G.items.filter(x=>x.id!==id);renderItems();gPack();const r=gRemember(true);
     const nx=$('gItems').children[Math.min(ix,G.items.length-1)];(nx&&nx.querySelector('[data-a=rm]')||$('gAddPng')).focus({preventScroll:true});
-    toast(`Đã bỏ “${nm}”`+(r===2?'. '+lostMsg():'')+'.',{l:'Hoàn tác',f:gUndo});}
+    toast(`Đã bỏ “${nm}”`+(r===2?'. '+lostMsg():'')+'.',{l:'Hoàn tác',f:gUndoAt()});}
 });
 $('gItems').addEventListener('change',e=>{
   const li=e.target.closest('li');if(!li)return;const it=itm(+li.dataset.id);if(!it)return;
-  if(e.target.classList.contains('iq'))it.qty=Math.max(0,Math.min(999,Math.round(+e.target.value||0)));
-  if(e.target.classList.contains('iw')){const v=+e.target.value;if(v>=.5&&v<=200)it.wcm=v;}
+  /* a value that doesn't change anything (or is out of range) is put back in the box, and the film is not packed again */
+  const t=e.target;
+  if(t.classList.contains('iq')){const q=Math.max(0,Math.min(999,Math.round(+t.value||0)));t.value=q;if(q===it.qty)return;it.qty=q;}
+  else if(t.classList.contains('iw')){const v=+t.value,ok=v>=.5&&v<=200;if(!ok||v===it.wcm){t.value=Math.round(it.wcm*100)/100;if(!ok)toast('Chiều rộng in từ 0,5 đến 200 cm');return;}it.wcm=v;}
+  else return;
   gPack();gRemember();
 });
 $('gItems').addEventListener('pointerover',e=>{const li=e.target.closest('li'),id=li?+li.dataset.id:0;if(id!==G.hl){G.hl=id;redrawSheets();renderItemMeta();}});
@@ -2909,13 +2972,13 @@ $('gPanel').addEventListener('change',e=>{
   gRemember();
 });
 $('gChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('gW').value=b.dataset.w;gSync();gPack();gRemember();};
-$('gAddSep').onclick=async()=>{if(seeding)return;const id=await addFromSep(1);if(id){renderItems();gPack();gRemember();}};
+$('gAddSep').onclick=async()=>{if(seeding)return toast('Đang thêm thiết kế từ Tách màu, chờ một chút.');const id=await addFromSep(1);if(id){renderItems();gPack();gRemember();}};
 $('gAddPng').onclick=()=>$('gFile').click();
 $('gFile').onchange=e=>{gAddFiles([...e.target.files]);e.target.value='';};
-$('gAuto').onclick=()=>{gPack();const r=gRemember(true);toast(r?'Đã xếp lại tự động.':'Các hình đã được xếp tự động sẵn, không có gì thay đổi.',r?{l:'Hoàn tác',f:gUndo}:null);};
+$('gAuto').onclick=()=>{gPack();const r=gRemember(true);toast(r?'Đã xếp lại tự động.':'Các hình đã được xếp tự động sẵn, không có gì thay đổi.',r?{l:'Hoàn tác',f:gUndoAt()}:null);};
 $('gRotSel').onclick=gRotate;$('gDel').onclick=gDelete;$('gExport').onclick=()=>gExport();
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
-$('toGang').onclick=async()=>{const id=await addFromSep(1,true);if(!id)return;G.seeded=true;renderItems();gPack();const r=gRemember(true);setMode('gang');toast(`Đã thêm “${name}” vào gang sheet`+(r===2?'. '+lostMsg()+'.':''),r===2?{l:'Hoàn tác',f:gUndo}:null);};
+$('toGang').onclick=async()=>{const id=await addFromSep(1,true);if(!id)return;G.seeded=true;renderItems();gPack();const r=gRemember(true);setMode('gang');toast(`Đã thêm “${name}” vào gang sheet`+(r===2?'. '+lostMsg()+'.':''),r===2?{l:'Hoàn tác',f:gUndoAt()}:null);};
 window.addEventListener('hashchange',()=>{const m=hashMode();if(m!==mode)setMode(m);});
 window.addEventListener('popstate',()=>{const m=hashMode();if(m!==mode)setMode(m);});
 $('homeBtn').onclick=e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();setMode('home');};
@@ -2952,6 +3015,9 @@ if(TOUCH){
   $('srcInfo').textContent=PICK;
   for(const id of ['uEmpty','sEmpty']){const p=$(id).querySelector('p');p.textContent=p.textContent.replace(/^Kéo thả ảnh vào đây(, dán \(Ctrl\+V\))? hoặc bấm Mở ảnh\./,'Bấm Mở ảnh để chọn ảnh.');}
   $('gKeys').textContent='Chạm một hình trên film để chọn, rồi kéo để di chuyển; nút Xoay và Xóa hiện ngay cạnh hình. Vuốt ở chỗ trống để cuộn film.';
+  /* tablets wide enough to show the hints under the picture have no Space key, mouse wheel or Ctrl */
+  $('uStat').nextElementSibling.textContent='Kéo vạch để so sánh · Chụm hai ngón để phóng to · Kéo ảnh để di chuyển';
+  $('stat').nextElementSibling.textContent='Bấm + hoặc − để phóng to, Vừa khung để xem cả ảnh';
 }
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
 setParams(saved||DEF);cur=JSON.stringify(params());setView('res');
