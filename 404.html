@@ -12,25 +12,24 @@
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400&text=MAISONV&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400&text=MAISONV&display=swap" rel="stylesheet"></noscript>
+<script>/* the light or dark choice made on the main site, before the page paints */try{const t=localStorage.getItem('maisonv.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
-/* shown by GitHub Pages for any address that does not exist; cream and gold, black and gold on dark devices */
-:root{color-scheme:light dark}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#f6f0e5;color:#1f1912;font:15px/1.65 Inter,system-ui,"Segoe UI",sans-serif;text-align:center}
+/* shown by GitHub Pages for any address that does not exist; cream and gold, black and gold when dark
+   (the device's setting, or the choice made with the main site's theme button) */
+:root{color-scheme:light dark;--bg:#f6f0e5;--ink:#1f1912;--wm:#4a3820;--mute:#6e6354;--btn:linear-gradient(180deg,#ecd9b0,#cfac70 52%,#ad8647);--ring:#80602b}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c0b0a;--ink:#efe8dc;--wm:#eadbbf;--mute:#a59c8e;--btn:linear-gradient(180deg,#f0e2c5,#d5ba8e 52%,#b9985f);--ring:#dcc49c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c0b0a;--ink:#efe8dc;--wm:#eadbbf;--mute:#a59c8e;--btn:linear-gradient(180deg,#f0e2c5,#d5ba8e 52%,#b9985f);--ring:#dcc49c}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,system-ui,"Segoe UI",sans-serif;text-align:center}
 .box{max-width:460px}
 svg{display:block;width:46px;height:50px;margin:0 auto}
-.wm{display:block;margin:14px 0 0;font:400 14px/1 Jost,Futura,"Century Gothic",sans-serif;letter-spacing:.42em;margin-right:-.42em;color:#4a3820}
+.wm{display:block;margin:14px 0 0;font:400 14px/1 Jost,Futura,"Century Gothic",sans-serif;letter-spacing:.42em;margin-right:-.42em;color:var(--wm)}
 h1{font:600 31px/1.2 "EB Garamond","Times New Roman",serif;margin:30px 0 10px;text-wrap:balance}
-p{margin:0;color:#6e6354}
-a.btn{display:inline-block;margin-top:26px;padding:15px 28px;border-radius:6px;background:linear-gradient(180deg,#ecd9b0,#cfac70 52%,#ad8647);color:#1b150c;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+p{margin:0;color:var(--mute)}
+a.btn{display:inline-block;margin-top:26px;padding:15px 28px;border-radius:6px;background:var(--btn);color:#1b150c;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
 a.btn:hover{background:linear-gradient(180deg,#f3e4c4,#d9b87e 52%,#b9925a)}
-a.btn:focus-visible{outline:2px solid #80602b;outline-offset:3px}
-small{display:block;margin-top:48px;font-size:12px;color:#6e6354}
-@media(prefers-color-scheme:dark){
- body{background:#0c0b0a;color:#efe8dc}
- .wm{color:#eadbbf}p,small{color:#a59c8e}
- a.btn{background:linear-gradient(180deg,#f0e2c5,#d5ba8e 52%,#b9985f)}
- a.btn:focus-visible{outline-color:#dcc49c}
-}
+a.btn:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+small{display:block;margin-top:48px;font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>

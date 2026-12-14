@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MAISONV · Tách màu DTF, phóng ảnh AI, gang sheet miễn phí</title>
 <meta name="claude:search" content="Công cụ tách màu DTF và DTG chạy trên trình duyệt: xóa nền theo màu hoặc bằng AI ngay trên máy, phóng ảnh nhỏ bằng AI cho đủ nét, knock-out màu áo cho glow và bóng mờ, đổi vùng trong suốt thành chấm halftone, thêm hiệu ứng cũ (distress), tạo lớp lót trắng và xuất PNG sẵn in kèm DPI. Tự phân tích ảnh và gợi ý sửa lỗi, có kính lúp soi chấm và xem trên màu áo. Tab gang sheet tự xếp nhiều thiết kế lên film để tiết kiệm, cho kéo thả và ước tính chi phí. Còn gọi là DTF separation, halftone generator, AI background remover, AI upscaler, gang sheet builder.">
-<meta name="description" content="MAISONV: công cụ miễn phí tách màu in DTF và DTG. AI xóa nền và phóng ảnh ngay trên máy, knock-out màu áo, chấm halftone cho vùng trong suốt, tạo lót trắng và xếp gang sheet tiết kiệm film.">
+<meta name="description" content="Công cụ miễn phí tách màu in DTF, DTG: AI xóa nền và phóng ảnh ngay trên máy, knock-out màu áo, halftone, lót trắng, xếp gang sheet tiết kiệm film.">
 <meta property="og:title" content="MAISONV · Tách màu DTF, phóng ảnh AI, gang sheet miễn phí">
 <meta property="og:description" content="AI xóa nền, AI phóng ảnh, halftone, lót trắng và gang sheet. Chạy ngay trên trình duyệt, ảnh không gửi đi đâu.">
 <meta property="og:image" content="https://maisonv.xyz/assets/og.jpg">
@@ -187,6 +187,7 @@ summary:hover::after{border-color:var(--ink)}
 .num input{width:100%;padding-right:38px;font-variant-numeric:tabular-nums}
 .num i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:500;font-size:14px;color:var(--mute);pointer-events:none}
 .dims .x{padding-bottom:9px;color:var(--mute)}
+.dims.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 .ready{display:flex;align-items:center;gap:10px;margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ok) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--ok) 28%,var(--line));font-weight:600;font-size:14px}
 .ready::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
@@ -272,6 +273,7 @@ background-size:5px 5px;background-position:0 0,2.5px 2.5px}
 #toast button{flex:none;white-space:nowrap;min-height:32px;padding:0 10px;font-size:13px;background:transparent;color:var(--acc-ink);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
 #toast button:hover{background:var(--acc-soft)}
 #toast button.x{border:0;min-width:32px;padding:0;font-size:19px;line-height:1;color:var(--mute)}
+#toast{flex-wrap:wrap}#toast>span{flex:1 1 220px}
 .skip{position:absolute;left:-9999px}
 @media (hover:none) and (pointer:coarse){#lupeBtn{display:none}}
 .skip:focus{position:static;display:inline-block;margin:10px 0 0;padding:6px 12px;border-radius:8px;background:var(--acc-soft);color:var(--acc-ink);font-weight:600}
@@ -291,6 +293,10 @@ body[data-mode=up] #histGrp,body[data-mode=home] #histGrp{visibility:hidden}
 .sheet{margin:0;width:100%;max-width:980px}
 .sheet figcaption{font-size:13px;color:var(--mute);margin:0 0 6px 34px}
 .sheet canvas{display:block;width:100%;touch-action:manipulation;color:var(--mute)}
+.sheet{position:relative}
+.selbar{position:absolute;z-index:3;display:flex;gap:6px;padding:4px;border-radius:10px;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--sh2)}
+.selbar[hidden]{display:none}
+.selbar button{min-height:34px;padding:0 12px;font-size:13px}
 .empty{position:relative;margin:auto;max-width:480px;text-align:center;padding:40px 32px}
 .empty b{font-size:27px;font-weight:600;line-height:1.2}
 .empty p{color:var(--mute)}
@@ -611,7 +617,7 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
       <button id="expBase" title="PNG lớp trắng tách riêng">PNG lót trắng</button>
       <button id="expMock" title="Ảnh JPG trên màu áo để gửi khách duyệt">Mockup JPG</button>
     </div>
-    <p class="hint" id="expHint">Gửi qua Zalo, Messenger hãy chọn gửi dạng File để giữ nền trong.</p>
+    <p class="hint" id="expHint">Khi gửi qua Zalo hoặc Messenger, hãy chọn gửi dạng File để giữ nền trong.</p>
     <button id="toGang" title="Thêm thiết kế đã tách vào gang sheet">Đưa vào gang sheet →</button>
   </div>
 </aside>
@@ -653,7 +659,7 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
   <div class="foot">
     <button class="pri" id="upDl" disabled>Tải PNG đã phóng</button>
     <button id="upToSep" disabled>Dùng ảnh này để tách màu →</button>
-    <p class="hint" id="upDlHint">Gửi qua Zalo, Messenger hãy chọn gửi dạng File để giữ nguyên chất lượng.</p>
+    <p class="hint" id="upDlHint">Khi gửi qua Zalo hoặc Messenger, hãy chọn gửi dạng File để giữ nguyên chất lượng.</p>
   </div>
 </aside>
 
@@ -663,9 +669,9 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
   <details open>
     <summary>Khổ film</summary>
     <div id="gChips"></div>
-    <div class="row">
-      <label class="hint" for="gW">Rộng (cm)</label><input type="number" id="gW" min="10" max="200" step="0.5" value="56" style="width:90px">
-      <label class="hint" for="gL">Dài tối đa (cm)</label><input type="number" id="gL" min="20" max="500" step="5" value="100" style="width:90px">
+    <div class="dims two">
+      <label class="num">Rộng film<span><input type="number" id="gW" min="10" max="200" step="0.5" value="56" inputmode="decimal" aria-label="Chiều rộng film (cm)"><i>cm</i></span></label>
+      <label class="num">Dài tối đa<span><input type="number" id="gL" min="20" max="500" step="5" value="100" inputmode="decimal" aria-label="Chiều dài tối đa mỗi tấm (cm)"><i>cm</i></span></label>
     </div>
     <label class="rng" for="gM"><span>Lề film (margin)</span><output id="gM_o"></output><input type="range" id="gM" min="0" max="20" step="1" value="5"></label>
     <label class="rng" for="gG"><span>Khoảng cách hình (gap)</span><output id="gG_o"></output><input type="range" id="gG" min="0" max="20" step="1" value="5"></label>
@@ -687,7 +693,7 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
   </details>
   <div class="foot">
     <button class="pri" id="gExport">Xuất gang sheet PNG</button>
-    <div class="more"><button id="gAuto" title="Xếp lại tự động, bỏ chỉnh tay">Auto xếp</button><button id="gRotSel" title="Phím R">Xoay</button><button id="gDel" title="Phím Delete">Xóa hình</button></div>
+    <div class="more"><button id="gAuto" title="Xếp lại tự động, bỏ chỉnh tay">Tự xếp</button><button id="gRotSel" title="Phím R">Xoay</button><button id="gDel" title="Phím Delete">Xóa bản này</button></div>
   </div>
 </aside>
 
@@ -1145,7 +1151,7 @@ onmessage=async e=>{
     await load(false);
     let a;
     try{a=await cut(m);}
-    catch(er){if(dev!=='webgpu')throw er;seg=null;await load(true);a=await cut(m);}
+    catch(er){if(dev!=='webgpu')throw er;try{await seg.dispose();}catch(_){}seg=null;await load(true);a=await cut(m);}
     postMessage({t:'done',w:m.w,h:m.h,mask:a.buffer,ms:Math.round(performance.now()-t0),dev},[a.buffer]);
   }catch(er){postMessage({t:'err',msg:String(er&&er.message||er)});}
 };
@@ -1189,11 +1195,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* screen readers hear messages through a live region that is always in the page */
 function say(m){const r=$('sr');r.textContent='';setTimeout(()=>{r.textContent=m;},60);}
 let tDur=0;
+/* act: one action {l,f} or a list of them. A button ignores taps for its first moment on screen, so a quick second tap
+   meant for the previous toast's button (such as "Tải tấm 2/3") doesn't press the new one */
 function toast(m,act,stay){
-  const t=$('toast');t.replaceChildren();const s=document.createElement('span');s.textContent=m;t.append(s);
-  if(act){const b=document.createElement('button');b.textContent=act.l;b.onclick=()=>{t.hidden=true;act.f();};t.append(b);}
+  const t=$('toast'),acts=(Array.isArray(act)?act:[act]).filter(Boolean),t0=performance.now();
+  t.replaceChildren();const s=document.createElement('span');s.textContent=m;t.append(s);
+  for(const a of acts){const b=document.createElement('button');b.textContent=a.l;b.onclick=()=>{if(performance.now()-t0<450)return;t.hidden=true;a.f();};t.append(b);}
   const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Đóng thông báo');x.onclick=()=>{clearTimeout(tt);t.hidden=true;};t.append(x);
-  t.hidden=false;say(act?`${m} Alt+Enter: ${act.l}.`:m);clearTimeout(tt);if(stay)return;tDur=act?7000:3400;toastTimer();
+  t.hidden=false;say(acts.length?`${m} Alt+Enter: ${acts[0].l}.`:m);clearTimeout(tt);if(stay)return;tDur=acts.length?7000:3400;toastTimer();
 }
 /* a toast stays while the pointer is on it or its button has focus */
 function toastTimer(){clearTimeout(tt);tt=setTimeout(()=>{const t=$('toast');if(t.matches(':hover')||t.contains(document.activeElement))return toastTimer();t.hidden=true;},tDur);}
@@ -1204,6 +1213,10 @@ $('chips').innerHTML=$('uChips').innerHTML=CHIPS.map(([n,w])=>`<button data-w="$
 const fillR=r=>r.style.setProperty('--p',((r.value-r.min)/((r.max-r.min)||1)*100)+'%');
 const fillAll=()=>{for(const r of document.querySelectorAll('input[type=range]'))fillR(r);};
 document.addEventListener('input',e=>{if(e.target.type==='range')fillR(e.target);},true);
+/* a slider is named by its label text alone; the number shown beside it is read as the slider's value */
+const RNG=[...document.querySelectorAll('label.rng')].map(l=>{const i=l.querySelector('input[type=range]'),o=l.querySelector('output'),s=l.querySelector('span');
+  if(i&&s)i.setAttribute('aria-label',s.textContent.trim());if(o)o.setAttribute('aria-hidden','true');return[i,o];}).filter(x=>x[0]&&x[1]);
+const valText=()=>{for(const[i,o]of RNG)if(o.textContent)i.setAttribute('aria-valuetext',o.textContent);};
 
 const WURL={},wkUrl=id=>WURL[id]||(WURL[id]=URL.createObjectURL(new Blob([$(id).textContent],{type:'text/javascript'})));
 const worker=new Worker(wkUrl('wk'));
@@ -1261,18 +1274,26 @@ function sync(){
   if(img){const d=pdpi(p);$('sizeInfo').textContent=`Khổ in ${cmf(p.wcm)} × ${cmf(p.wcm*img.height/img.width)} cm ở ${Math.round(d)} DPI.`+(d<p.dpi?` Ở ${p.dpi} DPI khổ này quá lớn cho trình duyệt nên file ghi ${Math.round(d)} DPI, vẫn in đúng ${cmf(p.wcm)} cm.`:'');}
   $('sEmpty').hidden=!!img;if(!img)$('stat').textContent='Chưa có ảnh';
   for(const id of ['expColor','expBase','expMock','toGang','zIn','zOut','zFit','pick','auto','kPick'])$(id).disabled=!img;
-  fillAll();uSync();thumbsSoon();
+  fillAll();valText();uSync();thumbsSoon();
   drawHist();renderTips();
 }
 
 /* ---------- processing: quick preview while dragging, full quality on release ---------- */
 /* print pixels per pixel of the picture's own detail: an AI upscale is sharp only up to its model factor */
 const srcScale=()=>{const s=prepared.src;if(!s||!s.width)return 1;return W/(prepared.up&&img&&upK?Math.min(s.width,img.width*upK):s.width);};
-function run(q){if(!W)return;clearTimeout(idleT);fresh=false;queued=q||'full';if(!busy)flush();}
+/* the settings the worker gets */
+const procP=()=>{const p=params();return{...p,dpi:pdpi(p),bgc:hex(p.bg),kcc:hex(p.kc),kt0:Math.round(p.tol*2.55),mode:+p.mode,sc:srcScale()};};
+let lastFull='';
+function run(q){
+  if(!W)return;clearTimeout(idleT);q=q||'full';
+  /* letting go of a slider after the idle full run went out: that run is already on screen or on its way */
+  if(q==='full'&&!queued&&!pendingSrc&&lastFull&&lastFull===JSON.stringify(procP())){if(!busy&&!fresh){fresh=true;status();renderTips();waiters.splice(0).forEach(f=>f());}return;}
+  fresh=false;queued=q;if(!busy)flush();
+}
 function flush(){
   const q=queued==='prev'&&PW?'prev':'full';queued=null;busy=true;
   $('busy').textContent=q==='prev'?'Xem nhanh…':'Đang xử lý…';$('busy').hidden=false;
-  const p=params(),msg={q,k:kP,p:{...p,dpi:pdpi(p),bgc:hex(p.bg),kcc:hex(p.kc),kt0:Math.round(p.tol*2.55),mode:+p.mode,sc:srcScale()}},tr=[];
+  const msg={q,k:kP,p:procP()},tr=[];lastFull=q==='full'?JSON.stringify(msg.p):'';
   if(pendingSrc){msg.src={w:pendingSrc.width,h:pendingSrc.height,buf:pendingSrc.data.buffer};tr.push(msg.src.buf);pendingSrc=null;}
   if(pendingPrev){msg.prev={w:pendingPrev.width,h:pendingPrev.height,buf:pendingPrev.data.buffer};tr.push(msg.prev.buf);pendingPrev=null;}
   worker.postMessage(msg,tr);
@@ -1289,13 +1310,13 @@ worker.onmessage=e=>{
     if(d.base){gP.putImageData(new ImageData(new Uint8ClampedArray(d.base),PW,PH),0,0);gB.drawImage(tP,0,0,W,H);}
   }
   lastHist=d.hist;drawHist();refreshLupe();
-  if(d.q==='full'&&!queued){fresh=true;status();renderTips();waiters.splice(0).forEach(f=>f());}
+  if(d.q==='full'&&!queued&&d.w===W&&d.h===H){fresh=true;status();renderTips();waiters.splice(0).forEach(f=>f());}
   if(queued)flush();
   else{$('busy').hidden=true;if(d.q==='prev'){clearTimeout(idleT);idleT=setTimeout(()=>run('full'),160);}}
 };
 /* a failed run (often out of memory) must not leave export, Auto or gang sheet waiting forever */
 worker.onerror=e=>{
-  busy=false;toast('Lỗi xử lý ảnh: '+(e.message||'không rõ')+'. Thử khổ in nhỏ hơn hoặc DPI thấp hơn.');
+  busy=false;lastFull='';toast('Lỗi xử lý ảnh: '+(e.message||'không rõ')+'. Thử khổ in nhỏ hơn hoặc DPI thấp hơn.');
   waiters.splice(0).forEach(f=>f(e));
   if(queued)flush();else $('busy').hidden=true;
 };
@@ -1320,7 +1341,7 @@ function prepare(detect){
   const p=params(),{w,h,dpi}=printPx(p);
   if(dpi<p.dpi&&!detect)toast(`Khổ ${cmf(p.wcm)} cm ở ${p.dpi} DPI quá lớn cho trình duyệt này: vẫn in đúng ${cmf(p.wcm)} cm, file ghi ${Math.round(dpi)} DPI`);
   const on=aiOn(p),u=upOn(p),aiCh=on!==prepared.ai,src=srcOf(p);
-  W=w;H=h;prepared={wcm:p.wcm,dpi:p.dpi,ai:on,up:u,src};
+  W=w;H=h;prepared={wcm:p.wcm,dpi:p.dpi,ai:on,up:u,src};dirty=false;
   for(const c of [cvO,cvR,cvB]){c.width=w;c.height=h;}
   gO.imageSmoothingEnabled=true;gO.imageSmoothingQuality='high';
   gO.drawImage(src,0,0,w,h);
@@ -1369,6 +1390,12 @@ let dirty=false;
 function reprocess(){dirty=false;if(needPrep(params()))prepare(false);else run('full');}
 function afterSet(){if(mode==='up'){dirty=true;fresh=false;sync();return;}reprocess();}
 function syncPrep(){if(dirty)reprocess();else if(needPrep(params()))prepare(false);}
+/* the background judged on a copy at most 1200 px wide, without drawing the print canvases */
+function quickInfo(im){
+  const c=document.createElement('canvas'),k=Math.min(1,1200/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,c.width,c.height);return analyze(g.getImageData(0,0,c.width,c.height));
+}
+function defer(){dirty=true;fresh=false;stats=null;lastHist=null;covMap=null;sync();}
 
 /* ---------- smart advice ---------- */
 /* glow and smoke on a black background, printed on a dark shirt of about that colour */
@@ -1416,7 +1443,7 @@ function advise(){
   if(p.kall){
     const kc=hex(p.kc);
     if(cdist(kc,sh)>90)L.push({k:'info',t:`Đang knock-out màu ${cname(kc)} nhưng áo màu ${cname(sh)}: chỗ bị bỏ sẽ lộ màu áo, khác hẳn bản gốc.`,a:{l:'Knock-out đúng màu áo',set:{kc:p.shirt}}});
-    else L.push({k:'ok',t:`Đang knock-out màu áo (${p.kmode==='shade'?'theo độ sáng':'theo màu'}, độ nhạy ${p.kt}%): chỗ trùng màu áo để trống, chỗ pha thành chấm.`});
+    else L.push({k:'ok',t:`Đang knock-out màu áo (${p.kmode==='shade'?'theo độ sáng':'theo màu'}, độ nhạy ${p.kt}%): chỗ trùng màu áo để trống, ${p.mode==='0'?'chỗ pha thành chấm':p.mode==='1'?'chỗ pha được cắt theo ngưỡng Threshold':'chỗ pha in mờ dần'}.`});
   }else if(stats&&fresh&&stats.ch&&!L.some(x=>x.a&&x.a.set&&x.a.set.kall)){
     const f=nearShirt(sh);
     if(f>.08)L.push({k:'info',t:`Khoảng ${Math.round(f*100)}% mặt in gần trùng màu áo: in lên gần như không thấy, chỉ tốn mực và làm áo cứng hơn.`,a:{l:'Knock-out màu áo',set:{kall:true,kc:p.shirt,kmode:'color'}}});
@@ -1426,7 +1453,7 @@ function advise(){
   if(edpi<150)L.push({k:'warn',t:`${uo?'Ảnh đã phóng AI vẫn':'Ảnh'} chỉ đủ ${Math.round(edpi)} DPI ở khổ ${cmf(p.wcm)} cm, in ra sẽ vỡ nét. `+(ua?'AI phóng ảnh giúp viền nét hơn.':`${uo?'Ảnh này':'Không phóng thì ảnh này'} in được tối đa khoảng ${cmf(mx)} cm (150 DPI).`),a:ua||(mx>=2?{l:`In rộng ${cmf(mx)} cm`,set:{wcm:mx}}:null)});
   else if(edpi<220)L.push({k:'info',t:`${uo?'Ảnh đã phóng AI đủ':'Độ phân giải'} ${Math.round(edpi)} DPI ở khổ ${cmf(p.wcm)} cm: in được, chi tiết nhỏ hơi mềm.`,a:ua});
   else L.push({k:'ok',t:upOn(p)?`Ảnh đã phóng bằng AI: đủ ${Math.min(999,Math.round(edpi))} DPI ở khổ ${cmf(p.wcm)} cm.`:`Độ phân giải đủ: ${Math.min(999,Math.round(edpi))} DPI ở khổ ${cmf(p.wcm)} cm.`});
-  {const d=pdpi(p);if(d<p.dpi)L.push({k:d<200?'warn':'info',t:`Khổ ${cmf(p.wcm)} cm ở ${p.dpi} DPI quá lớn cho trình duyệt này, file in ghi ${Math.round(d)} DPI và vẫn đúng ${cmf(p.wcm)} cm.`+(d<200?' Chi tiết nhỏ sẽ mềm hơn: nên in khổ nhỏ hơn hoặc làm trên máy tính.':'')});}
+  {const d=pdpi(p);if(d<p.dpi)L.push({k:d<200?'warn':'info',t:`Khổ ${cmf(p.wcm)} cm ở ${p.dpi} DPI quá lớn cho trình duyệt này, file in ghi ${Math.round(d)} DPI và vẫn đúng ${cmf(p.wcm)} cm.`+(d<200?` Chi tiết nhỏ sẽ mềm hơn: nên in khổ nhỏ hơn${TOUCH?' hoặc làm trên máy tính':''}.`:'')});}
   if(lastHist){
     const f=softFrac(),pc=Math.round(f*100);
     if(f>.03){
@@ -1440,7 +1467,9 @@ function advise(){
     if(dmin<.15){const lo=minLo(p.lpi);
       L.push({k:'warn',t:`Chấm nhỏ nhất chỉ khoảng ${cmf(dmin/10,3)} cm, dễ mất hoặc bong khi ép.`,a:{l:`Bỏ alpha dưới ${lo}%`,set:{lo}},auto:1});}
     else L.push({k:'ok',t:`Chấm nhỏ nhất khoảng ${cmf(dmin/10,3)} cm ở lưới ${p.lpi} LPI.`});
-    if(pdpi(p)/p.lpi<4)L.push({k:'warn',t:`Lưới ${p.lpi} LPI quá mịn so với ${Math.round(pdpi(p))} DPI, chấm sẽ méo.`,a:{l:'Dùng 300 DPI',set:{dpi:300}},auto:1});
+    {const d=pdpi(p);if(d/p.lpi<4){const l=Math.floor(d/4.5);
+      /* a size capped for this browser gets no more DPI from the DPI setting: a coarser grid (or Threshold) fits it */
+      L.push({k:'warn',t:`Lưới ${p.lpi} LPI quá mịn so với ${Math.round(d)} DPI, chấm sẽ méo.`,a:d<p.dpi?(l>=15?{l:`Dùng lưới ${l} LPI`,set:{lpi:l}}:{l:'Dùng Threshold',set:{mode:'1'}}):{l:'Dùng 300 DPI',set:{dpi:300}},auto:1});}}
   }
   if(stats&&fresh&&stats.isl)L.push({k:'ok',t:`Bản in đã bỏ ${stats.isl} điểm lẻ li ti, quá nhỏ để bám film.`});
   if(p.proc==='dtf'&&!p.ub)L.push({k:'warn',t:'In DTF luôn cần lớp trắng phía sau màu.',a:{l:'Bật lót trắng',set:{ub:true}},auto:1});
@@ -1500,7 +1529,8 @@ function setZoom(z){
   stage.scrollLeft=sx*stage.scrollWidth-stage.clientWidth/2;stage.scrollTop=sy*stage.scrollHeight-stage.clientHeight/2;
 }
 function status(){
-  if(!W)return;const p=params(),dp=pdpi(p),cm=v=>cmf(v/dp*2.54);
+  /* the canvases as prepared: the width field may already hold a new value being typed */
+  if(!W)return;const p=params(),dp=W*2.54/(prepared.wcm||p.wcm),cm=v=>cmf(v/dp*2.54);
   let t=`Khổ in ${cm(W)} × ${cm(H)} cm · ${Math.round(dp)} DPI`;
   if(stats)t+=` · Phủ mực màu ${cmf(stats.cov*100)}%`+(p.ub?` · Mực trắng ${cmf(stats.wcov*100)}%`:'')+` · ${stats.ms} ms`;
   $('stat').textContent=t;
@@ -1616,8 +1646,8 @@ async function saveProject(){
 let loadSeq=0;
 /* project files carry their images as data: URLs */
 const okSrc=okUrl;
-async function openProject(o){
-  const seq=++loadSeq,miss=[];
+async function openProject(o,s0){
+  const seq=s0||++loadSeq,miss=[];
   /* every part is decoded on its own: a broken one is reported and skipped, the rest still opens */
   const get=async(src,what)=>{try{const im=await loadImg(src);if(!im.width||!im.height)throw new Error('size');return im;}catch(e){miss.push(what);return null;}};
   let im=null,upC=null,maskC=null,gl=null;
@@ -1637,7 +1667,9 @@ async function openProject(o){
       const r=[...document.querySelectorAll('input[name=upk]')].find(x=>x.value===String(o.upk));if(r)r.checked=true;
       const st=o.settings&&typeof o.settings==='object'?{...o.settings}:{};if(!upImg)st.up=false;if(!aiImg)st.ai=false;
       /* the border check copies only the border lines of the canvas prepare() just drew */
-      dirty=false;setParams(st);prepare(false);info=analyzeCv(gO,W,H);renderTips();resetHist();
+      setParams(st);fitMode=true;
+      if(mode==='up'){info=quickInfo(img);defer();}else{prepare(false);info=analyzeCv(gO,W,H);}
+      renderTips();resetHist();
     }
     if(gl&&!applyGang(o.gang,gl))gl=null;
   }finally{noStore=false;}
@@ -1682,24 +1714,28 @@ function applyGang(g,L2){
 }
 async function loadFile(f){
   if(!f)return;
+  /* the number is taken before the file is read: a big project still being read is dropped when a later image opens first */
+  const seq=++loadSeq;
   try{
     if(isProj(f)){
       toast('Đang mở dự án…');
       const o=JSON.parse(await f.text());
+      if(seq!==loadSeq)return null;
       if(!o||o.app!=='maisonv'||!(okUrl(o.image)||o.gang&&Array.isArray(o.gang.items)))throw new Error('bad');
-      return await openProject(o);
+      return await openProject(o,seq);
     }
     if(!f.type.startsWith('image/'))return toast('Hãy chọn file ảnh PNG, JPG hoặc WEBP');
-    const seq=++loadSeq,im=await loadImg(URL.createObjectURL(f));
+    const im=await loadImg(URL.createObjectURL(f));
     if(seq!==loadSeq)return;
     if(!im.width||!im.height)throw new Error('size');
-    img=im;name=clean(f.name.replace(/\.[^.]+$/,''))||'thiet-ke';upReset();aiReset();
-    prepare(true);resetHist();
+    img=im;name=clean(f.name.replace(/\.[^.]+$/,''))||'thiet-ke';upReset();aiReset();fitMode=true;
+    if(mode==='up'){info=quickInfo(img);applyDetect();defer();}else prepare(true);
+    resetHist();
     const cx=!info.trans&&info.uni<.6;
     if(mode==='up')toast('Đã mở ảnh. Chọn mức phóng rồi bấm Phóng ảnh.');
     else toast(info.trans?'Đã mở ảnh. Ảnh có nền trong suốt sẵn.':cx?'Đã mở ảnh. Nền nhiều màu nên chưa xóa theo màu.':`Đã mở ảnh và tự xóa nền ${cname(info.bg)}.`,cx?{l:'Xóa nền bằng AI',f:aiStart}:{l:'Auto',f:autoBest});
     if(mode==='home')resumeBtn();
-  }catch(e){toast('Không đọc được file này');}
+  }catch(e){if(seq===loadSeq)toast('Không đọc được file này');}
 }
 
 /* the home page offers "Làm tiếp" while a design or a gang sheet is open in this page; long file names are shortened */
@@ -1746,6 +1782,8 @@ function aiMsg(e){
   else if(d.t==='err')aiFail(d.msg);
   else if(d.t==='done'){
     const run=aiRun;aiRun=null;aiUI();
+    /* phones: the model leaves memory once the mask is here (a next cut loads it again from the browser cache) */
+    if(TOUCH&&aiW){aiW.terminate();aiW=null;}
     if(run.img!==img)return;
     const mc=document.createElement('canvas');mc.width=d.w;mc.height=d.h;const mg=mc.getContext('2d'),id=mg.createImageData(d.w,d.h),a=new Uint8Array(d.mask);
     for(let i=0;i<a.length;i++)id.data[i*4+3]=a[i];
@@ -1773,6 +1811,8 @@ let upRaw=null,upKey='';
 const pcm=(px,dpi)=>px/dpi*2.54,r1=v=>Math.round(v*10)/10;
 const szcm=(w,h,dpi)=>`${cmf(pcm(w,dpi))} × ${cmf(pcm(h,dpi))} cm`;
 const upR=()=>upImg&&img?upImg.width/img.width:1;
+/* the DPI an upscaled picture is written at: "Theo cm" keeps the size in cm, so a picture capped for this browser gets a lower DPI */
+function upDpi(c,p){if(upKv()!=='size'||!c)return p.dpi;const full=Math.round(p.wcm/2.54*p.dpi);return c.width<full-1?c.width*2.54/p.wcm:p.dpi;}
 /* what the Phóng button makes right now: model factor k (2 or 4, 0 = too big) and the final size in px */
 function upPlan(){
   if(!img)return null;
@@ -1783,7 +1823,7 @@ function upPlan(){
     if(c<1){w=Math.max(1,Math.floor(w*c));h=Math.max(1,Math.floor(h*c));}
     const need=w/img.width;let k=need>2?4:2;
     if(!upFits(k))k=k===4&&upFits(2)?2:0;
-    return{v,k,w,h,need,cut:c<1,dpi:p.dpi,key:`s${w}x${h}`};
+    return{v,k,w,h,need,cut:c<1,dpi:c<1?w*2.54/p.wcm:p.dpi,key:`s${w}x${h}`};
   }
   let k=+v;if(!upFits(k))k=k===4&&upFits(2)?2:0;
   return{v,k,w:img.width*k,h:img.height*k,need:k,cut:k<+v,dpi:p.dpi,key:'k'+k};
@@ -1805,23 +1845,23 @@ function uSync(){
   uFields(false);
   $('upTogL').hidden=!upImg;
   $('uSrc').textContent=img?`${name} · in đẹp tối đa ${szcm(img.width,img.height,p.dpi)} ở ${p.dpi} DPI`+(aiOn(p)?' · đang dùng nền đã xóa bằng AI':''):'Kéo thả, dán (Ctrl+V) hoặc mở PNG, JPG, WEBP.';
-  const tgt=P&&P.k?szcm(P.w,P.h,p.dpi):'';
+  const tgt=P&&P.k?szcm(P.w,P.h,P.dpi):'',ud=upImg?upDpi(upImg,p):p.dpi;
   $('upBtn').textContent=!img?'Phóng ảnh':!P.k?'Ảnh đã quá lớn':done?'Đã phóng xong ✓':bySize?(upImg?`Phóng lại thành ${tgt}`:`Phóng thành ${tgt}`):(upImg?`Phóng lại ${P.k} lần`:`Phóng ảnh ${P.k} lần`);
   $('upBtn').disabled=!img||!P.k||done||!!upRun;
   let info='Mở ảnh để xem kích thước sau khi phóng.';
   if(img&&!P.k)info=`Ảnh đã lớn (${szcm(img.width,img.height,p.dpi)} ở ${p.dpi} DPI), trình duyệt không phóng thêm được.`;
   else if(img){
-    info=`Gốc ${szcm(img.width,img.height,p.dpi)} → ${tgt} ở ${p.dpi} DPI.`;
+    info=`Gốc ${szcm(img.width,img.height,p.dpi)} → ${tgt} ở ${Math.round(P.dpi)} DPI.`;
     if(bySize)info+=P.need>P.k*1.01?` AI phóng ${P.k} lần, phần còn lại phóng thường nên chi tiết có thể hơi mềm.`
       :P.need<1?' Ảnh đã đủ lớn cho khổ này: AI làm nét rồi thu về đúng kích thước.'
       :` AI phóng ${P.k} lần rồi chỉnh về đúng kích thước.`;
-    if(P.cut)info+=bySize?' Đã giới hạn kích thước vì trình duyệt không xử lý được ảnh lớn hơn.':' Ảnh này lớn nên chỉ phóng tối đa 2 lần.';
+    if(P.cut)info+=bySize?` Ở ${p.dpi} DPI khổ này quá lớn cho trình duyệt nên file ghi ${Math.round(P.dpi)} DPI, vẫn in đúng ${cmf(p.wcm)} cm.`:' Ảnh này lớn nên chỉ phóng tối đa 2 lần.';
   }
   $('upInfo').textContent=info;
   $('upDl').disabled=!upImg;$('upToSep').disabled=!upImg;
-  $('upDlHint').textContent=upImg?`PNG ghi sẵn ${p.dpi} DPI, in ra đúng ${szcm(upImg.width,upImg.height,p.dpi)}. Gửi qua Zalo, Messenger hãy chọn gửi dạng File.`:'Gửi qua Zalo, Messenger hãy chọn gửi dạng File để giữ nguyên chất lượng.';
-  $('uTagR').textContent=upImg?`AI · ${szcm(upImg.width,upImg.height,p.dpi)}`:'AI';
-  $('uStat').textContent=!img?'Chưa có ảnh':upImg?`Gốc ${szcm(img.width,img.height,p.dpi)} → AI ${szcm(upImg.width,upImg.height,p.dpi)} ở ${p.dpi} DPI`+(U.ms?` · ${U.dev==='webgpu'?'card đồ họa':'CPU'} ${Math.max(1,Math.round(U.ms/1000))} giây`:'')
+  $('upDlHint').textContent=upImg?`PNG ghi sẵn ${Math.round(ud)} DPI, in ra đúng ${szcm(upImg.width,upImg.height,ud)}. Khi gửi qua Zalo hoặc Messenger, hãy chọn gửi dạng File.`:'Khi gửi qua Zalo hoặc Messenger, hãy chọn gửi dạng File để giữ nguyên chất lượng.';
+  $('uTagR').textContent=upImg?`AI · ${szcm(upImg.width,upImg.height,ud)}`:'AI';
+  $('uStat').textContent=!img?'Chưa có ảnh':upImg?`Gốc ${szcm(img.width,img.height,p.dpi)} → AI ${szcm(upImg.width,upImg.height,ud)} ở ${Math.round(ud)} DPI`+(U.ms?` · ${U.dev==='webgpu'?'card đồ họa':'CPU'} ${Math.max(1,Math.round(U.ms/1000))} giây`:'')
     :`Gốc ${szcm(img.width,img.height,p.dpi)} ở ${p.dpi} DPI`;
   uDraw();
 }
@@ -1849,7 +1889,7 @@ function upStart(){
   if(!P||!P.k)return toast('Ảnh đã quá lớn, trình duyệt không phóng thêm được');
   if(upImg&&upKey===P.key)return applySet({up:true},'ảnh đã phóng bằng AI');
   /* the AI result is kept: a new size only needs a resize, no second AI run */
-  if(upRaw&&upRaw.img===img&&upRaw.k>=P.k){U.ms=0;upFinish(P);return;}
+  if(upRaw&&upRaw.img===img&&upRaw.k>=P.k){U.ms=0;try{upFinish(P);}catch(e){upFail('memory '+(e&&e.message||e));}return;}
   const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
   const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const id=g.getImageData(0,0,c.width,c.height);
   if(!upW){
@@ -1863,6 +1903,8 @@ function upStart(){
 function upFinish(P){
   const c=P.v==='size'||upRaw.k!==P.k?resizeTo(upRaw.c,P.w,P.h):upRaw.c;
   upImg=c;upK=P.k;upKey=P.key;aiUp=aiMask?compose(c):null;
+  /* phones keep one full-size copy: another size then runs the AI again */
+  if(TOUCH&&c!==upRaw.c)upRaw=null;
   U.focus=true;U.view='split';U.sp=.5;markU();
   upUI();
   const what=P.v==='size'?`phóng AI thành ${szcm(P.w,P.h,P.dpi)}`:`phóng ảnh ${P.k} lần bằng AI`;
@@ -1883,10 +1925,15 @@ function upMsg(e){
   else if(d.t==='done'){
     upRun=null;
     if(r.img!==img){upUI();return;}
-    const c=document.createElement('canvas');c.width=d.w;c.height=d.h;
-    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buf),d.w,d.h),0,0);
-    upRaw={img,k:d.s,c};U.dev=d.dev;U.ms=performance.now()-r.t0;
-    upFinish(r.P);
+    /* a phone over its canvas memory gives no canvas: say so instead of staying at 100% */
+    try{
+      const c=document.createElement('canvas');c.width=d.w;c.height=d.h;
+      c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buf),d.w,d.h),0,0);
+      upRaw={img,k:d.s,c};U.dev=d.dev;U.ms=performance.now()-r.t0;
+      /* phones: the model and its engine leave memory once the picture is here */
+      if(TOUCH&&upW){upW.terminate();upW=null;}
+      upFinish(r.P);
+    }catch(er){upFail('memory '+(er&&er.message||er));}
   }
 }
 function upFail(msg){
@@ -1899,8 +1946,8 @@ function upFail(msg){
 }
 async function upDownload(){
   const c=upOut();if(!c)return;
-  const p=params(),btn=$('upDl'),t=btn.textContent;btn.disabled=true;btn.textContent='Đang tạo PNG…';
-  try{await save(`${name}_ai_${r1(pcm(c.width,p.dpi))}x${r1(pcm(c.height,p.dpi))}cm.png`,await withDpi(await blobOf(c),p.dpi));}
+  const p=params(),d=upDpi(c,p),btn=$('upDl'),t=btn.textContent;btn.disabled=true;btn.textContent='Đang tạo PNG…';
+  try{await save(`${name}_ai_${r1(pcm(c.width,d))}x${r1(pcm(c.height,d))}cm.png`,await withDpi(await blobOf(c),d));}
   catch(e){toast('Không tạo được file PNG, có thể do thiếu bộ nhớ');}
   finally{btn.textContent=t;btn.disabled=!upImg;}
 }
@@ -2067,14 +2114,14 @@ const minLo=lpi=>{const cm=25.4/lpi;return Math.min(45,Math.max(4,Math.ceil(Math
 let autoBusy=false;
 async function autoBest(){
   if(!img)return toast('Mở ảnh trước đã');
-  if(autoBusy||aiRun||upRun)return;
+  if(autoBusy)return;
+  if(aiRun||upRun)return toast(`AI đang ${aiRun?'tách nền':'phóng ảnh'}, chờ xong rồi bấm Auto lại.`);
   const p0=params(),im0=img;
   /* 1. background: keep AI mask, else colour knockout, else run AI first and come back */
   let bgSet;
   if(aiImg)bgSet={ai:true,ko:false};
   else{
-    const c=document.createElement('canvas'),k=Math.min(1,1200/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
-    const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,c.width,c.height);const a=analyze(g.getImageData(0,0,c.width,c.height));
+    const a=quickInfo(img);
     if(a.trans)bgSet={ko:false};
     else if(a.uni>=.6)bgSet={ko:true,bg:toHex(...a.bg)};
     else{aiThen=autoBest;toast('Auto: nền nhiều màu, đang xóa nền bằng AI trước…');aiStart();return;}
@@ -2089,7 +2136,7 @@ async function autoBest(){
     const glow=!!bgSet.ko&&glowy(p);
     /* 2. alpha handling: halftone for glows and soft edges, threshold for clean flat art */
     const mode=glow||f>.03?'0':'1';
-    const lpi=Math.min(Math.floor(pdpi(p)/6),p.wcm<=10?40:p.wcm<=22?35:30);
+    const lpi=Math.max(15,Math.min(Math.floor(pdpi(p)/6),p.wcm<=10?40:p.wcm<=22?35:30));
     const set={...bgSet,mode,thr:50,lpi,ang:22.5,dot:'round',lo:minLo(lpi),hi:94,gam:1,
       ub:p.proc==='dtf'||!light,choke:light?0:1};
     if(glow)Object.assign(set,{kall:true,kc:p.bg,kmode:'color',kt:5});
@@ -2131,20 +2178,27 @@ async function save(fn,blob,quiet){
   setTimeout(()=>{const i=dlUrls.indexOf(a.href);if(i>=0){dlUrls.splice(i,1);URL.revokeObjectURL(a.href);}},180000);
   if(!quiet)toast(TOUCH?`Đã tạo ${fn}. Nếu máy hỏi, chọn Tải về.`:'Đã tải '+fn);
 }
+let expBusy=false;
 async function exp(kind){
-  if(!W)return;
-  const p=params();
+  if(!W||expBusy)return;
+  const offUb=()=>toast('Lớp lót trắng đang tắt',{l:'Bật',f:()=>applySet({ub:true},'bật lót trắng')});
+  if(kind==='base'&&!params().ub)return offUb();
+  /* one file at a time: the overlay stays until the PNG is written, and the buttons wait */
+  expBusy=true;const bs=['expColor','expBase','expMock'].map($);for(const b of bs)b.disabled=true;
   try{
-    if(kind!=='proj'){$('busy').hidden=false;$('busy').textContent='Đang chuẩn bị file…';await ensureFull();}
-    if(kind==='color')return save(name+'_in-mau.png',await withDpi(await blobOf(cvR),pdpi(p)));
-    if(kind==='base'){if(!p.ub)return toast('Lớp lót trắng đang tắt',{l:'Bật',f:()=>applySet({ub:true},'bật lót trắng')});return save(name+'_lot-trang.png',await withDpi(await blobOf(cvB),pdpi(p)));}
-    if(kind==='mock'){
+    $('busy').hidden=false;$('busy').textContent='Đang chuẩn bị file…';await ensureFull();
+    $('busy').hidden=false;$('busy').textContent='Đang tạo file…';
+    /* the settings and DPI of the canvases just finished, even if a field changed during the wait */
+    const p=params(),dpi=W*2.54/prepared.wcm;
+    if(kind==='color')await save(name+'_in-mau.png',await withDpi(await blobOf(cvR),dpi));
+    else if(kind==='base'){if(!p.ub)return offUb();await save(name+'_lot-trang.png',await withDpi(await blobOf(cvB),dpi));}
+    else if(kind==='mock'){
       const k=Math.min(1,2000/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
       const g=c.getContext('2d');g.fillStyle=p.shirt;g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(cvR,0,0,c.width,c.height);
-      return save(name+'_mockup.jpg',await blobOf(c,'image/jpeg',.9));
+      await save(name+'_mockup.jpg',await blobOf(c,'image/jpeg',.9));
     }
   }catch(e){toast('Không xuất được file');}
-  finally{if(!busy)$('busy').hidden=true;}
+  finally{expBusy=false;for(const b of bs)b.disabled=!img;if(!busy)$('busy').hidden=true;}
 }
 
 /* ---------- events ---------- */
@@ -2271,7 +2325,7 @@ function gSet(q){const s={...GDEF,...q};$('gW').value=s.fw;$('gL').value=s.maxL;
 function gSync(){
   const s=gs();$('gM_o').textContent=cmf(s.m/10)+' cm';$('gG_o').textContent=cmf(s.g/10)+' cm';
   for(const b of document.querySelectorAll('#gChips button'))b.setAttribute('aria-pressed',+b.dataset.w===s.fw);
-  fillAll();
+  fillAll();valText();
   if(!noStore)try{localStorage.setItem(GKEY,JSON.stringify({...s,price:$('gPrice').value}));}catch(e){}
 }
 
@@ -2361,11 +2415,26 @@ function cap(sh,i){
   const s=gs(),a=sh.pl.reduce((t,p)=>{const[w,h]=plWH(p);return t+w*h;},0);
   return`Tấm ${i+1} · ${fmt(s.fw)} × ${fmt(sh.len/10)} cm · ${sh.pl.length} bản · dùng ${Math.round(a/(s.fw*10*sh.len)*100)}% diện tích`;
 }
+/* the selected design gets Xoay and Xóa beside it, so a phone doesn't have to scroll to the end of the panel */
+const selBar=document.createElement('div');selBar.className='selbar';selBar.hidden=true;
+selBar.innerHTML='<button type="button" data-s="rot">Xoay</button><button type="button" data-s="del">Xóa bản này</button>';
+selBar.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s==='rot')gRotate();else gDelete();};
+function gSelUI(){
+  const S=G.sel,sh=S&&G.sheets[S.si],p=sh&&sh.pl[S.pi],c=p&&$('sheets').querySelector(`canvas[data-i="${S.si}"]`);
+  if(!c||!c._k){selBar.hidden=true;return;}
+  const fig=c.parentElement;if(selBar.parentElement!==fig)fig.append(selBar);
+  selBar.hidden=false;
+  const k=c._k,[w,h]=plWH(p),bw=selBar.offsetWidth,bh=selBar.offsetHeight,x0=c.offsetLeft+GUT,y0=c.offsetTop;
+  const below=y0+(p.y+h)*k+8,above=y0+p.y*k-bh-8;
+  selBar.style.left=Math.max(x0,Math.min(c.offsetLeft+c.clientWidth-bw,x0+(p.x+w/2)*k-bw/2))+'px';
+  /* under the design; on a short film, above it (over the caption) or else under the film, never over the design */
+  selBar.style.top=(below+bh<=y0+c.clientHeight||above<0?below:above)+'px';
+}
 function renderSheets(){
   const el=$('sheets'),ae=document.activeElement,fi=ae&&ae.tagName==='CANVAS'&&el.contains(ae)?+ae.dataset.i:-1;
-  if(!G.items.length){el.innerHTML=`<div class="empty"><b>Chưa có thiết kế nào</b><p>Thêm thiết kế vừa tách màu, hoặc kéo thả nhiều file PNG đã tách nền vào đây.</p><div class="row"><button class="pri" data-a="sep">Thêm từ Tách màu</button><button data-a="png">Thêm PNG…</button></div></div>`;return;}
+  if(!G.items.length){el.innerHTML=`<div class="empty"><b>Chưa có thiết kế nào</b><p>Thêm thiết kế vừa tách màu, hoặc kéo thả nhiều file PNG đã tách nền vào đây.</p><div class="row"><button class="pri" data-a="sep">Thêm từ Tách màu</button><button data-a="png">Thêm PNG…</button></div></div>`;selBar.hidden=true;return;}
   el.innerHTML=G.sheets.map((sh,i)=>`<figure class="sheet"><figcaption>${esc(cap(sh,i))}</figcaption><canvas data-i="${i}" tabindex="0" role="application" aria-roledescription="tấm film" aria-label="${esc(`Tấm ${i+1}, ${sh.pl.length} bản. Enter để chọn hình tiếp theo, Shift+Enter để chọn hình trước, mũi tên để di chuyển, R để xoay, Delete để xóa.`)}"></canvas></figure>`).join('')||'<div class="empty"><p>Số lượng đang là 0, hoặc thiết kế không vừa tấm film.</p></div>';
-  G.sheets.forEach((_,i)=>drawSheet(i));
+  G.sheets.forEach((_,i)=>drawSheet(i));gSelUI();
   /* the canvases were rebuilt: put keyboard focus back on the same sheet */
   if(fi>=0){const c=el.querySelector(`canvas[data-i="${Math.min(fi,G.sheets.length-1)}"]`);if(c)c.focus({preventScroll:true});}
 }
@@ -2401,13 +2470,13 @@ function renderStats(){
   const T=[[G.sheets.length,'tấm film'],[fmt(tot/1000,2)+' m','tổng chiều dài'],[Math.round(util*100)+'%','hiệu suất film',1],[n,'bản in']];
   if(cost)T.push([vnd(cost),'chi phí film'],[vnd(cost/Math.max(1,n)),'mỗi bản in']);
   const warn=[],nov=G.sheets.reduce((t,sh)=>t+overlaps(sh).size,0);
-  if(nov)warn.push(`${nov} hình đang chồng lên nhau: kéo ra hoặc bấm Auto xếp.`);
+  if(nov)warn.push(`${nov} hình đang chồng lên nhau: kéo ra hoặc bấm Tự xếp.`);
   for(const id of G.skip){const it=itm(id);if(!it)continue;const nm=lib.get(id).name,[wm,hm]=itemDims(it),gap=Math.round(s.g*10),BW=Math.round(s.fw*100)-2*Math.round(s.m*10)+gap,w=Math.ceil(wm*10)+gap,h=Math.ceil(hm*10)+gap;
     if(w<=BW||s.rot&&h<=BW)warn.push(`“${nm}” dài ${fmt((w<=BW?hm:wm)/10)} cm, vượt chiều dài tối đa ${fmt(s.maxL)} cm của một tấm.`);
     else warn.push(`“${nm}” rộng ${fmt(Math.min(wm,s.rot?hm:wm)/10)} cm, không vừa khổ film ${fmt(s.fw)} cm.`);}
   G.sheets.forEach((sh,i)=>{if(sh.len>s.maxL*10+.5)warn.push(`Tấm ${i+1} dài hơn giới hạn ${fmt(s.maxL)} cm.`);});
   $('gStats').innerHTML=T.map(([v,l,a])=>`<div class="st${a?' acc':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('')+
-    (G.manual?'<div class="st"><b>Chỉnh tay</b><span>bấm Auto xếp để xếp tự động</span></div>':'')+`<p id="gWarn">${warn.map(esc).join(' ')}</p>`;
+    (G.manual?'<div class="st"><b>Chỉnh tay</b><span>bấm Tự xếp để xếp tự động</span></div>':'')+`<p id="gWarn">${warn.map(esc).join(' ')}</p>`;
   $('gCost').textContent=cost?`${fmt(tot/1000,2)} m × ${vnd(s.price)}/m ≈ ${vnd(cost)}, khoảng ${vnd(cost/Math.max(1,n))} mỗi bản in.`:'Nhập giá một mét film để ước tính chi phí đơn hàng.';
 }
 function renderItems(){
@@ -2437,7 +2506,7 @@ function renderItemMeta(){
   }
 }
 function gRender(){renderSheets();renderStats();renderItemMeta();}
-function redrawSheets(){G.sheets.forEach((_,i)=>drawSheet(i));}
+function redrawSheets(){G.sheets.forEach((_,i)=>drawSheet(i));gSelUI();}
 
 /* --- adding designs --- */
 function thumbOf(src){const r=Math.min(1,480/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(src.width*r));c.height=Math.max(1,Math.round(src.height*r));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);return c;}
@@ -2467,23 +2536,36 @@ function pngDpi(u){
   return 0;
 }
 async function gAddFiles(files){
-  let n=0,low=0;
+  let n=0,low=0;const opaque=[];
   for(const f of files){
     if(!f||!f.type.startsWith('image/'))continue;
     try{
       /* Canva and Photoshop's web export write 72 or 96 DPI into print designs: below 150 DPI the value is not a print size */
       const d0=pngDpi(new Uint8Array(await f.arrayBuffer())),dpi=d0>=150?d0:300,im=await loadImg(URL.createObjectURL(f)),w=im.width,h=im.height;
       const c0=document.createElement('canvas');c0.width=w;c0.height=h;const g=c0.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
-      const d=g.getImageData(0,0,w,h).data,A=(x,y)=>d[(y*w+x)*4+3];let tb=0,nb=0;
-      for(let x=0;x<w;x++){nb+=2;if(A(x,0)<250)tb++;if(A(x,h-1)<250)tb++;}
-      for(let y=0;y<h;y++){nb+=2;if(A(0,y)<250)tb++;if(A(w-1,y)<250)tb++;}
-      const nm=clean(f.name.replace(/\.[^.]+$/,''))||'thiet-ke';
-      if(tb<nb*.5){toast(`“${nm}” chưa có nền trong suốt`,{l:'Tách màu trước',f:()=>{setMode('sep');loadFile(f);}},true);continue;}
+      const d=g.getImageData(0,0,w,h).data,nm=clean(f.name.replace(/\.[^.]+$/,''))||'thiet-ke';
+      /* a file with (almost) no transparent pixel still has its background. Text and patches cut close to the design
+         have little transparency at the border, but some inside or at the corners */
+      let tp=0;for(let i=3;i<d.length;i+=4)if(d[i]<250)tp++;
+      if(tp<w*h*.001){opaque.push({c0,nm,dpi,f});continue;}
       const c=trim(c0,d,w,h);if(!c)continue;
       addCanvas(c,{name:nm,dpi,qty:1});n++;if(d0&&d0<150)low++;
     }catch(e){toast('Không đọc được '+f.name);}
   }
-  if(n){renderItems();gPack();gRemember();toast(`Đã thêm ${n} thiết kế`+(low?`. ${low===n?'File':low+' file'} ghi DPI thấp (72 hay 96, thường do Canva, Photoshop) nên được tính theo 300 DPI. Chỉnh lại chiều rộng nếu cần.`:''),null,!!low);}
+  let r=0;if(n){renderItems();gPack();r=gRemember(true);}
+  const msg=[],acts=[];
+  if(n)msg.push(`Đã thêm ${n} thiết kế`+(low?`. ${low===n?'File':low+' file'} ghi DPI thấp (72 hay 96, thường do Canva, Photoshop) nên được tính theo 300 DPI. Chỉnh lại chiều rộng nếu cần`:''));
+  if(r===2)msg.push(lostMsg());
+  if(opaque.length){
+    msg.push((opaque.length===1?`“${opaque[0].nm}” chưa`:`${opaque.length} file chưa`)+' có nền trong suốt: nền sẽ in thành một khối mực');
+    if(opaque.length===1)acts.push({l:'Tách màu trước',f:()=>{setMode('sep');loadFile(opaque[0].f);}});
+    acts.push({l:opaque.length===1?'Vẫn thêm':`Vẫn thêm cả ${opaque.length}`,f:()=>{
+      let k=0;for(const o of opaque){const w=o.c0.width,h=o.c0.height,c=trim(o.c0,o.c0.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,w,h);if(c){addCanvas(c,{name:o.nm,dpi:o.dpi,qty:1});k++;}}
+      if(!k)return;renderItems();gPack();const r2=gRemember(true);
+      toast(`Đã thêm ${k} thiết kế, giữ nguyên nền`+(r2===2?'. '+lostMsg():'')+'.',r2===2?{l:'Hoàn tác',f:gUndo}:null);}});
+  }
+  if(r===2)acts.push({l:'Hoàn tác',f:gUndo});
+  if(msg.length)toast(msg.join('. ')+'.',acts,!!(low||opaque.length));
 }
 /* the first visit to Gang sheet adds the design from Tách màu, once there is one */
 let seeding=false;
@@ -2497,7 +2579,7 @@ async function seedGang(){
 function gFill(id,force){
   const it=itm(id);if(!it||!it.qty)return toast('Đặt số lượng ít nhất 1 trước');
   /* filling packs the film again from scratch, so hand-placed designs would move */
-  if(G.manual&&!force)return toast('Lấp chỗ trống sẽ xếp lại cả tấm film, các hình đã chỉnh tay sẽ bị dời.',{l:'Vẫn lấp',f:()=>gFill(id,true)});
+  if(G.manual&&!force)return toast('Lấp chỗ trống sẽ xếp lại các tấm film, các hình đã chỉnh tay sẽ bị dời.',{l:'Vẫn lấp',f:()=>gFill(id,true)});
   const base=packAll(false);G.heur=base.hh;
   const n0=base.sheets.length;if(!n0)return;
   /* a copy may only go where the film gets neither longer in total nor an extra sheet */
@@ -2506,7 +2588,7 @@ function gFill(id,force){
     it.qty++;const r=packAll(true);
     if(r.sheets.length>n0||tot(r)>T0+.05||r.skip.length>base.skip.length){it.qty--;break;}add++;
   }
-  gPack();gRemember();
+  gPack();gRemember(true);
   toast(add?`Đã thêm ${add} bản “${lib.get(id).name}” vào chỗ trống, film không dài thêm`:'Không còn chỗ trống đủ cho thiết kế này');
 }
 function needSel(){if(!G.sel){toast('Bấm chọn một hình trên film trước');return null;}return G.sel;}
@@ -2520,7 +2602,7 @@ function gDelete(){
   if(it)it.qty=Math.max(0,it.qty-1);if(!sh.pl.length)G.sheets.splice(S.si,1);else relen(sh);
   G.sel=null;G.manual=true;gRender();gRemember();toast('Đã xóa 1 bản',{l:'Hoàn tác',f:gUndo});
 }
-let grt=0;
+let grt=0,gqt=0;
 /* moved designs stay inside the film margins (and inside the max length) */
 const inside=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 function gNudge(dx,dy){
@@ -2549,9 +2631,13 @@ function gKey(e,k){
 
 /* --- history --- */
 const gSnap=()=>JSON.stringify({items:G.items,sheets:G.sheets,manual:G.manual,skip:G.skip,s:{...gs(),price:$('gPrice').value}});
-function gRemember(){
-  const s=gSnap(),lost=G.lost;G.lost=false;if(s===gCur)return;if(gCur)gPast.push(gCur);if(gPast.length>60)gPast.shift();gCur=s;gFut=[];undoBtns();libGC();
-  if(lost)toast('Đã xếp lại cả tấm film nên các hình chỉnh tay bị dời.',{l:'Hoàn tác',f:gUndo});
+const lostMsg=()=>`Đã xếp lại ${G.sheets.length>1?'các tấm':'tấm'} film nên các hình chỉnh tay bị dời`;
+/* 0: nothing changed, 1: an undo step was saved, 2: that step also moved hand-placed designs.
+   quiet: the caller shows its own toast and adds lostMsg() to it */
+function gRemember(quiet){
+  const s=gSnap(),lost=G.lost;G.lost=false;if(s===gCur)return 0;if(gCur)gPast.push(gCur);if(gPast.length>60)gPast.shift();gCur=s;gFut=[];undoBtns();libGC();
+  if(lost&&!quiet)toast(lostMsg()+'.',{l:'Hoàn tác',f:gUndo});
+  return lost?2:1;
 }
 /* designs that neither the sheet nor its undo history use any more free their full-size pixels */
 function libGC(){
@@ -2562,7 +2648,7 @@ function libGC(){
 }
 function gRestore(s){const o=JSON.parse(s);G.lost=false;G.items=o.items;G.sheets=o.sheets;G.manual=o.manual;G.skip=o.skip||[];G.sel=null;gSet(o.s);renderItems();gRender();undoBtns();}
 /* an arrow-key move waits 400 ms before it becomes an undo step: undo, redo and leaving the page take it in first */
-function gFlush(){if(grt){clearTimeout(grt);grt=0;gRemember();}}
+function gFlush(){if(grt){clearTimeout(grt);grt=0;gRemember();}if(gqt){clearTimeout(gqt);gqt=0;gPack();gRemember();}}
 function gUndo(){gFlush();if(!gPast.length)return;gFut.push(gCur);gCur=gPast.pop();gRestore(gCur);}
 function gRedo(){gFlush();if(!gFut.length)return;gPast.push(gCur);gCur=gFut.pop();gRestore(gCur);}
 
@@ -2596,18 +2682,25 @@ const BANDS=typeof CompressionStream==='function';
 /* the longest sheet this browser can write at a DPI: in bands it only has to fit the finished file in memory,
    in one canvas it must stay under 32767 px a side (and about 16 MP on phones) */
 function gMaxLen(s,dpi){const k=dpi/25.4,cw=Math.round(s.fw*10*k);if(cw>32767)return 0;const px=BANDS?(TOUCH?100e6:400e6):(TOUCH?16e6:160e6);return Math.floor(Math.min(BANDS?1e6:32767,px/cw)/k);}
+let gBusy=false;
+/* what an exported sheet depends on: placements, design sizes, film width and DPI */
+const gExpKey=()=>JSON.stringify([G.sheets,G.items.map(it=>[it.id,it.wcm]),gs().fw,gs().dpi]);
 async function gExport(from,plan){
+  if(gBusy)return;
   if(!plan){
     const s=gs();if(!G.sheets.length)return toast('Chưa có gì để xuất');
-    if(G.sheets.some(sh=>overlaps(sh).size))return toast('Có hình đang chồng lên nhau',{l:'Auto xếp',f:()=>{gPack();gRemember();}});
+    if(G.sheets.some(sh=>overlaps(sh).size))return toast('Có hình đang chồng lên nhau',{l:'Tự xếp',f:()=>{gPack();gRemember();}});
     const mx=gMaxLen(s,s.dpi),bi=G.sheets.findIndex(sh=>sh.len>mx);
     if(!mx)return toast(`Film rộng ${fmt(s.fw)} cm quá lớn để xuất ở ${s.dpi} DPI. Chọn 150 DPI.`);
     if(bi>=0){const ok150=s.dpi>150&&G.sheets[bi].len<=gMaxLen(s,150);
-      return toast(`Tấm ${bi+1} dài ${fmt(G.sheets[bi].len/10)} cm, quá sức trình duyệt này ở ${s.dpi} DPI. Đặt “Dài tối đa” khoảng ${fmt(Math.floor(mx/10))} cm${ok150?' hoặc chọn 150 DPI':''} rồi xuất lại.`);}
+      return toast(`Tấm ${bi+1} dài ${fmt(G.sheets[bi].len/10)} cm, vượt giới hạn của trình duyệt này ở ${s.dpi} DPI. Đặt “Dài tối đa” khoảng ${fmt(Math.floor(mx/10))} cm${ok150?' hoặc chọn 150 DPI':''} rồi xuất lại.`);}
     /* the sheets are copied now: edits made while the files are written don't mix into them */
-    plan={s,sheets:G.sheets.map(sh=>({len:sh.len,pl:sh.pl.map(p=>{const[w,h]=plWH(p);return{p:{...p},w,h,src:lib.get(p.id).src};})}))};
+    plan={s,key:gExpKey(),sheets:G.sheets.map(sh=>({len:sh.len,pl:sh.pl.map(p=>{const[w,h]=plWH(p);return{p:{...p},w,h,src:lib.get(p.id).src};})}))};
+  }else{
+    /* "Tải tấm i/n" after the film was edited: the earlier sheets no longer match, so the export starts again */
+    gFlush();if(plan.key!==gExpKey())return toast('Film đã thay đổi sau khi tải tấm trước, nên cần tạo lại các tấm từ đầu.',{l:'Xuất lại từ tấm 1',f:()=>gExport()},true);
   }
-  const S=plan.s,k=S.dpi/25.4,cw=Math.round(S.fw*10*k),n=plan.sheets.length,btn=$('gExport');btn.disabled=true;
+  const S=plan.s,k=S.dpi/25.4,cw=Math.round(S.fw*10*k),n=plan.sheets.length,btn=$('gExport');btn.disabled=true;gBusy=true;
   try{
     for(let i=from||0;i<n;i++){
       const sh=plan.sheets[i],chh=Math.round(sh.len*k),fn=`gang-sheet_${String(S.fw)}x${Math.ceil(sh.len)/10}cm_${i+1}.png`;
@@ -2624,7 +2717,7 @@ async function gExport(from,plan){
     }
     if(n>1)toast(TOUCH?`Đã tạo đủ ${n} tấm.`:`Đã tải ${n} tấm. Nếu trình duyệt hỏi có cho tải nhiều file không, hãy chọn Cho phép.`,null,!TOUCH);
   }catch(e){toast('Không xuất được, có thể do thiếu bộ nhớ. Thử 150 DPI hoặc film ngắn hơn.');}
-  finally{btn.disabled=false;btn.textContent='Xuất gang sheet PNG';}
+  finally{gBusy=false;btn.disabled=false;btn.textContent='Xuất gang sheet PNG';}
 }
 
 /* --- mode --- */
@@ -2658,9 +2751,12 @@ function hitPl(c,e){
   for(let j=sh.pl.length-1;j>=0;j--){const p=sh.pl[j],[w,h]=plWH(p);if(mx>=p.x&&mx<=p.x+w&&my>=p.y&&my<=p.y+h)return{i,j,mx,my};}
   return{i,j:-1,mx,my};
 }
+let tapD=null;
 sheetsEl.addEventListener('pointerdown',e=>{
   const c=e.target.closest('canvas');if(!c||!c._k)return;
   const h=hitPl(c,e),prev=G.sel;
+  /* a finger (or pen) on a design that isn't selected may be starting a scroll: it selects on release, if it didn't move */
+  if(e.pointerType!=='mouse'&&!(h.j>=0&&prev&&prev.si===h.i&&prev.pi===h.j)){tapD={c,x:e.clientX,y:e.clientY};return;}
   if(h.j<0){G.sel=null;if(prev)redrawSheets();return;}
   const p=G.sheets[h.i].pl[h.j];G.sel={si:h.i,pi:h.j};gd={c,i:h.i,j:h.j,ox:h.mx-p.x,oy:h.my-p.y,moved:false};
   c.setPointerCapture(e.pointerId);redrawSheets();
@@ -2668,12 +2764,18 @@ sheetsEl.addEventListener('pointerdown',e=>{
 sheetsEl.addEventListener('pointermove',e=>{
   if(!gd)return;const s=gs(),sh=G.sheets[gd.i],p=sh.pl[gd.j],[w,h]=plWH(p),r=gd.c.getBoundingClientRect(),k=gd.c._k;
   const nx=inside(Math.round((e.clientX-r.left-GUT)/k-gd.ox),s.m,s.fw*10-s.m-w),ny=inside(Math.round((e.clientY-r.top)/k-gd.oy),s.m,s.maxL*10-s.m-h);
-  if(nx===p.x&&ny===p.y)return;p.x=nx;p.y=ny;gd.moved=true;relen(sh);drawSheet(gd.i);
+  if(nx===p.x&&ny===p.y)return;p.x=nx;p.y=ny;gd.moved=true;relen(sh);drawSheet(gd.i);gSelUI();
 });
 const gUp=()=>{if(!gd)return;const m=gd.moved;gd=null;if(m){G.manual=true;gRender();gRemember();}};
-sheetsEl.addEventListener('pointerup',gUp);sheetsEl.addEventListener('pointercancel',gUp);
-/* phones: a finger on a design drags it; anywhere else on the film scrolls the page */
-sheetsEl.addEventListener('touchstart',e=>{const c=e.target.closest&&e.target.closest('canvas');if(!c||!c._k||e.touches.length!==1)return;if(hitPl(c,e.touches[0]).j>=0)e.preventDefault();},{passive:false});
+sheetsEl.addEventListener('pointerup',e=>{
+  if(tapD){const t=tapD;tapD=null;
+    if(t.c.isConnected&&Math.abs(e.clientX-t.x)+Math.abs(e.clientY-t.y)<12){const h=hitPl(t.c,e);G.sel=h.j>=0?{si:h.i,pi:h.j}:null;redrawSheets();if(G.sel)gSay();}
+    return;}
+  gUp();
+});
+sheetsEl.addEventListener('pointercancel',()=>{tapD=null;gUp();});
+/* phones: a finger on the selected design drags it; anywhere else on the film scrolls */
+sheetsEl.addEventListener('touchstart',e=>{const c=e.target.closest&&e.target.closest('canvas');if(!c||!c._k||e.touches.length!==1)return;const h=hitPl(c,e.touches[0]),S=G.sel;if(h.j>=0&&S&&S.si===h.i&&S.pi===h.j)e.preventDefault();},{passive:false});
 sheetsEl.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;
   if(b.dataset.a==='png')$('gFile').click();
   else if(!seeding){const id=await addFromSep(1);if(id){renderItems();gPack();gRemember();}}});
@@ -2681,7 +2783,7 @@ $('gItems').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const id=+b.closest('li').dataset.id,it=itm(id),a=b.dataset.a;if(!it)return;
   if(a==='inc'||a==='dec'){it.qty=Math.max(0,Math.min(999,it.qty+(a==='inc'?1:-1)));gPack();gRemember();}
   else if(a==='fill')gFill(id);
-  else if(a==='rm'){G.items=G.items.filter(x=>x.id!==id);renderItems();gPack();gRemember();toast(`Đã bỏ “${lib.get(id).name}”`,{l:'Hoàn tác',f:gUndo});}
+  else if(a==='rm'){const nm=lib.get(id).name;G.items=G.items.filter(x=>x.id!==id);renderItems();gPack();const r=gRemember(true);toast(`Đã bỏ “${nm}”`+(r===2?'. '+lostMsg():'')+'.',{l:'Hoàn tác',f:gUndo});}
 });
 $('gItems').addEventListener('change',e=>{
   const li=e.target.closest('li');if(!li)return;const it=itm(+li.dataset.id);if(!it)return;
@@ -2697,10 +2799,12 @@ $('gItems').addEventListener('focusout',e=>{if(!$('gItems').contains(e.relatedTa
 $('gPanel').addEventListener('input',e=>{
   const id=e.target.id;
   if(id==='gPrice'){gSync();renderStats();}
-  else if(['gM','gG','gRot'].includes(id)){gSync();gPack(true);}
+  /* while a slider moves: one quick packing per step. The full packing and the undo step come with the change event,
+     or a moment after the last move when the slider is let go where it started (no change event then) */
+  else if(['gM','gG','gRot'].includes(id)){gSync();gPack(true);clearTimeout(gqt);gqt=setTimeout(()=>{gqt=0;gPack();gRemember();},900);}
 });
 $('gPanel').addEventListener('change',e=>{
-  if(e.target.closest('#gItems'))return;const id=e.target.id;
+  if(e.target.closest('#gItems'))return;const id=e.target.id;clearTimeout(gqt);gqt=0;
   if(['gW','gL','gM','gG','gRot'].includes(id)){gSync();gPack();}else gSync();
   gRemember();
 });
@@ -2708,10 +2812,10 @@ $('gChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('gW').
 $('gAddSep').onclick=async()=>{if(seeding)return;const id=await addFromSep(1);if(id){renderItems();gPack();gRemember();}};
 $('gAddPng').onclick=()=>$('gFile').click();
 $('gFile').onchange=e=>{gAddFiles([...e.target.files]);e.target.value='';};
-$('gAuto').onclick=()=>{gPack();gRemember();toast('Đã xếp lại tự động',{l:'Hoàn tác',f:gUndo});};
+$('gAuto').onclick=()=>{gPack();const r=gRemember(true);toast(r?'Đã xếp lại tự động.':'Các hình đã được xếp tự động sẵn, không có gì thay đổi.',r?{l:'Hoàn tác',f:gUndo}:null);};
 $('gRotSel').onclick=gRotate;$('gDel').onclick=gDelete;$('gExport').onclick=()=>gExport();
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);};
-$('toGang').onclick=async()=>{const id=await addFromSep(1,true);if(!id)return;G.seeded=true;renderItems();gPack();gRemember();setMode('gang');toast(`Đã thêm “${name}” vào gang sheet`);};
+$('toGang').onclick=async()=>{const id=await addFromSep(1,true);if(!id)return;G.seeded=true;renderItems();gPack();const r=gRemember(true);setMode('gang');toast(`Đã thêm “${name}” vào gang sheet`+(r===2?'. '+lostMsg()+'.':''),r===2?{l:'Hoàn tác',f:gUndo}:null);};
 window.addEventListener('hashchange',()=>{const m=hashMode();if(m!==mode)setMode(m);});
 window.addEventListener('popstate',()=>{const m=hashMode();if(m!==mode)setMode(m);});
 $('homeBtn').onclick=e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();setMode('home');};
