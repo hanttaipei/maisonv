@@ -1,7 +1,12 @@
-﻿Real-ESRGAN General x4v3 (realesr-general-x4v3)
+﻿Real-ESRGAN General x4v3 (realesr-general-x4v3), served from this site
 ONNX export from Qualcomm AI Hub Models v0.68.0:
 https://huggingface.co/qualcomm/Real-ESRGAN-General-x4v3
-Original model and weights: https://github.com/xinntao/Real-ESRGAN
+
+Real-ESRGAN x4plus (RealESRGAN_x4plus, RRDBNet 23 blocks), loaded from Hugging Face
+fp16 ONNX conversion by SkillSafe, revision 107475e49b7d46412cc966481efccc3500955801:
+https://huggingface.co/skillsafe-ai/realesrgan-x4plus
+
+Original models and weights: https://github.com/xinntao/Real-ESRGAN
 
 BSD 3-Clause License
 
