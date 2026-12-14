@@ -484,12 +484,15 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
   <details open>
     <summary>Xóa nền</summary>
     <div class="lbl">Nền một màu (thiết kế, logo)</div>
-    <label class="tog"><input type="checkbox" id="ko" checked> Xóa nền theo màu (Color to Alpha)</label>
+    <label class="tog"><input type="checkbox" id="ko" checked> Xóa nền theo màu</label>
     <div class="row">
       <input type="color" id="bg" value="#000000" aria-label="Màu nền cần xóa">
       <button id="pick" aria-pressed="false" title="Eyedropper: bấm vào nền trên ảnh">Hút màu</button><button id="auto">Tự nhận nền</button><button id="useShirt">Xóa nền trùng màu áo</button>
     </div>
-    <p class="hint">Màu nền được đổi thành alpha (độ trong): hộp nền biến mất, còn quầng sáng và bóng mờ chuyển thành chấm in được.</p>
+    <p class="hint">Chỉ xóa phần nền nối ra mép ảnh và làm mịn viền, màu bên trong hình giữ nguyên.</p>
+    <label class="tog"><input type="checkbox" id="holes"> Xóa cả lỗ nền kín bên trong (lòng chữ O…)</label>
+    <label class="tog"><input type="checkbox" id="kall"> Knock-out cả vùng mờ (glow, khói)</label>
+    <p class="hint">Knock-out trừ màu nền khỏi mọi điểm ảnh: quầng sáng, bóng mờ hòa vào màu áo, nhưng màu mực đậm hoặc sáng hơn bản gốc. Hợp với ảnh glow trên nền đen in áo tối.</p>
     <div class="lbl">Ảnh chụp, nền nhiều màu</div>
     <div class="row"><button id="aiBtn">Xóa nền bằng AI</button><label class="tog" id="aiTogL" hidden><input type="checkbox" id="ai"> Dùng nền AI</label></div>
     <div id="aiProg" hidden><div class="meter" id="aiMeter"><i id="aiBar"></i></div><div class="row"><span class="hint" id="aiMsg"></span><button id="aiStop">Hủy</button></div></div>
@@ -696,6 +699,79 @@ function tex(shape){
   for(let k=0;k<n;){let m=k;while(m+1<n&&s[o[m+1]]===s[o[k]])m++;const r=(k+m+1)/(2*n);for(let q=k;q<=m;q++)t[o[q]]=r;k=m+1;}
   return TX[shape]=t;
 }
+/* ---------- colour knockout that removes only the real background ----------
+   D: how far a pixel is from the background colour, 0 (the background itself) to 255, as the plain largest channel
+   difference: JPEG noise on an off-white background then stays small. DN: the same distance scaled to the room each
+   channel has (the Color to Alpha measure), used to unmix the rim.
+   The background is what reaches the picture's edge in the background colour (D<=KT). The pixels next to it,
+   within rad px (the anti-aliased rim), get the alpha of a mix of the background and the colour beside them;
+   every other pixel keeps its colour and prints solid.
+   mk: 0 design, 1 background, 2 a pocket of background colour closed in by the design (kept unless p.holes), 3 rim.
+   kl: for a rim pixel, the distance of the colour beside it. */
+const KT=26;
+function kdist(src,n,c){
+  const br=c[0],bg=c[1],bb=c[2],D=new Uint8Array(n),DN=new Uint8Array(n);
+  const lr=br?1/br:0,lg=bg?1/bg:0,lb=bb?1/bb:0,ur=br<255?1/(255-br):0,ug=bg<255?1/(255-bg):0,uq=bb<255?1/(255-bb):0;
+  for(let i=0,j=0;i<n;i++,j+=4){
+    if(!src[j+3])continue;
+    const r=src[j],g=src[j+1],b=src[j+2];
+    let a=r>br?(r-br)*ur:(br-r)*lr;
+    const x=g>bg?(g-bg)*ug:(bg-g)*lg;if(x>a)a=x;
+    const y=b>bb?(b-bb)*uq:(bb-b)*lb;if(y>a)a=y;
+    DN[i]=(a*255+.5)|0;
+    let e=r>br?r-br:br-r;const f=g>bg?g-bg:bg-g;if(f>e)e=f;const h=b>bb?b-bb:bb-b;if(h>e)e=h;
+    D[i]=e;
+  }
+  return[D,DN];
+}
+function kedge(src,W,H,p,k){
+  const n=W*H,[D,DN]=kdist(src,n,p.bgc),mk=new Uint8Array(n),st=[];
+  /* scanline flood fill over background-coloured pixels: from label to label, returns the area */
+  const fill=(x0,y0,from,to)=>{
+    let area=0;st.push(x0,y0);
+    while(st.length){
+      const y=st.pop(),x=st.pop(),o=y*W;
+      if(mk[o+x]!==from||D[o+x]>KT)continue;
+      let l=x,r=x;
+      while(l>0&&mk[o+l-1]===from&&D[o+l-1]<=KT)l--;
+      while(r<W-1&&mk[o+r+1]===from&&D[o+r+1]<=KT)r++;
+      mk.fill(to,o+l,o+r+1);area+=r-l+1;
+      for(let y2=y-1;y2<=y+1;y2+=2){
+        if(y2<0||y2>=H)continue;
+        const o2=y2*W;let on=false;
+        for(let x2=l;x2<=r;x2++){const ok=mk[o2+x2]===from&&D[o2+x2]<=KT;if(ok&&!on)st.push(x2,y2);on=ok;}
+      }
+    }
+    return area;
+  };
+  const edge=(x,y)=>{const i=y*W+x;if(!mk[i]&&D[i]<=KT)fill(x,y,0,1);};
+  for(let x=0;x<W;x++){edge(x,0);edge(x,H-1);}
+  for(let y=0;y<H;y++){edge(0,y);edge(W-1,y);}
+  /* pockets the design closes in (inside an O, between an arm and the body): counted from about 1 × 1 mm */
+  const ppc=p.dpi*k/2.54,minA=Math.max(4,Math.round(.01*ppc*ppc));let holes=0;
+  for(let i=0;i<n;i++)if(!mk[i]&&D[i]<=KT){const y=(i/W)|0,x=i-y*W;if(fill(x,y,0,2)>=minA){holes++;if(p.holes)fill(x,y,2,1);}}
+  /* distance to the background (8 neighbours), counted up to cap; the rim is about two source pixels wide */
+  const rad=Math.max(1,Math.round((2*Math.max(1,p.sc||1)+1)*k)),cap=Math.min(250,2*rad+2),ds=new Uint8Array(n);
+  let dn=0,dsoft=0;
+  for(let i=0;i<n;i++){if(mk[i]===1)continue;ds[i]=cap;if(D[i]>KT){dn++;if(D[i]<102)dsoft++;}}
+  for(let y=0;y<H;y++){const o=y*W;for(let x=0;x<W;x++){const i=o+x;let d=ds[i];if(!d)continue;
+    if(x>0&&ds[i-1]+1<d)d=ds[i-1]+1;
+    if(y>0){const u=i-W;if(ds[u]+1<d)d=ds[u]+1;if(x>0&&ds[u-1]+1<d)d=ds[u-1]+1;if(x<W-1&&ds[u+1]+1<d)d=ds[u+1]+1;}
+    ds[i]=d;}}
+  for(let y=H-1;y>=0;y--){const o=y*W;for(let x=W-1;x>=0;x--){const i=o+x;let d=ds[i];if(!d)continue;
+    if(x<W-1&&ds[i+1]+1<d)d=ds[i+1]+1;
+    if(y<H-1){const v=i+W;if(ds[v]+1<d)d=ds[v]+1;if(x<W-1&&ds[v+1]+1<d)d=ds[v+1]+1;if(x>0&&ds[v-1]+1<d)d=ds[v-1]+1;}
+    ds[i]=d;}}
+  /* the colour beside a rim pixel: the largest distance within rad+1 px (row maxima first, then columns) */
+  const R2=rad+1,hm=new Uint8Array(n);
+  for(let y=0;y<H;y++){const o=y*W;for(let x=0;x<W;x++){const i=o+x,d=ds[i];if(!d||d>=cap)continue;
+    let m=0;const e=o+(x+R2<W?x+R2:W-1);for(let q=o+(x>R2?x-R2:0);q<=e;q++)if(DN[q]>m)m=DN[q];hm[i]=m;}}
+  for(let y=0;y<H;y++){const o=y*W,a=(y>R2?y-R2:0)*W,b=(y+R2<H?y+R2:H-1)*W;
+    for(let x=0;x<W;x++){const i=o+x,d=ds[i];if(!d||d>rad||mk[i]===2)continue;
+      let m=0;for(let q=a+x,e=b+x;q<=e;q+=W)if(hm[q]>m)m=hm[q];
+      mk[i]=3;ds[i]=m;}}
+  return{mk,kl:ds,holes,soft:dn?dsoft/dn:0};
+}
 onmessage=e=>{
   const m=e.data,t0=performance.now();
   if(m.src)S.full={W:m.src.w,H:m.src.h,src:new Uint8ClampedArray(m.src.buf)};
@@ -708,10 +784,17 @@ onmessage=e=>{
   /* alpha under lo is dropped; above it coverage starts at lo, so the smallest dot is lo of a cell
      (the print-safe minimum the tips report) instead of shrinking to single pixels */
   for(let i=0;i<256;i++){let a=(i/255-lo)/(hi-lo);a=a<=0?0:a>=1?1:lo+(1-lo)*Math.pow(a,ig);L[i]=a;}
-  const rC=p.ub?Math.round(p.choke*k):0,C=rC>0?new Uint8Array(n):null;
+  const rC=p.ub?Math.round(p.choke*k):0,C=new Uint8Array(n);
   const T=tex(p.dot),cell=p.dpi*k/p.lpi,th=p.ang*Math.PI/180,c=Math.cos(th)/cell,s=Math.sin(th)/cell;
   const ko=p.ko,br=p.bgc[0],bg=p.bgc[1],bb=p.bgc[2],mode=p.mode,thr=(p.thr||50)/100;
   const bri=p.bri*2.55,sat=1+p.sat/100,adj=bri!==0||sat!==1;
+  /* "only the real background" is worked out once per picture and setting, then reused while sliders move */
+  let KM=null,KL=null;
+  if(ko&&!p.kall){
+    const key=[br,bg,bb,p.holes?1:0,p.sc,p.dpi,k].join();
+    if(!st.kc||st.kc.key!==key)st.kc={key,...kedge(src,W,H,p,k)};
+    KM=st.kc.mk;KL=st.kc.kl;
+  }
   let cov=0;
   for(let y=0;y<H;y++){
     let u=y*s,v=y*c;
@@ -719,14 +802,24 @@ onmessage=e=>{
       const sa=src[j+3];
       if(!sa){hist[0]++;continue;}
       let r=src[j],g=src[j+1],b=src[j+2],A=1;
-      if(ko){
+      /* knockout: the background goes, a rim pixel is unmixed from it, the rest of the design stays as it is;
+         with p.kall (no KM) every pixel is unmixed from the background colour, as Color to Alpha does */
+      const km=KM?KM[i]:3;
+      if(ko&&km===1)A=0;
+      else if(ko&&km===3){
         const ar=r>br?(r-br)/(255-br):r<br?(br-r)/br:0;
         const ag=g>bg?(g-bg)/(255-bg):g<bg?(bg-g)/bg:0;
         const ab=b>bb?(b-bb)/(255-bb):b<bb?(bb-b)/bb:0;
-        A=ar>ag?ar:ag;if(ab>A)A=ab;
-        if(A>0){r=(r-br)/A+br;g=(g-bg)/A+bg;b=(b-bb)/A+bb;}
+        let d=ar>ag?ar:ag;if(ab>d)d=ab;
+        let ac=d,e=r>br?r-br:br-r;const f=g>bg?g-bg:bg-g;if(f>e)e=f;const h=b>bb?b-bb:bb-b;if(h>e)e=h;
+        /* a rim pixel is a mix of the background and the colour beside it: its share of that colour is d/dl;
+           the faintest ones, close to the background colour, fade out instead of leaving specks.
+           Knock-out of everything drops only what is within noise of the background (5%, under the smallest dot) */
+        if(KM){const dl=KL[i]/255,w=(e-KT)/KT;ac=d<dl?d/dl:1;A=w>=1?ac:w<=0?0:ac*w;}
+        else A=e<=12?0:d;
+        if(ac>0){r=(r-br)/ac+br;g=(g-bg)/ac+bg;b=(b-bb)/ac+bb;}
       }
-      const a=(A*sa+.5)|0;hist[a]++;if(C)C[i]=a;
+      const a=(A*sa+.5)|0;hist[a]++;C[i]=a;
       const f=L[a];if(f<=0)continue;
       let o;
       if(mode===0)o=f>=1?255:(f>T[((((v-Math.floor(v))*R)|0)&M)*R+((((u-Math.floor(u))*R)|0)&M)]?255:0);
@@ -740,7 +833,7 @@ onmessage=e=>{
   let base=null,wcov=0;
   if(p.ub){
     base=new Uint8ClampedArray(n*4);
-    if(C){
+    if(rC>0){
       /* choke the continuous coverage, then screen it with the same dot grid: the outer edge of the
          design shrinks by r px, but small halftone dots keep their white instead of being eroded away */
       const r=rC,t=new Uint8Array(n),B=new Uint8Array(n);
@@ -757,7 +850,8 @@ onmessage=e=>{
       }
     }else for(let j=3;j<n*4;j+=4){const a=out[j];if(a){base[j-3]=base[j-2]=base[j-1]=255;base[j]=a;wcov+=a;}}
   }
-  postMessage({q,w:W,h:H,out:out.buffer,base:base?base.buffer:null,hist,cov:cov/255/n,wcov:wcov/255/n,ms:Math.round(performance.now()-t0)},base?[out.buffer,base.buffer]:[out.buffer]);
+  const kc=KM?st.kc:null;
+  postMessage({q,w:W,h:H,out:out.buffer,base:base?base.buffer:null,ca:C.buffer,hist,cov:cov/255/n,wcov:wcov/255/n,holes:kc?kc.holes:0,soft:kc?kc.soft:0,ms:Math.round(performance.now()-t0)},base?[out.buffer,base.buffer,C.buffer]:[out.buffer,C.buffer]);
 };
 </script>
 
@@ -912,7 +1006,7 @@ const stage=$('stage'),box=$('box'),cvO=$('cvO'),cvR=$('cvR'),cvB=$('cvB'),tP=do
 const gO=cvO.getContext('2d',{willReadFrequently:true}),gR=cvR.getContext('2d'),gB=cvB.getContext('2d'),gP=tP.getContext('2d',{willReadFrequently:true});
 const SW=[['Đen','#141414'],['Trắng','#f4f4f2'],['Xám','#8e9095'],['Đỏ','#b3202a'],['Xanh navy','#1e2b4d'],['Xanh rêu','#4a5a3a'],['Vàng','#e8b62c'],['Hồng','#e98aa9'],['Be','#d9c7a7']];
 const CHIPS=[['Ngực trái',9],['Tay áo',7],['A4',21],['Mặt trước',28],['Khổ lớn',35]];
-const DEF={proc:'dtf',shirt:'#141414',ko:true,ai:false,up:false,bg:'#000000',wcm:25,dpi:300,lo:6,hi:94,gam:1,mode:'0',thr:50,lpi:30,ang:22.5,dot:'round',ub:true,choke:1,bri:0,sat:0};
+const DEF={proc:'dtf',shirt:'#141414',ko:true,ai:false,up:false,bg:'#000000',wcm:25,dpi:300,lo:6,hi:94,gam:1,mode:'0',thr:50,lpi:30,ang:22.5,dot:'round',ub:true,choke:1,bri:0,sat:0,kall:false,holes:false};
 /* phones and tablets (iOS Safari caps one canvas at about 16.7 MP) get smaller pixel budgets */
 const TOUCH=matchMedia('(pointer:coarse)').matches;
 const HT={lo:6,hi:94,gam:1,mode:'0',thr:50,lpi:30,ang:22.5,dot:'round'};
@@ -921,7 +1015,7 @@ const FMT={lo:v=>v+'%',hi:v=>v+'%',gam:v=>v.toFixed(2),thr:v=>v+'%',lpi:v=>v+' L
 const KEY='maisonv.v1';
 
 let img=null,name='thiet-ke',info={},W=0,H=0,PW=0,PH=0,kP=1,pendingSrc=null,pendingPrev=null;
-let busy=false,queued=null,fresh=false,waiters=[],idleT=0,lastHist=null,stats=null;
+let busy=false,queued=null,fresh=false,waiters=[],idleT=0,lastHist=null,stats=null,covMap=null;
 let zoom=1,fitMode=true,picking=false,drag=null,prepared={wcm:0,dpi:0,ai:false,up:false},tt=0,lupeOn=true,sp=50,tipsCache=[];
 let aiMask=null,aiImg=null,aiW=null,aiRun=null,aiThen=null;
 let upImg=null,upK=0,upW=null,upRun=null,aiUp=null,lastCtl=null;
@@ -962,7 +1056,7 @@ const worker=new Worker(wkUrl('wk'));
 
 const radio=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
 function params(){
-  const p={proc:radio('proc')||'dtf',shirt:$('shirt').value,ko:$('ko').checked,ai:$('ai').checked,up:$('up').checked,bg:$('bg').value,dot:$('dot').value,ub:$('ub').checked,mode:radio('mode')||'0'};
+  const p={proc:radio('proc')||'dtf',shirt:$('shirt').value,ko:$('ko').checked,kall:$('kall').checked,holes:$('holes').checked,ai:$('ai').checked,up:$('up').checked,bg:$('bg').value,dot:$('dot').value,ub:$('ub').checked,mode:radio('mode')||'0'};
   for(const k of NUM)p[k]=+$(k).value;
   if(!(p.wcm>=2))p.wcm=2;if(p.wcm>120)p.wcm=120;
   return p;
@@ -970,7 +1064,7 @@ function params(){
 function setParams(q){
   const p={...DEF,...q};
   for(const k of NUM)$(k).value=p[k];
-  $('shirt').value=p.shirt;$('bg').value=p.bg;$('ko').checked=!!p.ko;$('ai').checked=!!p.ai;$('up').checked=!!p.up;$('ub').checked=!!p.ub;$('dot').value=p.dot;
+  $('shirt').value=p.shirt;$('bg').value=p.bg;$('ko').checked=!!p.ko;$('kall').checked=!!p.kall;$('holes').checked=!!p.holes;$('ai').checked=!!p.ai;$('up').checked=!!p.up;$('ub').checked=!!p.ub;$('dot').value=p.dot;
   for(const n of ['mode','proc']){const r=document.querySelector(`input[name=${n}][value="${p[n]}"]`);if(r)r.checked=true;}
   sync();
 }
@@ -981,7 +1075,7 @@ function sync(){
   for(const b of document.querySelectorAll('#sw button'))b.setAttribute('aria-pressed',b.dataset.c.toLowerCase()===p.shirt.toLowerCase());
   for(const b of document.querySelectorAll('#chips button'))b.setAttribute('aria-pressed',+b.dataset.w===p.wcm);
   for(const [id,m] of [['htOpts','0'],['thOpts','1']]){const el=$(id),off=p.mode!==m;el.classList.toggle('shut',off);el.inert=off;}
-  $('choke').disabled=!p.ub;
+  $('choke').disabled=!p.ub;$('kall').disabled=!p.ko;$('holes').disabled=!p.ko||p.kall;
   const aiF=!!aiImg&&document.activeElement===$('aiBtn');
   $('aiTogL').hidden=!aiImg;$('aiBtn').hidden=!!aiImg;if(aiF)$('ai').focus();
   $('choke_o').textContent=p.choke?cmf(p.choke/p.dpi*2.54,3)+' cm':'0 cm';
@@ -998,7 +1092,7 @@ function run(q){if(!W)return;clearTimeout(idleT);fresh=false;queued=q||'full';if
 function flush(){
   const q=queued==='prev'&&PW?'prev':'full';queued=null;busy=true;
   $('busy').textContent=q==='prev'?'Xem nhanh…':'Đang xử lý…';$('busy').hidden=false;
-  const p=params(),msg={q,k:kP,p:{...p,bgc:hex(p.bg),mode:+p.mode}},tr=[];
+  const p=params(),msg={q,k:kP,p:{...p,bgc:hex(p.bg),mode:+p.mode,sc:prepared.src&&prepared.src.width?W/prepared.src.width:1}},tr=[];
   if(pendingSrc){msg.src={w:pendingSrc.width,h:pendingSrc.height,buf:pendingSrc.data.buffer};tr.push(msg.src.buf);pendingSrc=null;}
   if(pendingPrev){msg.prev={w:pendingPrev.width,h:pendingPrev.height,buf:pendingPrev.data.buffer};tr.push(msg.prev.buf);pendingPrev=null;}
   worker.postMessage(msg,tr);
@@ -1008,7 +1102,7 @@ worker.onmessage=e=>{
   if(d.q==='full'&&d.w===W&&d.h===H){
     gR.putImageData(new ImageData(new Uint8ClampedArray(d.out),W,H),0,0);
     if(d.base)gB.putImageData(new ImageData(new Uint8ClampedArray(d.base),W,H),0,0);else gB.clearRect(0,0,W,H);
-    stats={cov:d.cov,wcov:d.wcov,ms:d.ms};
+    stats={cov:d.cov,wcov:d.wcov,ms:d.ms,holes:d.holes,soft:d.soft};covMap=d.ca?new Uint8Array(d.ca):null;
   }else if(d.q==='prev'&&d.w===PW&&d.h===PH){
     gP.putImageData(new ImageData(new Uint8ClampedArray(d.out),PW,PH),0,0);gR.clearRect(0,0,W,H);gR.drawImage(tP,0,0,W,H);
     gB.clearRect(0,0,W,H);
@@ -1049,7 +1143,7 @@ function prepare(detect){
   if(detect||aiCh){info=analyze(pendingSrc);if(detect)applyDetect();}
   const sw=(u?upImg:img).width;
   $('srcInfo').textContent=`${name} · ${u?'ảnh đã phóng AI, ':'ảnh '}in đẹp tối đa ${cmf(sw/300*2.54)} cm ngang ở 300 DPI`;
-  lastHist=null;stats=null;
+  lastHist=null;stats=null;covMap=null;
   sync();
   if(fitMode)fit();else applyZoom();
   run('full');
@@ -1067,6 +1161,8 @@ function analyze(id){
   return{trans:false,bg,uni};
 }
 function applyDetect(){
+  /* a new picture starts with the plain knockout: holes and knock-out of soft areas are chosen per picture */
+  $('kall').checked=false;$('holes').checked=false;
   if(info.trans){$('ko').checked=false;return;}
   $('bg').value=toHex(...info.bg);$('ko').checked=info.uni>=.6;
 }
@@ -1087,8 +1183,15 @@ function advise(){
     if(info.uni<.8)L.push({k:'warn',t:`Nền nhiều màu (chỉ ${u}% viền cùng màu): xóa theo màu sẽ còn sót. AI tách được chủ thể khỏi nền phức tạp.`,a:aiImg?{l:'Dùng nền AI',set:{ai:true,ko:false}}:{l:'Xóa nền bằng AI',f:aiStart}});
     else if(!p.ko)L.push({k:'warn',t:`Nền ${nm} sẽ in thành một khối mực (hộp nền).`,a:{l:'Bật xóa nền',set:{ko:true,bg:toHex(...info.bg)}},auto:1});
     else L.push({k:'ok',t:`Nền ${nm} (đồng nhất ${u}%) đang được xóa.`});
+    if(p.ko&&p.kall)L.push({k:'info',t:'Đang knock-out cả vùng mờ: màu nền được trừ khỏi mọi điểm ảnh, nên màu mực đậm hoặc sáng hơn bản gốc. Hợp với ảnh glow, khói trên nền đen in áo tối.',a:{l:'Chỉ xóa nền quanh hình',set:{kall:false}}});
+    else if(p.ko&&stats){
+      const nh=stats.holes||0;
+      if(nh&&!p.holes)L.push({k:'info',t:`Có ${nh} lỗ nền nằm kín bên trong hình (như lòng chữ O, khe giữa tay và người). Đang giữ lại nên sẽ in thành mảng màu nền.`,a:{l:'Xóa luôn các lỗ nền bên trong',set:{holes:true}}});
+      else if(nh)L.push({k:'ok',t:`Đã xóa ${nh} lỗ nền nằm kín bên trong hình.`,a:{l:'Giữ lại',set:{holes:false}}});
+      if(stats.soft>.35&&lum(hex(p.bg))<60&&lum(sh)<100)L.push({k:'info',t:'Ảnh có nhiều vùng mờ, glow hoặc bóng tối trên nền đen. In áo tối có thể bật “Knock-out cả vùng mờ” để các vùng này hòa vào màu áo và đỡ tốn mực.',a:{l:'Bật knock-out cả vùng mờ',set:{kall:true}}});
+    }
     const bl=lum(info.bg);
-    if(p.ko&&Math.abs(bl-lum(sh))>140){
+    if(p.ko&&p.kall&&Math.abs(bl-lum(sh))>140){
       const dark=bl<128;
       L.push({k:'info',t:`Thiết kế làm trên nền ${dark?'tối':'sáng'}, nhưng áo đang ${dark?'sáng':'tối'}: màu lên áo sẽ khác bản gốc.`,a:{l:dark?'Xem trên áo đen':'Xem trên áo trắng',set:{shirt:dark?'#141414':'#f4f4f2'}}});
     }
@@ -1191,9 +1294,11 @@ function drawHist(){
 
 /* ---------- loupe & pixel inspector ---------- */
 function coverageAt(x,y){
-  const d=gO.getImageData(x,y,1,1).data,p=params(),b=hex(p.bg);let A=1;
-  if(p.ko){A=0;for(let i=0;i<3;i++){const c=d[i],q=b[i],a=c>q?(c-q)/(255-q):c<q?(q-c)/q:0;if(a>A)A=a;}}
-  const a=Math.round(A*d[3])/255;const lo=p.lo/100;let f=(a-lo)/((p.hi-p.lo)/100);f=f<=0?0:f>=1?1:lo+(1-lo)*Math.pow(f,1/p.gam);
+  const d=gO.getImageData(x,y,1,1).data,p=params();let a;
+  /* the coverage the last full run worked out; until it arrives, the plain distance from the background colour */
+  if(covMap&&covMap.length===W*H)a=covMap[y*W+x]/255;
+  else{const b=hex(p.bg);let A=1;if(p.ko){A=0;for(let i=0;i<3;i++){const c=d[i],q=b[i],v=c>q?(c-q)/(255-q):c<q?(q-c)/q:0;if(v>A)A=v;}}a=Math.round(A*d[3])/255;}
+  const lo=p.lo/100;let f=(a-lo)/((p.hi-p.lo)/100);f=f<=0?0:f>=1?1:lo+(1-lo)*Math.pow(f,1/p.gam);
   return{f,hex:toHex(d[0],d[1],d[2]),mode:p.mode,thr:p.thr};
 }
 let lpRaf=0,lpEv=null;
