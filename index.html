@@ -323,7 +323,6 @@ body[data-mode=up] #histGrp,body[data-mode=home] #histGrp{visibility:hidden}
 .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;border-radius:6px}
 #hResume{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hnote{margin:16px 0 0;max-width:480px;color:#bcb2a2;font-size:13px;line-height:1.55}
 .trust{display:flex;flex-wrap:wrap;gap:6px 18px;margin:26px 0 0;padding:0;list-style:none;color:var(--mute);font-size:13px}
 .trust li{display:flex;align-items:center;gap:8px}
 .trust li::before{content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--acc)}
@@ -430,7 +429,6 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
     <h1>Chuẩn bị file in DTF &amp; DTG <em>chỉ trong vài giây</em></h1>
     <p class="lead">Xóa nền, đổi vùng mờ thành chấm halftone, tạo lót trắng, phóng ảnh bằng AI và xếp gang sheet tiết kiệm film. Tất cả chạy ngay trên trình duyệt.</p>
     <div class="cta"><button class="pri big" id="hOpen">Mở ảnh để bắt đầu</button><button class="big" id="hResume" hidden>Làm tiếp</button></div>
-    <p class="hnote" id="hNote" hidden>Bài đang làm được tự lưu trong trình duyệt này. Muốn giữ lâu hoặc mở trên máy khác, hãy bấm Lưu dự án ở thanh trên cùng.</p>
     <ul class="trust"><li>Miễn phí</li><li>Không cần tài khoản</li><li>Ảnh không rời máy bạn</li></ul>
    </div>
   </div>
@@ -1265,12 +1263,10 @@ async function saveProject(){
 }
 /* every image or project load gets a number: if a newer one starts while an older one is still decoding, the older one is dropped */
 let loadSeq=0;
-/* project files carry data: URLs; the autosave hands over blob: URLs of its own */
-const okSrc=s=>okUrl(s)||typeof s==='string'&&s.startsWith('blob:');
-async function openProject(o,rs){
-  /* rs is set for the start-up restore: it keeps the load number from before it read the saved work,
-     so an image the visitor opens meanwhile wins the Tách màu part */
-  const restore=!!rs,seq=restore?rs.seq:++loadSeq,miss=[];
+/* project files carry their images as data: URLs */
+const okSrc=okUrl;
+async function openProject(o){
+  const seq=++loadSeq,miss=[];
   /* every part is decoded on its own: a broken one is reported and skipped, the rest still opens */
   const get=async(src,what)=>{try{const im=await loadImg(src);if(!im.width||!im.height)throw new Error('size');return im;}catch(e){miss.push(what);return null;}};
   let im=null,upC=null,maskC=null,gl=null;
@@ -1279,9 +1275,8 @@ async function openProject(o,rs){
     if(okSrc(o.mask)){const m=await get(o.mask,'lớp xóa nền AI');if(m)maskC=toCanvas(m);}
   }
   if(o.gang&&Array.isArray(o.gang.items))gl=await decodeGang(o.gang,miss);
-  if(seq!==loadSeq){if(!restore)return null;im=null;}
-  /* a restored gang sheet only fills an empty one: designs added while it loaded are kept */
-  if(gl&&(!gl.size||restore&&G.items.length))gl=null;
+  if(seq!==loadSeq)return null;
+  if(gl&&!gl.size)gl=null;
   if(im){
     img=im;name=clean(o.name||'du-an')||'du-an';upReset();aiReset();
     if(upC){upImg=upC;upK=+o.up.k||0;upKey=String(o.up.key||'');}
@@ -1291,15 +1286,12 @@ async function openProject(o,rs){
     /* the border check reuses the pixels prepare() already read instead of copying the whole canvas again */
     dirty=false;setParams(st);prepare(false);info=analyze(pendingSrc||gO.getImageData(0,0,W,H));renderTips();remember();
   }
-  if(gl)applyGang(o.gang,gl,restore);
-  const res={sep:!!im,gang:gl?G.items.length:0,miss};
-  if(restore)return res;
+  if(gl)applyGang(o.gang,gl);
   const bad=miss.length?` Không đọc được: ${miss.join(', ')}.`:'';
-  if(!im&&!gl){toast('Không đọc được file này.'+bad);return res;}
+  if(!im&&!gl){toast('Không đọc được file này.'+bad);return false;}
   if(!im&&mode!=='gang')setMode('gang');
   toast('Đã mở dự án '+(im?name:'gang sheet')+'.'+bad);
-  if(im)asSaveSep(async()=>{const bl=s=>fetch(s).then(r=>r.blob());return{name,img:await bl(o.image),mask:maskC?await bl(o.mask):null,up:upC?{blob:await bl(o.up.image),k:upK,key:upKey}:null};});
-  return res;
+  return true;
 }
 async function decodeGang(g,miss){
   const L2=new Map();let bad=0;
@@ -1311,11 +1303,8 @@ async function decodeGang(g,miss){
   if(bad&&miss)miss.push(`${bad} thiết kế gang sheet`);
   return L2;
 }
-function applyGang(g,L2,restore){
+function applyGang(g,L2){
   lib.clear();for(const [k,v] of L2)lib.set(k,v);
-  /* a new set of designs: restored ones are already saved, ones from a project file are saved again under their ids,
-     and a save still encoding the old designs is dropped (gen) */
-  AS.gen++;AS.glib=restore?new Set(L2.keys()):new Set();
   G.items=g.items.filter(it=>lib.has(+it.id)).map(it=>({id:+it.id,wcm:+it.wcm||lib.get(+it.id).w0,qty:Math.max(0,+it.qty||0)}));
   G.sheets=(g.sheets||[]).map(sh=>({len:+sh.len||0,pl:(sh.pl||[]).filter(p=>lib.has(+p.id)).map(p=>({id:+p.id,rot:!!p.rot,x:+p.x||0,y:+p.y||0}))})).filter(sh=>sh.pl.length);
   G.seq=Math.max(0,...lib.keys());G.manual=!!g.manual;G.skip=(g.skip||[]).filter(id=>lib.has(+id)).map(Number);G.sel=null;G.hl=0;G.seeded=true;
@@ -1337,154 +1326,19 @@ async function loadFile(f){
     if(!im.width||!im.height)throw new Error('size');
     img=im;name=clean(f.name.replace(/\.[^.]+$/,''))||'thiet-ke';upReset();aiReset();
     prepare(true);remember();
-    asSaveSep({name,img:f,mask:null,up:null});
     const cx=!info.trans&&info.uni<.6;
     if(mode==='up')toast('Đã mở ảnh. Chọn mức phóng rồi bấm Phóng ảnh.');
     else toast(info.trans?'Đã mở ảnh. Ảnh có nền trong suốt sẵn.':cx?'Đã mở ảnh. Nền nhiều màu nên chưa xóa theo màu.':`Đã mở ảnh và tự xóa nền ${cname(info.bg)}.`,cx?{l:'Xóa nền bằng AI',f:aiStart}:{l:'Auto',f:autoBest});
   }catch(e){toast('Không đọc được file này');}
 }
 
-/* ---------- autosave: the open design, its AI layers and the gang sheet survive a reload ----------
-   Kept in this browser only (IndexedDB). Settings already live in localStorage.
-   - A reload in the same tab brings the work back by itself. A new visit (new tab, browser opened again) starts empty:
-     the home page offers "Mở lại bài trước", and the old work is replaced once new work is saved.
-   - Only one tab saves (Web Locks): a second tab says so and saves nothing, so two tabs never overwrite each other.
-   - Writes wait until the saved work has been brought back, then run one after another, in order.
-   - Each write reads the work as it is when it runs, so a write asked for during the restore saves the restored work. */
-const AS={db:null,q:null,go:null,pending:0,fail:new Set(),gDirty:false,gt:0,gen:0,sep:{},glib:new Set(),off:false,owner:null,stuck:false,warned:false,pst:false,keepGang:false,held:null,reopen:false};
-AS.q=new Promise(r=>{AS.go=r;});
-function asDb(){
-  if(!AS.db){
-    AS.db=new Promise((res,rej)=>{try{const q=indexedDB.open('maisonv',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');
-      q.onsuccess=()=>{const db=q.result;db.onclose=db.onversionchange=()=>{try{db.close();}catch(e){}AS.db=null;};res(db);};
-      q.onerror=()=>rej(q.error);q.onblocked=()=>rej(new Error('blocked'));}catch(e){rej(e);}});
-    /* a failed or closed connection is opened again on the next write */
-    AS.db.catch(()=>{AS.db=null;});
-  }
-  return AS.db;
-}
-async function asTx(m,fn){const db=await asDb();return new Promise((res,rej)=>{const tx=db.transaction('kv',m),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=tx.onabort=()=>rej(tx.error);});}
-const asGet=k=>asTx('readonly',st=>st.get(k));
-/* ask the browser to keep this site's data (iPhones otherwise clear it after about a week without a visit);
-   skipped on Firefox, which would show a permission prompt for it */
-function asPersist(){if(AS.pst)return;AS.pst=true;try{if(navigator.storage&&navigator.storage.persist&&!/firefox/i.test(navigator.userAgent))navigator.storage.persist().catch(()=>{});}catch(e){}}
-function asRun(key,fn){
-  if(AS.off||AS.owner===false||AS.stuck)return;
-  AS.pending++;
-  AS.q=AS.q.then(async()=>{
-    if(AS.off)return;
-    try{await fn();AS.fail.delete(key);asPersist();}
-    catch(e){AS.fail.add(key);if(!AS.warned){AS.warned=true;toast('Trình duyệt không cho tự lưu bài đang làm (bộ nhớ đầy hoặc đang ở chế độ ẩn danh). Hãy bấm Lưu dự án để giữ bài.',{l:'Lưu dự án',f:saveProject});}}
-  }).finally(()=>{AS.pending--;});
-}
-/* a new visit that starts its own work replaces what the previous visit left */
-function asMine(){try{sessionStorage.setItem('maisonv.mine','1');}catch(e){}}
-async function asDrop(){if(!AS.held)return;AS.held=null;AS.glib.clear();await asTx('readwrite',st=>st.clear());resumeBtn();}
-/* the Tách màu record: name, original file, AI mask, upscaled image; part may be a function that encodes first */
-function asSaveSep(part){
-  const im0=img;
-  asRun('sep',async()=>{const p=typeof part==='function'?await part():part;if(img!==im0)return;await asDrop();Object.assign(AS.sep,p);await asTx('readwrite',st=>st.put({...AS.sep,upk:upKv()},'sep'));asMine();});
-}
-/* the gang sheet record is written shortly after the last change; each design's PNG is written once */
-function asGangSoon(){if(AS.off||AS.owner===false)return;clearTimeout(AS.gt);AS.gDirty=true;AS.gt=setTimeout(asGangNow,700);}
-function asGangNow(){
-  clearTimeout(AS.gt);if(!AS.gDirty)return;AS.gDirty=false;
-  asRun('gang',async()=>{
-    /* a saved gang sheet that could not be brought back is kept until this tab has designs of its own */
-    if(AS.keepGang&&!G.items.length)return;AS.keepGang=false;
-    /* an empty gang sheet in a new visit leaves the previous visit's work alone */
-    if(AS.held){if(!G.items.length)return;await asDrop();}
-    const gen=AS.gen,ids=new Set(G.items.map(it=>it.id)),json=JSON.stringify({items:G.items,sheets:G.sheets,manual:G.manual,skip:G.skip,seq:G.seq,seeded:G.seeded});
-    for(const id of ids)if(!AS.glib.has(id)){
-      const L=lib.get(id);if(!L)continue;const b=await blobOf(L.src);if(gen!==AS.gen)return;
-      await asTx('readwrite',st=>st.put({id,name:L.name,lpi:L.lpi,w0:L.w0,blob:b},'g'+id));AS.glib.add(id);
-    }
-    if(gen!==AS.gen)return;
-    const keys=await asTx('readonly',st=>st.getAllKeys());
-    await asTx('readwrite',st=>{st.put(json,'gang');for(const k of keys)if(/^g\d+$/.test(k)&&!ids.has(+k.slice(1))){st.delete(k);AS.glib.delete(+k.slice(1));}});asMine();
-  });
-}
-/* the home page offers "Làm tiếp" whenever there is a design or a gang sheet open, and "Mở lại bài trước"
-   when the previous visit left work that has not been opened; long file names are shortened */
+/* the home page offers "Làm tiếp" while a design or a gang sheet is open in this page; long file names are shortened */
 function resumeBtn(){
-  const b=$('hResume'),nt=$('hNote'),has=!!img||G.items.length>0,old=!has&&!!AS.held&&!AS.reopen;
-  b.hidden=!has&&!old;nt.hidden=b.hidden||AS.owner!==true;if(b.hidden)return;
-  const n=has?(img?name:'gang sheet'):AS.held.name,s=n.length>24?n.slice(0,23)+'…':n;
-  b.textContent=has?`Làm tiếp “${s}”`:`Mở lại bài trước “${s}”`;b.title=n;
-  b.onclick=has?()=>setMode(img?'sep':'gang'):asReopen;
-  nt.textContent=has?'Bài đang làm được tự lưu trong trình duyệt này. Muốn giữ lâu hoặc mở trên máy khác, hãy bấm Lưu dự án ở thanh trên cùng.'
-    :'Bài lần trước chưa được mở. Khi bạn mở ảnh hoặc thêm thiết kế mới, bài cũ sẽ được thay bằng bài mới.';
+  const b=$('hResume'),has=!!img||G.items.length>0;b.hidden=!has;if(!has)return;
+  const n=img?name:'gang sheet';b.textContent=`Làm tiếp “${n.length>24?n.slice(0,23)+'…':n}”`;b.title=n;b.onclick=()=>setMode(img?'sep':'gang');
 }
-/* a new visit only looks at what the previous one left, without opening it */
-async function asPeek(){
-  let sep=null,gst=null;
-  try{sep=await asGet('sep');}catch(e){}
-  try{const gj=await asGet('gang');gst=gj?JSON.parse(gj):null;}catch(e){}
-  const hasImg=!!(sep&&sep.img instanceof Blob),nG=gst&&Array.isArray(gst.items)?gst.items.length:0;
-  if(hasImg||nG)AS.held={name:hasImg?String(sep.name||'thiet-ke'):'gang sheet'};
-  resumeBtn();
-}
-/* "Mở lại bài trước": open the previous visit's work, after any save already waiting */
-function asReopen(){
-  if(!AS.held||AS.reopen)return;AS.reopen=true;resumeBtn();toast('Đang mở lại bài trước…');
-  AS.q=AS.q.then(()=>{AS.held=null;return asRestore(true);})
-    .then(ok=>{if(ok&&mode==='home')setMode(img?'sep':'gang');},()=>{toast('Không mở lại được bài trước.');})
-    .finally(()=>{AS.reopen=false;resumeBtn();});
-}
-async function asRestore(manual){
-  const seq0=loadSeq,urls=[],url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u;};
-  let sep=null,gst=null;
-  try{sep=await asGet('sep');}catch(e){}
-  try{const gj=await asGet('gang');gst=gj?JSON.parse(gj):null;}catch(e){}
-  const hasImg=!!(sep&&sep.img instanceof Blob),hasGang=!!(gst&&Array.isArray(gst.items)&&gst.items.length);
-  if(!hasImg&&!hasGang)return false;
-  const o={name:sep&&sep.name,settings:params()};
-  if(hasImg){o.image=url(sep.img);o.upk=sep.upk;if(sep.mask)o.mask=url(sep.mask);if(sep.up&&sep.up.blob)o.up={image:url(sep.up.blob),k:sep.up.k,key:sep.up.key};}
-  let lost=0;
-  if(hasGang){
-    const recs=(await Promise.all(gst.items.map(it=>asGet('g'+it.id).catch(()=>null)))).filter(r=>r&&r.blob);
-    lost=gst.items.length-recs.length;
-    o.gang={...gst,s:{...gs(),price:$('gPrice').value},lib:recs.map(r=>({id:r.id,name:r.name,lpi:r.lpi,w0:r.w0,src:url(r.blob)}))};
-  }
-  let r;try{r=await openProject(o,{seq:seq0});}finally{for(const u of urls)URL.revokeObjectURL(u);}
-  if(lost)r.miss.push(`${lost} thiết kế gang sheet`);
-  if(hasGang&&!r.gang&&!G.items.length)AS.keepGang=true;
-  if(r.sep)AS.sep={name:sep.name,img:sep.img,mask:aiMask?sep.mask:null,up:upImg?sep.up:null};
-  const bad=r.miss.length?` Không mở lại được: ${r.miss.join(', ')}.`:'';
-  if(r.sep||r.gang){
-    asMine();resumeBtn();
-    if(manual)toast(`Đã mở lại bài trước: ${img?name:'gang sheet'}.`+bad);
-    else toast(`Đã mở lại phần đang làm dở: ${img?name:'gang sheet'}.`+bad,{l:'Bắt đầu mới',f:asClear});
-  }
-  else if(r.miss.length)toast(`Phần đang làm dở lần trước bị hỏng (${r.miss.join(', ')}) nên không mở lại được.`);
-  return !!(r.sep||r.gang);
-}
-/* the first tab to open saves; a later one says so and saves nothing. When the saving tab closes,
-   a waiting tab that has nothing open of its own takes over and brings the work back. */
-function asInit(){
-  /* sessionStorage lives as long as the tab: set means this tab saved or reopened the work before this reload */
-  let again=false;try{again=sessionStorage.getItem('maisonv.mine')==='1';}catch(e){}
-  const own=()=>{AS.owner=true;return (again?asRestore():asPeek()).then(()=>{AS.go();},()=>{
-    /* the restore failed in an unexpected way: keep the saved copy untouched rather than overwrite it */
-    AS.stuck=true;toast('Không mở lại được phần đang làm dở. Tab này tạm không tự lưu để giữ nguyên bản đã lưu.');});};
-  const wait=()=>navigator.locks.request('maisonv-autosave',()=>{if(img||G.items.length)return;own();return new Promise(()=>{});});
-  if(!(navigator.locks&&navigator.locks.request)){own();return;}
-  navigator.locks.request('maisonv-autosave',{ifAvailable:true},lock=>{
-    if(lock){own();return new Promise(()=>{});}
-    AS.owner=false;resumeBtn();
-    toast('MAISONV đang mở ở một tab khác nên tab này không tự lưu. Hãy làm tiếp ở tab kia, hoặc bấm Lưu dự án để giữ bài.',{l:'Đã hiểu',f:()=>{}});
-    wait();
-  }).catch(()=>{if(AS.owner===null)own();});
-}
-/* "Bắt đầu mới": forget the saved work and reload to an empty page, after any write still running */
-function asClear(){
-  AS.off=true;clearTimeout(AS.gt);AS.gDirty=false;
-  const wipe=()=>asTx('readwrite',st=>st.clear()).catch(()=>{});
-  (AS.owner===true&&!AS.stuck?AS.q.then(wipe):wipe()).finally(()=>location.reload());
-}
-/* warn before leaving when the latest work is not saved: another tab saves instead of this one, a save failed or is still waiting */
-window.addEventListener('beforeunload',e=>{if(AS.off||!(img||G.items.length))return;if(AS.owner!==true||AS.stuck||AS.pending||AS.gDirty||AS.fail.size){e.preventDefault();e.returnValue='';}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){gFlush();asGangNow();}});
+/* nothing is kept once the page closes: ask before leaving while work is open */
+window.addEventListener('beforeunload',e=>{if(img||G.items.length){e.preventDefault();e.returnValue='';}});
 
 /* ---------- AI background removal (runs on the visitor's device) ---------- */
 const AI_MAX=2048,mb=v=>(v/1048576).toFixed(1).replace('.',',');
@@ -1524,7 +1378,7 @@ function aiMsg(e){
     if(run.img!==img)return;
     const mc=document.createElement('canvas');mc.width=d.w;mc.height=d.h;const mg=mc.getContext('2d'),id=mg.createImageData(d.w,d.h),a=new Uint8Array(d.mask);
     for(let i=0;i<a.length;i++)id.data[i*4+3]=a[i];
-    mg.putImageData(id,0,0);aiSetMask(mc);asSaveSep(async()=>({mask:await blobOf(mc)}));
+    mg.putImageData(id,0,0);aiSetMask(mc);
     applySet({ai:true,ko:false},`xóa nền bằng AI trong ${Math.max(1,Math.round((performance.now()-run.t0)/1000))} giây`);
     if(aiThen){const f=aiThen;aiThen=null;f();}
   }
@@ -1638,7 +1492,6 @@ function upStart(){
 function upFinish(P){
   const c=P.v==='size'||upRaw.k!==P.k?resizeTo(upRaw.c,P.w,P.h):upRaw.c;
   upImg=c;upK=P.k;upKey=P.key;aiUp=aiMask?compose(c):null;
-  {const k0=upK,key0=upKey;asSaveSep(async()=>({up:{blob:await blobOf(c),k:k0,key:key0}}));}
   U.focus=true;U.view='split';U.sp=.5;markU();
   upUI();
   const what=P.v==='size'?`phóng AI thành ${szcm(P.w,P.h,P.dpi)}`:`phóng ảnh ${P.k} lần bằng AI`;
@@ -1789,7 +1642,7 @@ $('uPanel').addEventListener('input',e=>{
 });
 $('uPanel').addEventListener('change',e=>{
   const t=e.target;
-  if(t.name==='upk'){uSync();if(img)asSaveSep({});}
+  if(t.name==='upk')uSync();
   else if(t.id==='uW')uSize(+t.value);
   else if(t.id==='uH')uSize(img?+t.value*img.width/img.height:0);
   else if(t.id==='uDpi')uSize(0,+t.value);
@@ -2300,8 +2153,8 @@ function gKey(e,k){
 
 /* --- history --- */
 const gSnap=()=>JSON.stringify({items:G.items,sheets:G.sheets,manual:G.manual,skip:G.skip,s:{...gs(),price:$('gPrice').value}});
-function gRemember(){const s=gSnap();if(s===gCur)return;if(gCur)gPast.push(gCur);if(gPast.length>60)gPast.shift();gCur=s;gFut=[];undoBtns();asGangSoon();}
-function gRestore(s){const o=JSON.parse(s);G.items=o.items;G.sheets=o.sheets;G.manual=o.manual;G.skip=o.skip||[];G.sel=null;gSet(o.s);renderItems();gRender();undoBtns();asGangSoon();}
+function gRemember(){const s=gSnap();if(s===gCur)return;if(gCur)gPast.push(gCur);if(gPast.length>60)gPast.shift();gCur=s;gFut=[];undoBtns();}
+function gRestore(s){const o=JSON.parse(s);G.items=o.items;G.sheets=o.sheets;G.manual=o.manual;G.skip=o.skip||[];G.sel=null;gSet(o.s);renderItems();gRender();undoBtns();}
 /* an arrow-key move waits 400 ms before it becomes an undo step: undo, redo and leaving the page take it in first */
 function gFlush(){if(grt){clearTimeout(grt);grt=0;gRemember();}}
 function gUndo(){gFlush();if(!gPast.length)return;gFut.push(gCur);gCur=gPast.pop();gRestore(gCur);}
@@ -2447,8 +2300,9 @@ let gsaved=null;try{gsaved=JSON.parse(localStorage.getItem(GKEY)||'null');}catch
 gSet(gsaved||GDEF);
 /* the removed "Từ mockup" tool could remember an OpenAI key or access code in this browser: forget it */
 try{localStorage.removeItem('maisonv.openai.key');localStorage.removeItem('maisonv.mock.v1');}catch(e){}
+/* earlier versions kept the open work in this browser: forget it */
+try{indexedDB.deleteDatabase('maisonv');sessionStorage.removeItem('maisonv.mine');}catch(e){}
 setMode(hashMode());markModes();undoBtns();
-asInit();
 /* the sliding pills and the fit are measured again once the web fonts have loaded */
 Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,1500))]).catch(()=>{})
   .then(()=>{thumbsSoon();if(mode==='sep'&&fitMode)fit();});
