@@ -1161,8 +1161,9 @@ function analyze(id){
   return{trans:false,bg,uni};
 }
 function applyDetect(){
-  /* a new picture starts with the plain knockout: holes and knock-out of soft areas are chosen per picture */
-  $('kall').checked=false;$('holes').checked=false;
+  /* a new picture starts with the plain knockout and its own colours: holes, knock-out of soft areas,
+     brightness and saturation are chosen per picture (a project file keeps its own) */
+  $('kall').checked=false;$('holes').checked=false;$('bri').value=0;$('sat').value=0;
   if(info.trans){$('ko').checked=false;return;}
   $('bg').value=toHex(...info.bg);$('ko').checked=info.uni>=.6;
 }
@@ -1176,6 +1177,13 @@ function syncPrep(){if(dirty)reprocess();else if(needPrep(params()))prepare(fals
 function advise(){
   const p=params(),L=[];if(!img)return L;
   const sh=hex(p.shirt),light=lum(sh)>190;
+  /* the colour sliders sit in a closed section: say so first while they change the print */
+  if(p.bri||p.sat){
+    const sg=Math.abs,parts=[];
+    if(p.sat)parts.push(`${p.sat>0?'tăng':'giảm'} độ bão hòa ${sg(p.sat)}%`);
+    if(p.bri)parts.push(`${p.bri>0?'tăng':'giảm'} độ sáng ${sg(p.bri)}`);
+    L.push({k:'info',t:`Đang ${parts.join(' và ')} (mục Chỉnh màu): màu in sẽ khác ảnh gốc.`,a:{l:'Về màu gốc',set:{bri:0,sat:0}}});
+  }
   if(aiOn(p))L.push({k:'ok',t:'Nền đã được AI tách. Viền còn lem thì tăng “Bỏ alpha dưới” trong mục Levels.'});
   else if(info.trans)L.push({k:'ok',t:'Ảnh đã có nền trong suốt, không cần xóa nền.'});
   else if(info.bg){
