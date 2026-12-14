@@ -2676,6 +2676,18 @@ gSet(gsaved||GDEF);
 try{localStorage.removeItem('maisonv.openai.key');localStorage.removeItem('maisonv.mock.v1');}catch(e){}
 /* earlier versions kept the open work in this browser: forget it */
 try{indexedDB.deleteDatabase('maisonv');sessionStorage.removeItem('maisonv.mine');}catch(e){}
+/* AI models this page no longer uses (such as the BiRefNet and x4plus trial) stay in the browser's storage and can
+   take hundreds of MB: drop them. A Hugging Face file stays while its repository is still named in this page's scripts,
+   a file of this site while its name is; anything else (the onnxruntime engine files) is left alone. */
+setTimeout(async()=>{try{
+  const src=[...document.scripts].map(s=>s.textContent).join('\n');
+  const used=u=>u.hostname==='huggingface.co'?src.includes(u.pathname.split('/').slice(1,3).join('/'))
+    :u.origin===location.origin?src.includes(u.pathname.split('/').pop().replace(/\.[^.]+$/,'')):true;
+  for(const n of ['maisonv-models','transformers-cache']){
+    if(!(await caches.has(n)))continue;const c=await caches.open(n);
+    for(const q of await c.keys())if(!used(new URL(q.url)))await c.delete(q);
+  }
+}catch(e){}},5000);
 setMode(hashMode());markModes();undoBtns();
 /* the sliding pills and the fit are measured again once the web fonts have loaded */
 Promise.race([document.fonts?document.fonts.ready:0,new Promise(r=>setTimeout(r,1500))]).catch(()=>{})
