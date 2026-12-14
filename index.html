@@ -1122,10 +1122,11 @@ onmessage=async e=>{
 </script>
 
 <script type="text/plain" id="aiwk">
-/* BiRefNet lite (MIT) on the graphics card, from an export rebuilt for WebGPU (same weights, 16-bit floats).
+/* BiRefNet lite (MIT) on the graphics card, from an export rebuilt for WebGPU (same weights, 16-bit floats),
+   copied with Real-ESRGAN x4plus to the site's own Hugging Face repository slim9999/maisonv-models.
    ORMBG (Apache 2.0) through Transformers.js on the CPU, and when the card cannot run BiRefNet. */
 const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',Q=1024,
-  BIREF='https://huggingface.co/runes/birefnet-lite-webgpu/resolve/d553b221039609f1ab170e3c2e651b59f363c98a/birefnet_lite_webgpu_fp16.onnx',BSZ=123224205,
+  BIREF='https://huggingface.co/slim9999/maisonv-models/resolve/7e6a04b9b7e0379c5b4a393882affd4986f31876/birefnet_lite_webgpu_fp16.onnx',BSZ=123224205,
   LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js',MODEL='onnx-community/ormbg-ONNX';
 let ort=null,sess=null,T=null,seg=null,dev='',mdl='',noCard=false;
 const files={};
@@ -1980,7 +1981,7 @@ $('aiStop').onclick=()=>{if(aiW){aiW.terminate();aiW=null;}aiRun=null;aiThen=nul
 /* ---------- AI upscaling on the visitor's device: Real-ESRGAN x4plus on the graphics card, General x4v3 elsewhere ---------- */
 const UP_SIDE=12000,UP_AREA=TOUCH?16e6:50e6,UP_URL=new URL('models/real_esrgan_general_x4v3.onnx',location.href).href;
 /* x4plus takes any tile size: 192 px tiles with a 16 px margin; x4v3 was exported for 128 px tiles */
-const UPM={hq:{id:'x4plus',name:'Real-ESRGAN x4plus',model:'https://huggingface.co/skillsafe-ai/realesrgan-x4plus/resolve/107475e49b7d46412cc966481efccc3500955801/model_fp16.onnx',size:33754617,t:192,p:16},
+const UPM={hq:{id:'x4plus',name:'Real-ESRGAN x4plus',model:'https://huggingface.co/slim9999/maisonv-models/resolve/7e6a04b9b7e0379c5b4a393882affd4986f31876/realesrgan_x4plus_fp16.onnx',size:33754617,t:192,p:16},
   fast:{id:'x4v3',name:'Real-ESRGAN General x4v3',model:UP_URL,data:UP_URL.replace(/\.onnx$/,'.data'),ext:'real_esrgan_general_x4v3.data',size:5001777,t:128,p:12}};
 const upFits=k=>!!img&&Math.max(img.width,img.height)*k<=UP_SIDE&&img.width*img.height*k*k<=UP_AREA;
 const upKv=()=>radio('upk')||'size';
