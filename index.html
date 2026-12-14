@@ -1337,8 +1337,6 @@ function resumeBtn(){
   const b=$('hResume'),has=!!img||G.items.length>0;b.hidden=!has;if(!has)return;
   const n=img?name:'gang sheet';b.textContent=`Làm tiếp “${n.length>24?n.slice(0,23)+'…':n}”`;b.title=n;b.onclick=()=>setMode(img?'sep':'gang');
 }
-/* nothing is kept once the page closes: ask before leaving while work is open */
-window.addEventListener('beforeunload',e=>{if(img||G.items.length){e.preventDefault();e.returnValue='';}});
 
 /* ---------- AI background removal (runs on the visitor's device) ---------- */
 const AI_MAX=2048,mb=v=>(v/1048576).toFixed(1).replace('.',',');
