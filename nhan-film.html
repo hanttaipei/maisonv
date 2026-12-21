@@ -23,7 +23,7 @@ window.addEventListener('message',async event=>{
  const send=type=>host.postMessage({type,id:data.id},event.origin);
  if(data.type==='mv:hello'){
    const digest=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(event.origin)));
-   if(digest!=='60322aa1b13d6929b318f00a9ed3be2e6510db17f51ba4c5014121d2934eed81')return;
+   if(digest!=='e5663cfe7c7c342b140cfb7de2f31d7b29113ed60810a2b4ac8870f5dc5efe9c'&&digest!=='60322aa1b13d6929b318f00a9ed3be2e6510db17f51ba4c5014121d2934eed81')return;
    await loaded;
    if(used||channel&&channel!==data.id||!frame.contentDocument?.getElementById('projFile'))return;
    channel=data.id;origin=event.origin;send('mv:ready');return;
