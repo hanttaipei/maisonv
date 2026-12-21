@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>MAISONV · Nhận bản in</title>
+<style>html,body,iframe{height:100%;width:100%;margin:0;border:0;display:block}body{background:#f7f6f3;color:#423821;font:16px system-ui}p{margin:0;padding:24px}iframe[hidden],p[hidden]{display:none}</style>
+</head>
+<body>
+<p id="status" role="status">Chờ bản in từ MAISONV. <a href="/#gang-sheet">Mở công cụ xếp film</a></p>
+<iframe title="Xếp film MAISONV" src="/#gang-sheet" hidden></iframe>
+<script>
+'use strict';
+const frame=document.querySelector('iframe'), statusText=document.getElementById('status');
+const host=window.parent!==window?window.parent:window.opener;
+const loaded=new Promise(resolve=>{frame.addEventListener('load',resolve,{once:true});if(frame.contentDocument?.getElementById('projFile')&&frame.contentDocument.readyState==='complete')resolve()});
+const hex=bytes=>Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('');
+let channel,origin,used=false;
+window.addEventListener('message',async event=>{
+ const {data,source}=event;
+ if(!host||source!==host||used||!data||!/^https:\/\//.test(event.origin)||!/^[-a-f0-9]{36}$/.test(data.id))return;
+ const send=type=>host.postMessage({type,id:data.id},event.origin);
+ if(data.type==='mv:hello'){
+   const digest=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(event.origin)));
+   if(digest!=='60322aa1b13d6929b318f00a9ed3be2e6510db17f51ba4c5014121d2934eed81')return;
+   await loaded;
+   if(used||channel&&channel!==data.id||!frame.contentDocument?.getElementById('projFile'))return;
+   channel=data.id;origin=event.origin;send('mv:ready');return;
+ }
+ if(data.type!=='mv:load'||data.id!==channel||event.origin!==origin)return;
+ used=true;
+ try{
+   const {project}=data, g=project.gang, item=g.items[0], art=g.lib[0], w=item.wcm;
+   const doc=frame.contentDocument;
+   if(doc.querySelector('#gItems li')||project.app!=='maisonv'||project.v!==2||project.image||project.up||project.mask||
+     g.items.length!==1||g.lib.length!==1||art.id!==1||item.id!==1||item.qty!==1||!Number.isFinite(w)||w<.5||w>200||
+     ![150,300].includes(g.s.dpi)||typeof art.src!=='string'||art.src.length>180000000||!art.src.startsWith('data:image/png;base64,iVBORw0KGgo'))throw Error();
+   const head=atob(art.src.split(',')[1].slice(0,32));
+   const pixel=i=>(head.charCodeAt(i)*16777216+head.charCodeAt(i+1)*65536+head.charCodeAt(i+2)*256+head.charCodeAt(i+3));
+   if(pixel(16)!==Math.round(w*g.s.dpi/2.54)||!pixel(20)||pixel(16)*pixel(20)>(matchMedia('(pointer:coarse)').matches?16e6:32e6))throw Error();
+   const input=doc.getElementById('projFile'), dt=new DataTransfer();
+   dt.items.add(new File([JSON.stringify(project)],'MAISONV.maisonv.json',{type:'application/json'}));
+   input.files=dt.files;
+   statusText.textContent='Đang xếp một bản in…';
+   frame.hidden=false;frame.style.visibility='hidden';statusText.style.position='absolute';
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   for(let i=0;i<300;i++){
+     await new Promise(resolve=>setTimeout(resolve,100));
+     const li=doc.querySelector('#gItems li');
+     if(!li)continue;
+     if(+li.querySelector('.iw').value.replace(',','.')!==w||+doc.getElementById('gDpi').value!==g.s.dpi||
+       !li.querySelector('.sz').textContent.includes('1/1')||!li.querySelector('.lw').hidden)throw Error();
+     statusText.hidden=true;frame.style.visibility='visible';send('mv:packed');return;
+   }
+   throw Error();
+ }catch{
+   frame.hidden=true;statusText.textContent='Chưa xác nhận được khổ hoặc độ nét. Hãy kiểm tra tệp trên máy tính và mở lại dự án.';send('mv:failed');
+ }
+});
+</script>
+</body>
+</html>
