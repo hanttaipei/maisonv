@@ -1,6 +1,11 @@
 ﻿Real-ESRGAN General x4v3 (realesr-general-x4v3)
 ONNX export from Qualcomm AI Hub Models v0.68.0:
 https://huggingface.co/qualcomm/Real-ESRGAN-General-x4v3
+
+RealESRGAN_x4plus_anime_6B.onnx and RealESRGAN_x4plus.onnx (FP32, distributed in two parts)
+ONNX exports by thisismert
+https://huggingface.co/thisismert/real-esrgan-onnx/tree/238b42ef61dcf2cd2c8b3632208ae29b847f194d
+
 Original model and weights: https://github.com/xinntao/Real-ESRGAN
 
 BSD 3-Clause License

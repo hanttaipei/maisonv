@@ -435,6 +435,28 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
 /* phones: the five views of Tách màu share one row instead of wrapping one onto a second */
 @media(max-width:900px){#views{flex:1 1 100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}#views button{min-width:0;padding:0 2px;font-size:13px;white-space:nowrap}}
 @media(max-width:380px){#views button{font-size:12px;letter-spacing:-.01em}}
+/* Compare one source tile before committing to an entire print. */
+.upProfiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.upProfiles button{min-height:40px}
+#upProfiles button[data-profile=mv]{grid-column:1/-1;letter-spacing:.015em}
+#upProfiles button[aria-pressed=true]{background:var(--acc-soft);color:var(--strong);font-weight:650;border-color:var(--acc-ink);box-shadow:inset 0 0 0 1px var(--acc-ink)}
+#modelNote{min-height:3em}
+#tryCrop{margin-top:4px}
+#upInfo.caution,#upDlHint.caution{color:var(--warn)}
+#cropDialog{width:min(918px,96vw);max-width:none;max-height:95dvh;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:clamp(12px,2vw,24px);box-shadow:var(--sh2);overscroll-behavior:contain}
+#cropDialog::backdrop{background:rgba(10,8,5,.65)}
+.cropHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cropHead h2{font:600 clamp(20px,3vw,27px)/1.15 var(--serif);margin:0}
+.cropPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);margin-top:12px}
+.cropPair label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.cropPair select{width:100%;min-width:0;margin-bottom:8px}
+.cropPic{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--proof,repeating-conic-gradient(#e0dbd3 0 25%,#f9f7f3 0 50%) 0 0/20px 20px)}
+.cropPic canvas{display:block;width:100%;height:100%;position:absolute;object-fit:contain}
+#cropWait:not(:empty){z-index:1;background:var(--panel);color:var(--ink);padding:10px 12px;margin:6px;border-radius:8px;font-size:13px;text-align:center;overflow-wrap:anywhere}
+.cropTools{margin:8px 0 0;font-size:13px}
+#cropUse{min-height:42px}
+@media(max-width:540px){.cropTools{gap:3px}.cropPair select{padding-left:6px;font-size:14px}#cropUse{padding:0 10px}.cropPic{border-radius:6px}}
+
 </style>
 </head>
 <body data-mode="sep">
@@ -656,6 +678,19 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
     <div class="row"><button class="pri" id="uOpen">Mở ảnh…</button></div>
     <p class="hint" id="uSrc">Kéo thả, dán (Ctrl+V) hoặc mở PNG, JPG, WEBP.</p>
   </details>
+<details open>
+    <summary>Kiểu ảnh</summary>
+    <div class="upProfiles" id="upProfiles" role="group" aria-label="Kiểu ảnh">
+      <button data-profile="mv" aria-pressed="false">MaisonV Print 4×</button>
+      <button data-profile="fast" aria-pressed="true">Nhanh</button>
+      <button data-profile="logo" aria-pressed="false">Chữ &amp; logo</button>
+      <button data-profile="art" aria-pressed="false">Minh họa</button>
+      <button data-profile="photo" aria-pressed="false">Ảnh chụp</button>
+    </div>
+    <p id="modelNote" class="hint" aria-live="polite"></p>
+    <button class="wide" id="tryCrop" disabled>So sánh trên một vùng ảnh</button>
+  </details>
+
   <details open>
     <summary>Mức phóng</summary>
     <div class="modes" role="radiogroup" aria-label="Mức phóng">
@@ -677,10 +712,10 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
     <button class="pri wide" id="upBtn">Phóng ảnh</button>
     <div id="upProg" hidden><div class="meter" id="upMeter"><i id="upBar"></i></div><div class="row"><span class="hint" id="upMsg"></span><button id="upStop">Hủy</button></div></div>
   </details>
-  <details open>
+  <details>
     <summary>Cách hoạt động</summary>
-    <p class="hint">AI vẽ lại chi tiết khi phóng: viền chữ nét hơn, bớt nhòe và vỡ hạt JPG. Ảnh trong suốt giữ nguyên nền trong. AI chạy ngay trên máy bạn, ảnh không gửi đi đâu, lần đầu tải mô hình khoảng 5 MB.</p>
-    <p class="hint">Ảnh dùng chung với tab Tách màu. Mô hình Real-ESRGAN, <a href="models/LICENSE-Real-ESRGAN.txt" target="_blank" rel="noopener">giấy phép BSD-3</a>.</p>
+    <p class="hint">Ảnh xử lý trên máy bạn. Mỗi mô hình chỉ tải khi dùng. Mô hình có thể vẽ sai dấu hoặc nét mảnh, hãy kiểm tra ở mức 100%. DPI ghi trong file cho biết khổ in, không đảm bảo độ nét.</p>
+    <p class="hint">MaisonV Print 4× được huấn luyện riêng bằng chữ và đồ họa tổng hợp. Các kiểu còn lại dùng Real-ESRGAN theo <a href="models/LICENSE-Real-ESRGAN.txt" target="_blank" rel="noopener">giấy phép BSD-3</a>.</p>
   </details>
   <div class="foot">
     <button class="pri" id="upDl" disabled>Tải PNG đã phóng</button>
@@ -764,6 +799,26 @@ button.big{min-height:54px;padding:0 30px;font-size:13px;letter-spacing:.16em;te
   <div class="bar"><span id="busy" hidden>Đang xử lý…</span><span id="stat">Đang khởi động…</span><span class="keys">Giữ Space xem gốc · Ctrl + cuộn để phóng</span></div>
 </section>
 </main>
+<dialog id="cropDialog" aria-labelledby="cropTitle">
+  <div class="cropHead"><h2 id="cropTitle">So sánh chi tiết ở 4×</h2><button id="cropClose">Đóng</button></div>
+  <div class="cropPair">
+    <div><label for="cropBase">Đối chiếu</label><select id="cropBase"><option value="orig">Ảnh gốc</option></select>
+      <div class="cropPic"><canvas id="cropA"></canvas></div>
+    </div>
+    <div><label for="cropMode">Xem thử</label><select id="cropMode">
+      <option value="mv">MaisonV Print 4×</option><option value="fast">Nhanh</option><option value="logo">Chữ &amp; logo</option>
+      <option value="art">Minh họa</option><option value="photo">Ảnh chụp</option></select>
+      <div class="cropPic"><canvas id="cropB"></canvas><span id="cropWait" role="status"></span></div>
+    </div>
+  </div>
+  <div class="cropHead cropTools">
+    <div class="row"><label for="cropBg">Nền</label><select id="cropBg"><option value="">Ô vuông</option><option value="#141414">Áo đen</option><option value="#fff">Áo trắng</option></select></div>
+    <button class="pri" id="cropUse">Dùng kiểu này</button>
+  </div>
+  <p class="hint" id="cropNote"></p>
+  <p class="hint">Ảnh thử dùng một vùng ảnh gốc trước khi tách nền. Phóng to và kéo ảnh để đưa vùng muốn thử vào giữa khung, rồi mở lại cửa sổ này.</p>
+</dialog>
+
 <div id="lupe" hidden><canvas id="lpc"></canvas><div id="lpInfo"></div></div>
 <div id="drop" hidden>Thả ảnh vào đây</div>
 <div id="toast" hidden></div><div id="sr" class="sr" role="status" aria-live="polite"></div>
@@ -1058,19 +1113,41 @@ async function load(m,wasmOnly){
   if(!bytes){
     postMessage({t:'stage',s:'model'});
     const g=[0,0],rep=()=>postMessage({t:'prog',l:g[0]+g[1],tt:Math.max(m.size,g[0]+g[1])});
-    const [a,b]=await Promise.all([grab(m.model,v=>{g[0]=v;rep();}),grab(m.data,v=>{g[1]=v;rep();})]);
-    bytes={a,b};
+    if(m.parts){
+      const a=new Uint8Array(m.size);
+      let offset=0;
+      for(let i=1;i<=m.parts;i++){
+        const part=await grab(m.model+'.part'+i,v=>{g[0]=offset+v;rep();});
+        a.set(part,offset);offset+=part.length;
+      }
+      if(offset!==m.size)throw new Error('model size');
+      bytes={a,b:null};
+    }else{
+      const [a,b]=await Promise.all([grab(m.model,v=>{g[0]=v;rep();}),m.data?grab(m.data,v=>{g[1]=v;rep();}):null]);
+      bytes={a,b};
+    }
   }
   const eps=['wasm'];
   if(!wasmOnly&&navigator.gpu)try{if(await navigator.gpu.requestAdapter())eps.unshift('webgpu');}catch(e){}
   let err;
   for(const ep of eps){
-    try{sess=await ort.InferenceSession.create(bytes.a.slice(),{executionProviders:[ep],externalData:[{path:m.ext,data:bytes.b.slice()}]});dev=ep;return;}
+    try{
+      const opt={executionProviders:[ep]};
+      if(bytes.b)opt.externalData=[{path:m.ext,data:bytes.b.slice()}];
+      sess=await ort.InferenceSession.create(bytes.a.slice(),opt);
+      dev=ep;return;
+    }
     catch(e){err=e;}
   }
   throw err;
 }
-const run1=x=>sess.run({image:new ort.Tensor('float32',x,[1,3,T,T])}).then(r=>r.upscaled_image.data);
+async function run1(x){
+  const input=new ort.Tensor('float32',x,[1,3,T,T]);
+  const name=sess.outputNames[0],r=await sess.run({[sess.inputNames[0]]:input});
+  const out=r[name].data;
+  if(out.length!==3*OO)throw new Error('output shape');
+  return out;
+}
 async function infer(m,x){
   try{return await run1(x);}
   catch(e){
@@ -1108,35 +1185,67 @@ onmessage=async e=>{
     await load(m,false);
     const {w,h,s}=m,src=new Uint8ClampedArray(m.buf);
     let hasA=false;for(let i=3;i<src.length;i+=4)if(src[i]<255){hasA=true;break;}
-    const rgb=hasA?bleed(src,w,h):src,W2=w*s,H2=h*s,out=new Uint8ClampedArray(W2*H2*4),f=X/s,ff=f*f;
-    const nx=Math.ceil(w/S),ny=Math.ceil(h/S),N=nx*ny,x=new Float32Array(3*TT),al=new Float32Array(3*TT);
+const rgb=hasA?bleed(src,w,h):src;
+    const roi=m.roi||{x:0,y:0,w,h},W2=roi.w*s,H2=roi.h*s,out=new Uint8ClampedArray(W2*H2*4),f=X/s,ff=f*f;
+    const nx=Math.ceil(roi.w/S),ny=Math.ceil(roi.h/S),N=nx*ny,x=new Float32Array(3*TT),al=new Float32Array(3*TT);
+    // For opaque flat fills, preserve the actual ink. At edges allow the model to move
+    // within the four source samples bracketing the output pixel centre (per channel).
+    const limit=(plane,i,v)=>{
+      const a=plane[i],b=plane[i+1],c=plane[i+T],d=plane[i+T+1];
+      return Math.max(Math.min(a,b,c,d),Math.min(Math.max(a,b,c,d),v));
+    };
+    const fixed=new Uint8Array(TT);
     postMessage({t:'stage',s:'run',dev,N});
     let i=0;
     for(let ty=0;ty<ny;ty++)for(let tx=0;tx<nx;tx++){
       i++;
-      const cx=tx*S,cy=ty*S,cw=Math.min(S,w-cx),ch=Math.min(S,h-cy);
+      const cx=tx*S,cy=ty*S,cw=Math.min(S,roi.w-cx),ch=Math.min(S,roi.h-cy);
       let amin=255,amax=0;
       for(let j=0;j<T;j++){
-        const yy=Math.min(h-1,Math.max(0,cy-P+j));
+        const yy=Math.min(h-1,Math.max(0,roi.y+cy-P+j));
         for(let k=0;k<T;k++){
-          const xx=Math.min(w-1,Math.max(0,cx-P+k)),q=(yy*w+xx)*4,o=j*T+k;
+          const xx=Math.min(w-1,Math.max(0,roi.x+cx-P+k)),q=(yy*w+xx)*4,o=j*T+k;
           x[o]=rgb[q]/255;x[o+TT]=rgb[q+1]/255;x[o+2*TT]=rgb[q+2]/255;
           if(hasA){const a=src[q+3];if(a<amin)amin=a;if(a>amax)amax=a;al[o]=al[o+TT]=al[o+2*TT]=a/255;}
         }
       }
       if(hasA&&amax===0){postMessage({t:'tile',i,N});continue;}
       const y=await infer(m,x),ya=hasA&&amin<255?await infer(m,al):null;
+      // Keep the network's reconstructed letter contours, but avoid ink in empty regions.
+      if(m.flatAlpha&&ya)for(let j=P;j<P+ch;j++)for(let k=P;k<P+cw;k++){
+        const q=j*T+k,t=al[q];
+        fixed[q]=+(t===al[q-1]&&t===al[q+1]&&t===al[q-T]&&t===al[q+T]&&
+          t===al[q-T-1]&&t===al[q-T+1]&&t===al[q+T-1]&&t===al[q+T+1]);
+      }
       for(let oy=0;oy<ch*s;oy++)for(let ox=0;ox<cw*s;ox++){
         let r=0,g=0,b=0,a=0;
         for(let dy=0;dy<f;dy++){
           const row=(P*X+oy*f+dy)*O+P*X+ox*f;
           for(let dx=0;dx<f;dx++){const q=row+dx;r+=y[q];g+=y[q+OO];b+=y[q+2*OO];if(ya)a+=(ya[q]+ya[q+OO]+ya[q+2*OO])/3;}
         }
+        r/=ff;g/=ff;b/=ff;a=ya?a/ff:1;
+        if(m.flatAlpha&&ya){const q=(P+Math.floor(oy/s))*T+P+Math.floor(ox/s);if(fixed[q])a=al[q];}
+        if(m.protect||ya&&m.smoothAlpha){
+          const fx=(ox+.5)/s-.5,fy=(oy+.5)/s-.5,ix=Math.floor(fx),iy=Math.floor(fy);
+          const index=(P+iy)*T+P+ix;
+          if(m.protect){
+            r=limit(x,index,r);g=limit(x,index+TT,g);b=limit(x,index+TT*2,b);
+          }
+          // Preserve fades in low-contrast alpha, let the network reconstruct hard edges.
+          if(ya&&m.smoothAlpha){
+            const u=fx-ix,v=fy-iy,l=al[index],r0=al[index+1],l1=al[index+T],r1=al[index+T+1];
+            const lin=(l*(1-u)+r0*u)*(1-v)+(l1*(1-u)+r1*u)*v;
+            const range=Math.max(l,r0,l1,r1)-Math.min(l,r0,l1,r1);
+            const t=Math.min(1,Math.max(0,(range-.10)/.28));
+            a=lin+(a-lin)*t*t*(3-2*t);
+          }
+        }
         const d=((cy*s+oy)*W2+cx*s+ox)*4;
-        out[d]=r/ff*255;out[d+1]=g/ff*255;out[d+2]=b/ff*255;out[d+3]=ya?a/ff*255:255;
+        out[d]=r*255;out[d+1]=g*255;out[d+2]=b*255;out[d+3]=a*255;
       }
       postMessage({t:'tile',i,N});
     }
+
     postMessage({t:'done',w:W2,h:H2,s,buf:out.buffer,ms:Math.round(performance.now()-t0),dev},[out.buffer]);
   }catch(er){postMessage({t:'err',msg:String(er&&er.message||er)});}
 };
@@ -1418,7 +1527,7 @@ function prepare(detect){
   memFail=false;
   if(detect||aiCh){info=analyze(pendingSrc);if(detect)applyDetect();}
   const sw=src.width;
-  $('srcInfo').textContent=`${name} · ${u?'ảnh đã phóng AI, ':'ảnh '}in đẹp tối đa ${cmf(sw/300*2.54)} cm ngang ở 300 DPI`;
+  $('srcInfo').textContent=u?name+' · '+PROFILES[outProfile].label+' · '+sw+' × '+src.height+' px · '+cmf(sharpW(p)/300*2.54)+' cm ngang ở 300 px/in trước nội suy':`${name} · ảnh in đẹp tối đa ${cmf(sw/300*2.54)} cm ngang ở 300 DPI`;
   lastHist=null;stats=null;covMap=null;
   sync();
   if(fitMode)fit();else applyZoom();
@@ -1705,7 +1814,7 @@ async function saveProject(){
   if(!img&&!G.items.length)return toast('Chưa có gì để lưu. Mở ảnh hoặc thêm thiết kế trước.');
   if(projBusy)return;projBusy=true;$('saveProj').disabled=true;toast('Đang đóng gói dự án…');
   /* everything is read now, before the first await: edits made while the images encode go in the next save */
-  const im=img,imf=imgFile,nm=img?name:'gang-sheet',st=img?params():null,uk=upKv(),mask=aiMask,up=upImg?{c:upImg,k:upK,key:upKey,dpi:upD}:null;
+  const im=img,imf=imgFile,nm=img?name:'gang-sheet',st=img?params():null,uk=upKv(),mask=aiMask,up=upImg?{c:upImg,k:upK,key:upKey,dpi:upD,profile:outProfile}:null;
   const gang=G.items.length?{s:{...gs(),price:$('gPrice').value},items:JSON.parse(JSON.stringify(G.items)),sheets:JSON.parse(JSON.stringify(G.sheets)),manual:G.manual,skip:[...G.skip],lib:G.items.map(it=>[it.id,lib.get(it.id)]).filter(e=>e[1])}:null;
   try{
     /* the JSON holds a placeholder for each image; the file is put together from parts, without one giant string */
@@ -1717,7 +1826,7 @@ async function saveProject(){
       let u=typeof imf==='string'?imf:null;if(!u&&imf&&/^image\/(png|jpeg|webp)$/.test(imf.type))try{u=await dataUrl(imf);}catch(e){}
       o.image=u?put(u):await ph(im);o.settings=st;o.upk=uk;
       if(mask)o.mask=await ph(mask);
-      if(up)o.up={image:await ph(up.c),k:up.k,key:up.key,dpi:up.dpi};
+      if(up)o.up={image:await ph(up.c),k:up.k,key:up.key,dpi:up.dpi,profile:up.profile};
     }
     if(gang){
       const L=[];for(const [id,e] of gang.lib)L.push({id,name:e.name,lpi:e.lpi,w0:e.w0,src:await ph(e.src)});
@@ -1754,6 +1863,7 @@ async function openProject(o,s0){
     if(im){
       img=im;imgFile=o.image;name=clean(o.name||'du-an')||'du-an';upReset();aiReset();
       if(upC){upImg=upC;upK=[2,4].includes(+o.up.k)?+o.up.k:0;upKey=String(o.up.key||'').slice(0,40);
+        profile=outProfile=Object.hasOwn(PROFILES,o.up.profile)?o.up.profile:'fast';
         /* files saved before the DPI was kept: a "Theo cm" picture was made for the width in the settings */
         const sw=o.settings&&+o.settings.wcm;upD=+o.up.dpi>=50&&+o.up.dpi<=2400?+o.up.dpi*upS:upKey[0]==='s'&&sw>=2?upC.width*2.54/sw:0;}
       if(cut){aiMask=maskC;aiImg=cut.a;aiUp=cut.u;}
@@ -1906,8 +2016,67 @@ function aiFail(msg){
 $('aiBtn').onclick=aiStart;
 $('aiStop').onclick=()=>{if(aiW){aiW.terminate();aiW=null;}aiRun=null;aiThen=null;aiUI();toast('Đã hủy AI tách nền');};
 
-/* ---------- AI upscaling: Real-ESRGAN General x4v3 on the visitor's device ---------- */
-const UP_SIDE=12000,UP_AREA=TOUCH?16e6:50e6,UP_URL=new URL('models/real_esrgan_general_x4v3.onnx',location.href).href;
+/* ---------- AI upscaling on the visitor's device ---------- */
+const UP_SIDE=12000,UP_AREA=TOUCH?16e6:50e6;
+/* Only load the chosen weights. Keep one inference session in memory at a time. */
+const NETS={
+  mv:{file:'maisonv-print-4x-v1',size:327947},
+  fast:{file:'real_esrgan_general_x4v3',size:5001777,split:true},
+  art:{file:'RealESRGAN_x4plus_anime_6B',size:17939965},
+  photo:{file:'RealESRGAN_x4plus',size:67051640,parts:2}
+};
+const PROFILES={
+  mv:{label:'MaisonV Print 4×',net:'mv',note:'Bản thử · 0,33 MB. Ưu tiên chữ và logo rõ nét. Với logo JPEG nén mạnh, hãy so thêm Chữ & logo.'},
+  fast:{label:'Nhanh',net:'fast',note:'General x4v3 · 5 MB. Dùng thử nhanh hoặc khi máy ít bộ nhớ.'},
+  logo:{label:'Chữ & logo',net:'art',note:'Anime 6B · 18 MB. Giữ màu mảng phẳng và giới hạn viền theo ảnh gốc. Kiểm tra dấu và nét nhỏ.'},
+  art:{label:'Minh họa',net:'art',note:'Anime 6B · 18 MB. Dành cho hình vẽ, sticker và truyện tranh.'},
+  photo:{label:'Ảnh chụp',net:'photo',note:'X4plus · 67 MB. Xử lý lâu hơn, nhất là trên CPU. Nên thử một vùng trước.'}
+};
+let profile='fast',outProfile='fast',workerNet='',crop=null;
+function chooseProfile(key){
+  if(!Object.hasOwn(PROFILES,key)||upRun)return;
+  profile=key;uSync();
+}
+$('upProfiles').onclick=e=>{const b=e.target.closest('button[data-profile]');if(b)chooseProfile(b.dataset.profile);};
+function modelUI(){
+  for(const b of $('upProfiles').querySelectorAll('button')){
+    b.disabled=!!upRun;b.setAttribute('aria-pressed',b.dataset.profile===profile);
+  }
+  $('modelNote').textContent=PROFILES[profile].note;
+  $('tryCrop').disabled=!img||!!upRun;
+}
+function stopUpscaler(){
+  if(upW)upW.terminate();
+  upW=null;upRun=null;workerNet='';
+}
+function sendTiles(payload,kind){
+  const net=PROFILES[kind].net,d=NETS[net],model=new URL('models/'+d.file+'.onnx',location.href).href;
+  if(upW&&workerNet!==net){upW.terminate();upW=null;}
+  if(!upW){
+    const w=new Worker(wkUrl('upwk'),{type:'module'});workerNet=net;upW=w;
+    w.onmessage=e=>{if(upW!==w||!upRun)return;if(upRun.sample)sampleMsg(e.data);else upMsg(e);};
+    w.onerror=e=>{if(upW!==w)return;if(upRun?.sample)sampleError();else upFail(e.message||'worker');};
+  }
+  upW.postMessage({...payload,model,parts:d.parts,size:d.size,protect:kind==='logo',flatAlpha:kind==='logo'||kind==='mv',smoothAlpha:kind==='art'||kind==='photo',
+    data:d.split?new URL('models/'+d.file+'.data',location.href).href:null,ext:d.file+'.data'},[payload.buf]);
+}
+/* DPI changes may reuse every pixel, but the exported metadata must follow the new physical size. */
+function samePixels(P){
+  return !!(P&&P.k&&upImg&&upKey===P.key&&outProfile===profile&&upImg.width===P.w&&upImg.height===P.h);
+}
+function currentPrint(P){
+  return samePixels(P)&&(P.v!=='size'||Math.abs(P.dpi-upD)<.00001);
+}
+function printEstimate(P){
+  if(!img||!P.k)return '';
+  const dpi=Math.round(P.dpi),cap=Math.round(Math.min(P.w,img.width*P.k)*P.dpi/P.w);
+  let msg=P.w+' × '+P.h+' px · '+szcm(P.w,P.h,P.dpi)+' · '+dpi+' DPI.';
+  if(P.cut)msg+=P.v==='size'?' Đã giảm DPI để vừa bộ nhớ.':' Máy này chỉ phóng được 2 lần với ảnh này.';
+  if(P.need>P.k*1.01)msg+=' AI phóng '+P.k+'×, sau đó nội suy. Trước nội suy chỉ có khoảng '+cap+' px/in ở khổ này.';
+  if(P.need<=1)msg+=' Ảnh đã đủ kích thước. AI có thể làm thay đổi chi tiết.';
+  return msg;
+}
+
 const upFits=k=>!!img&&Math.max(img.width,img.height)*k<=UP_SIDE&&img.width*img.height*k*k<=UP_AREA;
 const upKv=()=>radio('upk')||'size';
 const U={s:1,x:0,y:0,fit:true,sp:.5,view:'split',focus:false,dev:'',ms:0,drag:null,raf:0,fast:false,hq:0,held:null,pts:new Map()};
@@ -1936,7 +2105,7 @@ function upPlan(){
 function upPick(){const P=upPlan();return P?P.k:0;}
 /* phones count a canvas's memory until it is collected: one no longer used is emptied at once, unless a save or download still reads it */
 function drop(cs){if(projBusy||upDlBusy)return;const live=[img,upImg,aiUp,aiImg,aiMask,upRaw&&upRaw.c];for(const c of cs)if(c&&c.width&&!live.includes(c))c.width=c.height=0;}
-function upReset(){if(upRun){if(upW){upW.terminate();upW=null;}upRun=null;$('upProg').hidden=$('upMini').hidden=true;}const old=[upImg,aiUp,upRaw&&upRaw.c];upImg=null;upK=0;aiUp=null;upRaw=null;drop(old);upKey='';upD=0;$('up').checked=false;U.fit=true;U.focus=false;U.view='split';U.sp=.5;U.ms=0;markU();}
+function upReset(){closeProof();outProfile='fast';if(upRun){if(upW){upW.terminate();upW=null;}upRun=null;$('upProg').hidden=$('upMini').hidden=true;}const old=[upImg,aiUp,upRaw&&upRaw.c];upImg=null;upK=0;aiUp=null;upRaw=null;drop(old);upKey='';upD=0;$('up').checked=false;U.fit=true;U.focus=false;U.view='split';U.sp=.5;U.ms=0;markU();}
 const upSrc=()=>aiOn(params())?aiImg:img;
 const upOut=()=>upImg?(aiOn(params())&&aiUp?aiUp:upImg):null;
 function uFields(force){
@@ -1947,36 +2116,33 @@ function uFields(force){
   for(const b of $('uChips').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.w===p.wcm);
 }
 function uSync(){
-  const p=params(),P=upPlan(),bySize=upKv()==='size',done=!!(upImg&&P&&upKey===P.key);
+  const p=params(),P=upPlan(),bySize=upKv()==='size',done=currentPrint(P),pending=!!upImg&&!done;
   const f=$('uSizeF');f.classList.toggle('shut',!bySize);f.inert=!bySize;
-  uFields(false);
+  uFields(false);modelUI();
   $('upTogL').hidden=!upImg;
-  $('uSrc').textContent=img?`${name} · in đẹp tối đa ${szcm(img.width,img.height,p.dpi)} ở ${p.dpi} DPI`+(aiOn(p)?' · đang dùng nền đã xóa bằng AI':''):PICK;
+  $('uSrc').textContent=img?name+' · '+img.width+' × '+img.height+' px'+(aiOn(p)?' · đang dùng nền đã xóa bằng AI':''):PICK;
   const tgt=P&&P.k?szcm(P.w,P.h,P.dpi):'',ud=upImg?upDpi(upImg,p):p.dpi;
-  $('upBtn').textContent=!img?'Phóng ảnh':!P.k?'Ảnh đã quá lớn':done?'Đã phóng xong ✓':bySize?(upImg?`Phóng lại thành ${tgt}`:`Phóng thành ${tgt}`):(upImg?`Phóng lại ${P.k} lần`:`Phóng ảnh ${P.k} lần`);
+  $('upBtn').textContent=!img?'Phóng ảnh':!P.k?'Ảnh đã quá lớn':done?'Đã phóng xong ✓':samePixels(P)?'Cập nhật khổ in':bySize?(upImg?'Phóng lại · ':'Phóng · ')+tgt:(upImg?'Phóng lại ':'Phóng ảnh ')+P.k+' lần';
   $('upBtn').disabled=!img||!P.k||done||!!upRun;
-  let info='Mở ảnh để xem kích thước sau khi phóng.';
-  if(img&&!P.k)info=`Ảnh đã lớn (${szcm(img.width,img.height,p.dpi)} ở ${p.dpi} DPI), trình duyệt không phóng thêm được.`;
-  else if(img){
-    info=`Gốc ${szcm(img.width,img.height,p.dpi)} → ${tgt} ở ${Math.round(P.dpi)} DPI.`;
-    if(bySize)info+=P.need>P.k*1.01?` AI phóng ${P.k} lần, phần còn lại phóng thường nên chi tiết có thể hơi mềm.`
-      :P.need<1?' Ảnh đã đủ lớn cho khổ này: AI làm nét rồi thu về đúng kích thước.'
-      :` AI phóng ${P.k} lần rồi chỉnh về đúng kích thước.`;
-    if(P.cut)info+=bySize?` Ở ${p.dpi} DPI khổ này quá lớn cho trình duyệt nên file ghi ${Math.round(P.dpi)} DPI, vẫn in đúng ${cmf(p.wcm)} cm.`:' Ảnh này lớn nên chỉ phóng tối đa 2 lần.';
-  }
-  $('upInfo').textContent=info;
-  $('upDl').disabled=!upImg||upDlBusy;$('upToSep').disabled=!upImg;
-  /* phones pin one button to the bottom of the screen: Mở ảnh, then Phóng, and Tải once there is an upscaled picture */
-  const go=$('upPin');go.textContent=img?$('upBtn').textContent:'Mở ảnh…';go.disabled=!!img&&$('upBtn').disabled;document.body.classList.toggle('noup',!upImg);
-  $('upDlHint').textContent=upImg?`PNG ghi sẵn ${Math.round(ud)} DPI, in ra đúng ${szcm(upImg.width,upImg.height,ud)}. Khi gửi qua Zalo hoặc Messenger, hãy chọn gửi dạng File.`:'Khi gửi qua Zalo hoặc Messenger, hãy chọn gửi dạng File để giữ nguyên chất lượng.';
-  $('uTagR').textContent=upImg?`AI · ${szcm(upImg.width,upImg.height,ud)}`:'AI';
-  $('uStat').textContent=!img?'Chưa có ảnh':upImg?`Gốc ${szcm(img.width,img.height,p.dpi)} → AI ${szcm(upImg.width,upImg.height,ud)} ở ${Math.round(ud)} DPI`+(U.ms?` · ${U.dev==='webgpu'?'card đồ họa':'CPU'} ${Math.max(1,Math.round(U.ms/1000))} giây`:'')
-    :`Gốc ${szcm(img.width,img.height,p.dpi)} ở ${p.dpi} DPI`;
+  $('upInfo').textContent=!img?'Mở ảnh để xem kích thước sau khi phóng.':!P.k?'Ảnh quá lớn để phóng trên máy này.':printEstimate(P);
+  $('upInfo').classList.toggle('caution',!!(P&&(!P.k||P.cut||P.need>P.k*1.01)));
+  $('upDl').disabled=!done||upDlBusy||!!upRun;$('upToSep').disabled=!done||!!upRun;
+  const go=$('upPin');go.textContent=img?$('upBtn').textContent:'Mở ảnh…';go.disabled=!!img&&$('upBtn').disabled;
+  document.body.classList.toggle('noup',!done);
+  const kind=PROFILES[outProfile].label;
+  $('upDlHint').classList.toggle('caution',pending);
+  $('upDlHint').textContent=pending?'Đang xem kết quả cũ. Cập nhật theo lựa chọn mới trước khi tải hoặc tách màu.':
+    upImg?kind+' · PNG '+Math.round(ud)+' DPI · '+szcm(upImg.width,upImg.height,ud):'Gửi PNG dạng tệp để giữ nguyên chất lượng.';
+  $('uTagR').textContent=upImg?(pending?'Bản cũ · ':'')+kind:'AI';
+  $('uStat').textContent=!img?'Chưa có ảnh':upImg?kind+' · '+szcm(upImg.width,upImg.height,ud)+' · '+Math.round(ud)+' DPI'+(U.ms?' · '+(U.dev==='webgpu'?'GPU':'CPU')+' '+Math.max(1,Math.round(U.ms/1000))+' giây':'')
+    :'Gốc '+szcm(img.width,img.height,p.dpi)+' ở '+p.dpi+' DPI';
   uDraw();
 }
+
 function upUI(msg,f){
   $('upProg').hidden=!msg;$('upMini').hidden=!msg;
   if(!msg){uSync();return;}
+  modelUI();$('upDl').disabled=$('upToSep').disabled=true;
   $('upBtn').disabled=$('upPin').disabled=true;$('upMsg').textContent=msg;$('upMini').textContent=msg;
   $('upMeter').classList.toggle('ind',!(f>=0));if(f>=0)$('upBar').style.width=Math.round(f*100)+'%';
 }
@@ -1998,23 +2164,28 @@ function upStart(){
   if(upRun)return;
   const P=upPlan();
   if(!P||!P.k)return toast('Ảnh đã quá lớn, trình duyệt không phóng thêm được');
-  if(upImg&&upKey===P.key)return applySet({up:true},'ảnh đã phóng bằng AI');
-  /* the AI result is kept: a new size only needs a resize, no second AI run */
-  if(upRaw&&upRaw.img===img&&upRaw.k>=P.k){U.ms=0;try{upFinish(P,join);}catch(e){upFail('memory '+(e&&e.message||e));}return;}
-  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
-  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);const id=g.getImageData(0,0,c.width,c.height);
-  if(!upW){
-    try{upW=new Worker(wkUrl('upwk'),{type:'module'});}
-    catch(e){return upFail('worker');}
-    upW.onmessage=upMsg;upW.onerror=e=>upFail(e.message||'worker');
+  if(samePixels(P)){
+    upD=P.v==='size'?P.dpi:0;
+    uSync();
+    return applySet({up:true},'cập nhật khổ in '+szcm(P.w,P.h,P.dpi));
   }
-  upRun={img,k:P.k,P,join,t0:performance.now(),t1:0,dev:''};upUI('Đang khởi động AI phóng ảnh…',-1);
-  upW.postMessage({w:c.width,h:c.height,s:P.k,buf:id.data.buffer,model:UP_URL,data:UP_URL.replace(/\.onnx$/,'.data'),ext:'real_esrgan_general_x4v3.data',size:5001777},[id.data.buffer]);
+  /* Raw inference is reusable only for the same source, profile and scale. */
+  if(upRaw&&upRaw.img===img&&upRaw.profile===profile&&upRaw.k===P.k){
+    U.ms=0;try{upFinish(P,join);}catch(e){upFail('memory '+(e&&e.message||e));}return;
+  }
+  try{
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);
+    const id=g.getImageData(0,0,c.width,c.height);c.width=c.height=0;
+    upRun={img,k:P.k,P,join,t0:performance.now(),t1:0,dev:''};
+    upUI('Đang khởi động '+PROFILES[profile].label+'…',-1);
+    sendTiles({w:id.width,h:id.height,s:P.k,buf:id.data.buffer},profile);
+  }catch(e){upFail(e.message||'worker');}
 }
 function upFinish(P,join){
   /* the cut-out copy is made before anything is kept, so running out of memory leaves the earlier picture whole */
   const c=P.v==='size'||upRaw.k!==P.k?resizeTo(upRaw.c,P.w,P.h):upRaw.c,au=aiMask?compose(c):null,old=[upImg,aiUp];
-  upImg=c;upK=P.k;upKey=P.key;aiUp=au;upD=P.v==='size'?P.dpi:0;
+  outProfile=upRaw.profile;upImg=c;upK=P.k;upKey=P.key;aiUp=au;upD=P.v==='size'?P.dpi:0;
   /* phones keep one full-size copy: another size then runs the AI again */
   if(TOUCH&&c!==upRaw.c){old.push(upRaw.c);upRaw=null;}
   drop(old);
@@ -2045,7 +2216,9 @@ function upMsg(e){
     try{
       const c=document.createElement('canvas');c.width=d.w;c.height=d.h;
       c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buf),d.w,d.h),0,0);
-      upRaw={img,k:d.s,c};U.dev=d.dev;U.ms=performance.now()-r.t0;
+      const oldRaw=upRaw?.c;
+      upRaw={img,k:d.s,c,profile};drop([oldRaw]);
+      U.dev=d.dev;U.ms=performance.now()-r.t0;
       /* phones: the model and its engine leave memory once the picture is here */
       if(TOUCH&&upW){upW.terminate();upW=null;}
       upFinish(r.P,r.join);
@@ -2061,11 +2234,11 @@ function upFail(msg){
     :'Máy này chưa chạy được AI phóng ảnh ('+s.slice(0,80)+').',{l:'Thử lại',f:upStart});
 }
 async function upDownload(){
-  const c=upOut();if(!c||upDlBusy)return;upDlBusy=true;
+  const c=upOut();if(!c||upDlBusy||upRun||!currentPrint(upPlan()))return;upDlBusy=true;
   const p=params(),d=upDpi(c,p),btn=$('upDl'),t=btn.textContent;btn.disabled=true;btn.classList.add('working');btn.textContent='Đang tạo PNG…';say('Đang tạo PNG…');
   try{await save(`${name}_ai_${r1(pcm(c.width,d))}x${r1(pcm(c.height,d))}cm.png`,await withDpi(await blobOf(c),d));}
   catch(e){toast('Không tạo được file PNG, có thể do thiếu bộ nhớ');}
-  finally{upDlBusy=false;btn.textContent=t;btn.classList.remove('working');btn.disabled=!upImg;back(btn);}
+  finally{upDlBusy=false;btn.textContent=t;btn.classList.remove('working');uSync();back(btn);}
 }
 
 /* --- before/after viewer: drag the white line, drag to pan, wheel or pinch to zoom --- */
@@ -2168,6 +2341,76 @@ $('uViews').onclick=e=>{const b=e.target.closest('button');if(!b)return;U.view=b
 $('uZIn').onclick=()=>uZoomBy(1.25);$('uZOut').onclick=()=>uZoomBy(1/1.25);$('uFit').onclick=uFit;$('u100').onclick=u100;
 $('uOpen').onclick=$('uOpen2').onclick=()=>$('file').click();
 /* desired size in cm: shares the print width and DPI with the Tách màu tab */
+/* Preview a single 104 px tile with the same 12 px of context as a full run. */
+const proof=$('cropDialog');
+function cropCancel(){
+  if(upRun?.sample)stopUpscaler();
+}
+function closeProof(){
+  cropCancel();crop=null;
+  if(proof.open){proof.close();uSync();}
+}
+function drawProof(id,source){
+  const c=$(id);c.width=crop.w*4;c.height=crop.h*4;
+  c.getContext('2d').drawImage(source,0,0,c.width,c.height);
+}
+function sampleError(){
+  cropCancel();$('cropWait').textContent='Không chạy được. Thử kiểu Nhanh hoặc tải lại trang.';
+  $('cropUse').disabled=true;
+}
+function sampleMsg(d){
+  if(!crop||!proof.open)return;
+  if(d.t==='err')return sampleError();
+  if(d.t==='stage')$('cropWait').textContent=d.s==='run'?'Đang phóng 4×…':d.s==='model'?'Đang tải mô hình…':'Đang mở thư viện…';
+  if(d.t==='prog')$('cropWait').textContent='Đang tải '+Math.round(100*d.l/d.tt)+'%';
+  if(d.t!=='done')return;
+  const key=upRun.kind;
+  try{
+    const result=document.createElement('canvas');result.width=d.w;result.height=d.h;
+    result.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buf),d.w,d.h),0,0);
+    crop.cache[key]=result;
+    upRun=null;
+    $('cropBase').add(new Option(PROFILES[key].label,key));
+    showSample();
+  }catch(e){sampleError();}
+}
+function showSample(){
+  cropCancel();
+  const kind=$('cropMode').value,base=$('cropBase'),p=PROFILES[kind],r=crop.cache[kind];
+  for(const opt of base.options)opt.disabled=opt.value===kind;
+  if(base.value===kind)base.value='orig';
+  drawProof('cropA',crop.cache[base.value]);
+  $('cropNote').textContent=p.note;
+  $('cropUse').disabled=!r;$('cropB').hidden=!r;
+  if(r){$('cropWait').textContent='';drawProof('cropB',r);return;}
+  $('cropWait').textContent='Đang chuẩn bị…';
+  upRun={sample:true,kind,img};
+  const buf=crop.data.slice().buffer;
+  try{sendTiles({w:crop.iw,h:crop.ih,s:4,roi:crop.roi,buf},kind);}catch(e){sampleError();}
+}
+function openProof(){
+  if(!img||upRun)return;
+  const [cw,ch]=uDims(),f=U.fit?busiest(img,104):{fx:(cw/2-U.x)/U.s/img.width,fy:(ch/2-U.y)/U.s/img.height};
+  const extent=(n,r)=>Math.min(n,Math.max(0,Math.round(r)));
+  const w=Math.min(104,img.width),h=Math.min(104,img.height);
+  const x=extent(img.width-w,f.fx*img.width-w/2),y=extent(img.height-h,f.fy*img.height-h/2);
+  const sx=Math.max(0,x-12),sy=Math.max(0,y-12),iw=Math.min(img.width,x+w+12)-sx,ih=Math.min(img.height,y+h+12)-sy;
+  const c=document.createElement('canvas');c.width=iw;c.height=ih;
+  const g=c.getContext('2d');g.drawImage(img,sx,sy,iw,ih,0,0,iw,ih);
+  const orig=document.createElement('canvas');orig.width=w;orig.height=h;
+  orig.getContext('2d').drawImage(c,x-sx,y-sy,w,h,0,0,w,h);
+  crop={w,h,iw,ih,roi:{x:x-sx,y:y-sy,w,h},data:g.getImageData(0,0,iw,ih).data,cache:{orig}};
+  $('cropBase').replaceChildren(new Option('Ảnh gốc','orig'));
+  $('cropMode').value=profile;proof.showModal();showSample();
+}
+$('cropBg').onchange=e=>proof.style.setProperty('--proof',e.target.value);
+$('cropBase').onchange=e=>drawProof('cropA',crop.cache[e.target.value]);
+$('cropMode').onchange=showSample;
+$('cropClose').onclick=closeProof;
+$('cropUse').onclick=()=>{const key=$('cropMode').value;closeProof();chooseProfile(key);};
+proof.oncancel=e=>{e.preventDefault();closeProof();};
+$('tryCrop').onclick=openProof;
+
 function uSize(wcm,dpi){
   if(wcm>0)$('wcm').value=cmv(r1(Math.min(120,Math.max(2,wcm))));
   if(dpi)$('dpi').value=dpi;
@@ -2416,6 +2659,7 @@ let held=null;
 const typing=t=>t&&(t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.tagName==='INPUT'&&!['range','checkbox','radio','color'].includes(t.type));
 const ctlEl=t=>!!(t&&t.closest&&t.closest('button,summary,input,select,textarea,a,label'));
 document.addEventListener('keydown',e=>{
+  if(proof.open)return;
   if(e.altKey&&e.key==='Enter'&&!$('toast').hidden){const b=$('toast').querySelector('button:not(.x)');if(b){e.preventDefault();b.click();return;}}
   if(e.key==='Escape'&&picking){setPick(false);return;}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject();return;}
@@ -2960,6 +3204,7 @@ const HASH={sep:'#tach-mau',up:'#phong-anh',gang:'#gang-sheet',home:''};
 const TITLE={home:'MAISONV · Tách màu DTF, phóng ảnh AI, gang sheet miễn phí',sep:'Tách màu · MAISONV',up:'Phóng ảnh AI · MAISONV',gang:'Gang sheet · MAISONV'};
 const hashMode=()=>location.hash==='#gang-sheet'?'gang':location.hash==='#phong-anh'?'up':location.hash==='#tach-mau'?'sep':'home';
 function setMode(m){
+  if(proof.open)closeProof();
   const prev=mode;
   mode=HASH[m]!==undefined?m:'sep';document.body.dataset.mode=mode;markModes();$('lupe').hidden=true;
   const h=HASH[mode];document.title=TITLE[mode];
@@ -3126,7 +3371,7 @@ try{indexedDB.deleteDatabase('maisonv');sessionStorage.removeItem('maisonv.mine'
 setTimeout(async()=>{try{
   const src=[...document.scripts].map(s=>s.textContent).join('\n');
   const used=u=>u.hostname==='huggingface.co'?src.includes(u.pathname.split('/').slice(1,3).join('/'))
-    :u.origin===location.origin?src.includes(u.pathname.split('/').pop().replace(/\.[^.]+$/,'')):true;
+    :u.origin===location.origin?src.includes(u.pathname.split('/').pop().replace(/\.onnx\.part[12]$/,'.onnx').replace(/\.[^.]+$/,'')):true;
   for(const n of ['maisonv-models','transformers-cache']){
     if(!(await caches.has(n)))continue;const c=await caches.open(n);
     for(const q of await c.keys())if(!used(new URL(q.url)))await c.delete(q);
