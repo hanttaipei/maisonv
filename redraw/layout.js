@@ -16,6 +16,7 @@ export const markup=`
    <p id="rdExplain"></p>
    <div id="rdSource" hidden>
     <div class="rd-row"><div><strong id="rdName"></strong><small id="rdOriginal"></small></div><button id="rdChange">Đổi ảnh</button></div>
+    <button id="rdGrab" class="rd-link" hidden>Lấy ảnh đang mở ở Tách màu</button>
    </div>
    <div data-for="restore">
     ${range('rdSmooth','Giảm nhiễu',40)}
@@ -48,6 +49,7 @@ export const markup=`
    <div class="rd-row"><b>Kích thước xuất</b><span class="rd-muted">PNG · 300 DPI</span></div>
    <div id="rdSizes" role="group" aria-label="Tỷ lệ xuất"><button data-scale="1">1×</button><button data-scale="2">2×</button><button data-scale="4">4×</button></div>
    <small id="rdSize"></small>
+   <small id="rdSmall" hidden></small>
    <small id="rdModel"></small>
   </fieldset>
  </div>
@@ -55,7 +57,7 @@ export const markup=`
   <div role="status" id="rdMsg" aria-live="polite"></div>
   <progress id="rdProgress" max="1" value="0" hidden></progress>
   <div class="rd-row"><button id="rdGo" class="pri">${star}<span id="rdGoLabel">Phục hồi ảnh</span></button><button id="rdStop" hidden>Hủy</button><button id="rdSave" class="pri" hidden>${icon('M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6')}Tải PNG</button></div>
-  <button id="rdTransfer" class="rd-link" hidden>Chuyển sang Tách màu →</button>
+  <div class="rd-links"><button id="rdBack" class="rd-link" hidden></button><button id="rdTransfer" class="rd-link" hidden>Chuyển sang Tách màu →</button></div>
  </div>
 </div>
 <div class="rd-work">
@@ -68,7 +70,7 @@ export const markup=`
   <div id="rdEmpty">
     <div class="rd-art"><img alt="" id="rdHero"><span>${star}</span></div>
     <h2>Đưa thiết kế vào đây</h2>
-    <p>Kéo thả ảnh hoặc dán từ bộ nhớ tạm</p>
+    <p id="rdDrop">Kéo thả ảnh hoặc dán từ bộ nhớ tạm</p>
     <div class="rd-load"><button id="rdBrowse" class="pri">${upload}Mở ảnh</button><button id="rdDemo">Thử ảnh mẫu</button></div>
     <button id="rdImport" class="rd-link" hidden>Dùng ảnh đang mở ở Tách màu</button>
     <small>PNG, JPG, WebP · Ảnh được xử lý trong trình duyệt</small>
@@ -86,7 +88,7 @@ export const markup=`
    <select id="rdRadius" aria-label="Đường kính cọ"><option value="6">6 px</option><option value="14" selected>14 px</option><option value="30">30 px</option><option value="52">52 px</option></select>
    <button id="rdUndo" title="Hoàn tác nét cọ vừa vẽ">Hoàn tác</button>
  </div>
- <div id="rdStatus" hidden><span id="rdHint"></span><button class="rd-link" id="rdExample">Thử ảnh mẫu</button></div>
+ <div id="rdStatus" hidden><span id="rdHint"></span></div>
 </div>
 <input type="file" hidden id="rdFile" accept="image/png,image/jpeg,image/webp">
 `;

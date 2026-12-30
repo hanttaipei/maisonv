@@ -39,7 +39,10 @@
 #rdMsg.error{color:var(--warn)}
 #rdMsg:not(:empty){margin:0 0 8px}
 #rdProgress{display:block;width:100%;margin:0 0 12px;height:7px;accent-color:var(--acc-ink)}
-#rdTransfer{margin-top:6px}
+.rd-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}
+.rd-links button{margin-top:6px}
+#rd #rdSmall{color:var(--warn)}
+#rd #rdGrab{margin-top:4px;font-size:13px}
 .rd-work{display:flex;flex-direction:column;min-height:0;background:var(--film)}
 #rdBar,#rdStatus{padding:10px 18px;background:var(--panel);flex-wrap:wrap;border-bottom:1px solid var(--line)}
 #rdBar button,#rdBar select{min-height:34px;font-size:13px}
@@ -97,7 +100,7 @@
  #rdEmpty{padding:18px 8px}#rdEmpty p{margin:4px 0 12px;font-size:13px}#rdEmpty small{font-size:11px;margin-top:10px}
  .rd-art{width:80px;height:80px;margin-bottom:16px}.rd-art span{width:29px;height:29px}
  #rdViewport{padding:18px}
- #rdStatus{font-size:12px}#rdHint{font-size:12px}#rdExample{font-size:12px}
+ #rdStatus{font-size:12px}#rdHint{font-size:12px}
 }
 @media(max-width:570px){#rdBar .rd-row{width:100%}#rdBar button{flex:1}#rdBar #rdZoom{flex:2}
  #rdRetouch{gap:4px}#rdRetouch button,#rdRetouch select{padding:0 5px;font-size:12px}

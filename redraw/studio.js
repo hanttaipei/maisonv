@@ -1,4 +1,4 @@
-import {markup} from './layout.js';
+import {markup} from './layout.js?v=2';
 import {touchup} from './touchup.js';
 import {size,handles,makeGrid,valid} from './warp.js';
 
@@ -26,27 +26,84 @@ export function mount(root,api){
   const kindButtons=all('[data-kind]'),scaleButtons=all('[data-scale]'),viewButtons=all('[data-view]');
   const frame=$('Frame'),guide=$('Guide'),viewport=$('Viewport');
   const brush=touchup(frame,$);
-  const css=document.createElement('link');css.rel='stylesheet';css.href=url('studio.css');
+  const css=document.createElement('link');css.rel='stylesheet';css.href=url('studio.css?v=2');
   document.head.append(css);
   let mode='restore',view='source',zoom=1,split=.5,seed=1,scale=2;
-  let filename='',source=null,original='',result=null,reference=null,dirty=false;
+  let filename='',source=null,original='',orig=[0,0],result=null,reference=null;
   let manual=null,picking=false,points=initial(),drag=null,loading=0,busy=false,stopJob=null;
-  let isDemo=false,alpha=false,decoding=false;
+  let isDemo=false,alpha=false,decoding=false,demoLoading=false,taken=null;
+  // cur: the version on screen; prev: the one it replaced; kept: what each other mode was left with.
+  let cur=null,prev=null,count=0;
+  const kept=new Map();
   const setText=(id,t)=>{$(id).textContent=t};
   const percent=id=>+$(id).value/100;
   const show=(id,yes)=>{$(id).hidden=!yes};
   const pressed=(b,val)=>b.setAttribute('aria-pressed',String(val));
-  const message=(t='',error=false)=>{setText('Msg',t);$('Msg').classList.toggle('error',error)};
+  const message=(t='',error=false,quiet=false)=>{
+    $('Msg').setAttribute('aria-live',quiet?'off':'polite');setText('Msg',t);$('Msg').classList.toggle('error',error);
+  };
+  const paint=r=>{r.style.setProperty('--p',r.value+'%');r.previousElementSibling.value=r.value+'%';r.setAttribute('aria-valuetext',r.value+'%')};
+  const controls=['Smooth','Repair','Protect','Remove','Mesh','Clean','Light','Tol','Inside','Style','Strength'];
+  function settings(){
+    const o={};
+    for(const id of controls){const e=$(id);o[id]=e.type==='checkbox'?e.checked:e.value}
+    return {o,scale,manual,seed,points:points.map(p=>p.slice())};
+  }
+  function restoreSettings(s){
+    for(const id of controls){
+      const e=$(id);
+      if(e.type==='checkbox')e.checked=s.o[id];else{e.value=s.o[id];if(e.type==='range')paint(e)}
+    }
+    ({scale,manual,seed}=s);points=s.points.map(p=>p.slice());
+  }
+  // Everything a run of this mode depends on: a slider put back where it was changes nothing.
+  function recipe(){
+    const cut=[percent('Tol'),$('Inside').checked,manual];
+    if(mode==='art')return JSON.stringify([scale,$('Style').value,percent('Strength'),seed]);
+    if(mode==='shirt')return JSON.stringify([scale,percent('Clean'),percent('Light'),points,cut]);
+    const remove=$('Remove').checked;
+    return JSON.stringify([scale,percent('Smooth'),alpha||remove?percent('Repair'):0,$('Protect').checked,remove&&cut]);
+  }
+  const stale=()=>!!cur&&recipe()!==cur.recipe;
+  function use(version){cur=version;result=cur?cur.result:null;reference=cur?cur.reference:null}
+  function free(version){
+    if(version)for(const c of [version.result,version.reference])if(c&&c!==source)c.width=c.height=0;
+  }
+  // Versions not on screen take memory too: the newest that fit are kept, the rest is let go.
+  function trim(){
+    let room=api.touch?16e6:64e6;
+    const fits=v=>{
+      if(!v)return null;
+      room-=v.result.width*v.result.height+(v.reference===source?0:v.reference.width*v.reference.height);
+      if(room>=0)return v;
+      free(v);return null;
+    };
+    prev=fits(prev);
+    for(const k of [...kept.values()].reverse()){k.cur=fits(k.cur);k.prev=fits(k.prev)}
+  }
+  function forget(){
+    for(const v of [cur,prev,...[...kept.values()].flatMap(k=>[k.cur,k.prev])])free(v);
+    kept.clear();prev=null;use(null);
+  }
   function shape(){
     if(!source)return [0,0];
     return size(source.width,source.height,mode,points);
   }
+  const memory=navigator.deviceMemory,most=memory<=4?12e6:api.touch?16e6:memory>=8?40e6:24e6;
   function scaleAllowed(s){
     const [w,h]=shape();
-    return w*h*s*s<=(navigator.deviceMemory<=4?12000000:24000000);
+    return w*h*s*s<=most;
+  }
+  // The size that comes closest to the picture's own, without going under it when that is possible.
+  function bestScale(){
+    const [w,h]=shape(),side=Math.max(w,h),want=mode==='shirt'?0:Math.max(...orig)*.98;
+    let s=mode==='art'?1:mode==='restore'&&Math.max(...orig)<=600?4:2;
+    for(const k of [2,4])if(k>s&&side*s<want&&scaleAllowed(k))s=k;
+    while(s>1&&!scaleAllowed(s))s/=2;
+    return s;
   }
   function update(){
-    const ready=!!source,has=!!result,shirt=mode==='shirt',restore=mode==='restore';
+    const ready=!!source,has=!!result,shirt=mode==='shirt',restore=mode==='restore',old=stale();
     if(!scaleAllowed(scale))scale=scaleAllowed(2)?2:1;
     for(const b of kindButtons)pressed(b,b.dataset.kind===mode);
     for(const b of scaleButtons){pressed(b,+b.dataset.scale===scale);b.disabled=!scaleAllowed(+b.dataset.scale)}
@@ -64,17 +121,21 @@ export function mount(root,api){
     $('Hero').classList.toggle('shirt',shirt);
     show('Source',ready);show('Frame',ready);show('Bar',ready);show('Status',ready);
     show('Empty',!ready);show('Import',!!api.current());
+    show('Grab',ready&&!!api.current()&&api.current()!==taken);
     show('MeshTip',$('Mesh').checked);
     show('Matte',shirt||restore&&$('Remove').checked);
     $('Repair').disabled=ready&&!alpha&&!$('Remove').checked;
     setText('RepairHelp',$('Repair').disabled?'Bật tách nền để vá nét bị tróc trên ảnh này.':'Vá lỗ nhỏ trên nền trong. Để 0% nếu muốn giữ nét cũ.');
-    brush.sync(result,reference,has&&view==='result'&&!busy&&!dirty);
-    show('Save',has&&!dirty&&!busy);show('Transfer',has&&!dirty&&!busy);
+    brush.sync(result,reference,has&&view==='result'&&!busy);
+    show('Save',has&&!busy);show('Transfer',has&&!busy);
+    show('Back',!!prev&&!busy);
+    if(prev)setText('Back',prev.n<cur.n?'Quay lại bản trước':'Về bản mới hơn');
     show('Stop',busy);show('Progress',busy);
     $('Options').disabled=busy;
-    for(const id of ['Change','Example','Browse','Demo','Import'])$(id).disabled=busy;
+    for(const id of ['Change','Grab','Browse','Demo','Import'])$(id).disabled=busy;
     $('Go').disabled=!ready||busy||decoding;
-    $('Go').classList.toggle('pri',!has||dirty);
+    $('Go').classList.toggle('pri',!has||old);
+    $('Save').classList.toggle('pri',!old);
     $('Pick').disabled=!ready;
     pressed($('Pick'),picking);
     $('Swatch').style.setProperty('--color',manual?'rgb('+manual.join(',')+')':'');
@@ -86,6 +147,10 @@ export function mount(root,api){
     const [w,h]=shape(),W=w*scale,H=h*scale;
     const cm=n=>(n*2.54/300).toLocaleString('vi-VN',{maximumFractionDigits:2});
     setText('Size',ready?`${dims(W,H)} · ${cm(W)} × ${cm(H)} cm`:'Chọn ảnh để xem kích thước in.');
+    const small=ready&&smaller(W,H);
+    show('Small',small);
+    if(small)setText('Small',`Nhỏ hơn ảnh gốc: ảnh gốc in được ${cm(orig[0])} × ${cm(orig[1])} cm ở 300 DPI. `
+      +(scale<4&&scaleAllowed(scale*2)?'Chọn cỡ lớn hơn ở trên.':'Cần in đủ khổ này, hãy dùng thẳng ảnh gốc ở Tách màu.'));
     const cap=mode==='art'?1536:2048;
     const limited=ready&&!shirt&&Math.max(source.width,source.height)>cap;
     const network=mode==='art'?'DTF Pro Redraw'+(scale>1?' + Print 4×':''):'DTF Pro '+(restore&&!$('Repair').disabled&&percent('Repair')?'Repair + ':'')+'Print 4×';
@@ -95,16 +160,26 @@ export function mount(root,api){
     show('Guide',ready&&shirt&&view==='source'&&!picking&&!busy);
     if(!$('Guide').hidden)grid();
   }
-  function changed(){
-    if(result){dirty=true;message('Thông số đã đổi. Chạy lại để cập nhật bản in.')}
-    else message();
-    update();
+  const smaller=(w,h)=>mode!=='shirt'&&Math.max(w,h)<Math.max(...orig)*.98;
+  function report(){
+    message(!cur?'':stale()?'Thông số đã đổi: bấm Chạy lại để cập nhật. Tải PNG vẫn lấy bản đang xem.':cur.note);
   }
+  function changed(){report();update()}
   function choose(key){
     if(busy||key===mode)return;
-    mode=key;manual=null;picking=false;result=reference=null;dirty=false;scale=key==='art'?1:2;
-    message();switchView('source');
-    if(isDemo)open(true);
+    kept.delete(mode);kept.set(mode,{cur,prev,set:settings()});
+    mode=key;picking=false;
+    const k=kept.get(key);kept.delete(key);
+    use(k?k.cur:null);prev=k?k.prev:null;
+    if(k)restoreSettings(k.set);else{manual=null;scale=source?bestScale():key==='art'?1:2}
+    trim();report();switchView(cur?'result':'source');
+    if(isDemo||demoLoading)open(true);
+  }
+  // The version before the last run comes back, brush strokes and settings included; pressing again returns.
+  function swap(){
+    if(busy||!prev)return;
+    const other=prev;prev=cur;use(other);
+    restoreSettings(cur.set);report();switchView(view==='source'?'result':view);
   }
   function fit(){
     if(!source||!viewport.clientWidth)return;
@@ -213,10 +288,9 @@ export function mount(root,api){
   };
   async function open(file){
     if(!file||busy)return;
-    const serial=++loading;
-    decoding=true;update();
+    const serial=++loading,from=file;
     const demo=file===true;
-    const active=mode;
+    decoding=true;demoLoading=demo;update();
     try{
       if(demo){
         const r=await fetch(url(mode+'.webp'));
@@ -230,7 +304,7 @@ export function mount(root,api){
       if(!/^image\/(png|jpe?g|webp)$/i.test(file.type))throw Error();
       const img=new Image(),path=URL.createObjectURL(file);
       try{img.src=path;await img.decode()}finally{URL.revokeObjectURL(path)}
-      if(serial!==loading||active!==mode)return;
+      if(serial!==loading)return;
       const w=img.naturalWidth,h=img.naturalHeight;
       const k=Math.min(1,4096/Math.max(w,h),Math.sqrt(12000000/(w*h)));
       const next=makeCanvas(Math.max(1,Math.round(k*w)),Math.max(1,Math.round(k*h)));
@@ -238,18 +312,20 @@ export function mount(root,api){
       const test=ctx.getImageData(0,0,next.width,next.height).data;
       alpha=false;
       for(let i=3;i<test.length;i+=4)if(test[i]<128){alpha=true;break}
-      source=next;filename=file.name;original=dims(w,h)+(k<1?' · Đã thu gọn':'');isDemo=demo;
+      forget();
+      source=next;filename=file.name;original=dims(w,h)+(k<1?' · Đã thu gọn':'');orig=[w,h];isDemo=demo;
+      taken=from===api.current()?from:null;
       const shirtDemo=demo&&mode==='shirt';
       points=shirtDemo?samplePoints.map(p=>p.slice()):initial();
       $('Mesh').checked=shirtDemo;
       $('Bg').value=demo?'dark':'grid';$('Remove').checked=false;
       $('Repair').value=demo&&mode==='restore'?100:0;
-      $('Repair').oninput();
-      result=reference=null;dirty=picking=false;manual=null;zoom=1;split=.5;
-      scale=mode==='art'?1:mode==='restore'&&Math.max(w,h)<=600?4:2;
+      paint($('Repair'));
+      picking=false;manual=null;zoom=1;split=.5;
+      scale=bestScale();
       message();switchView('source');
     }catch(e){if(serial===loading)message('Không đọc được ảnh. Hãy chọn PNG, JPG hoặc WebP.',true)}
-    finally{if(serial===loading){decoding=false;update()}}
+    finally{if(serial===loading){decoding=demoLoading=false;update()}}
   }
   function packet(){
     const [w,h]=mode==='shirt'?[source.width,source.height]:shape();
@@ -277,13 +353,15 @@ export function mount(root,api){
   }
   async function run(){
     if(busy||decoding||!source)return;
-    busy=true;picking=false;update();
+    busy=true;picking=false;
+    const made={recipe:recipe(),set:settings(),n:++count};
+    update();
     const opt={color:manual,tolerance:percent('Tol'),clean:mode==='shirt'?percent('Clean'):0,light:mode==='shirt'?percent('Light'):0,keepInside:$('Inside').checked,
       repair:mode==='restore'&&!$('Repair').disabled?percent('Repair'):0,
       smooth:percent('Smooth'),remove:mode==='restore'&&$('Remove').checked,
       strength:percent('Strength'),style:+$('Style').value,seed};
     const art=mode==='art',title=art?'Vẽ lại theo phong cách':mode==='shirt'?'Nắn và tách hình in':'Làm sạch bản gốc';
-    const progress=(v,label)=>{$('Progress').value=v;message(label+' · '+Math.round(100*v)+'%')};
+    const progress=(v,label)=>{$('Progress').value=v;message(label+' · '+Math.round(100*v)+'%',false,v>.01)};
     const useNet=!art||scale>1,share=useNet?(art||opt.repair ? .47 : .15):.99;
     let ref=source;
     try{
@@ -303,25 +381,33 @@ export function mount(root,api){
         });
       }
       const out=makeCanvas(output.w,output.h,output.buf);
-      result=out;reference=ref;dirty=false;zoom=1;split=.5;
-      message('Đã tạo '+dims(out.width,out.height)+'. Kiểm tra chữ nhỏ trước khi in.');
+      Object.assign(made,{result:out,reference:ref,
+        note:'Đã tạo '+dims(out.width,out.height)+(smaller(out.width,out.height)?', nhỏ hơn ảnh gốc':'')+'. Kiểm tra chữ nhỏ trước khi in.'});
+      free(prev);prev=cur;use(made);trim();zoom=1;split=.5;
+      message(made.note);
       switchView('result');
       if(document.body.dataset.mode==='rd'&&matchMedia('(max-width:900px)').matches)$('Bar').scrollIntoView({block:'start'});
     }catch(e){
       const msg=String(e.message||'');
       if(e.name==='AbortError')message('Đã hủy xử lý.');
       else message(/^(Không |Chọn |Ảnh )/.test(msg)?msg:'Không chạy được AI. Kiểm tra kết nối tải mô hình hoặc thử với ảnh nhỏ hơn.',true);
-    }finally{busy=false;update()}
+    }finally{
+      busy=false;update();
+      // Keyboard focus fell to the page when its button was switched off: it goes to what comes next.
+      const at=document.activeElement;
+      if(document.body.dataset.mode==='rd'&&(!at||at===document.body||!at.getClientRects().length))$($('Save').hidden?'Go':'Save').focus({preventScroll:true});
+    }
   }
   async function exportImage(transfer){
-    if(!result||busy||dirty)return;
+    if(busy)return;
+    if(!result)return message(source?'Chưa có bản nào để tải. Bấm “'+names[mode][0]+'” trước.':'Mở ảnh trước đã.');
     if(transfer&&api.current()&&!confirm('Thay ảnh đang mở ở Tách màu bằng bản AI Redraw này?'))return;
     const name=filename.replace(/\.[^.]+$/,'')+'-redraw-'+mode+'-300dpi.png';
     const out=result;
     try{
       const blob=await api.png(out);
       if(transfer){
-        if(out===result&&!dirty&&document.body.dataset.mode==='rd')api.transfer(new File([blob],name,{type:'image/png'}));
+        if(out===result&&document.body.dataset.mode==='rd')api.transfer(taken=new File([blob],name,{type:'image/png'}),out.width/300*2.54);
       }else await api.save(name,blob);
     }catch(e){message('Không tạo được PNG. Giảm kích thước xuất rồi chạy lại.',true)}
   }
@@ -329,8 +415,7 @@ export function mount(root,api){
   for(const b of scaleButtons)b.onclick=()=>{if(+b.dataset.scale!==scale){scale=+b.dataset.scale;changed()}};
   for(const b of viewButtons)b.onclick=()=>switchView(b.dataset.view);
   for(const r of all('input[type=range]')){
-    const display=()=>{r.style.setProperty('--p',r.value+'%');r.previousElementSibling.value=r.value+'%';r.setAttribute('aria-valuetext',r.value+'%')};
-    display();r.oninput=()=>{display();changed()};
+    paint(r);r.oninput=()=>{paint(r);changed()};
   }
   for(const r of all('input[type=checkbox],#rdStyle'))r.onchange=()=>{
     if(r===$('Mesh')){
@@ -346,8 +431,10 @@ export function mount(root,api){
   $('Reset').onclick=()=>{points=initial();picking=false;zoom=1;switchView('source');changed()};
   $('Bg').onchange=update;
   $('Plus').onclick=()=>zoomBy(1.5);$('Minus').onclick=()=>zoomBy(1/1.5);$('Zoom').onclick=()=>zoomBy(0);
-  $('Demo').onclick=$('Example').onclick=()=>open(true);
-  $('Import').onclick=()=>open(api.current());
+  $('Demo').onclick=()=>open(true);
+  $('Import').onclick=$('Grab').onclick=()=>open(api.current());
+  $('Back').onclick=swap;
+  if(api.touch)setText('Drop','Chọn một ảnh trong máy để bắt đầu');
   $('Browse').onclick=$('Change').onclick=()=>$('File').click();
   $('File').onchange=e=>{const f=e.target.files[0];e.target.value='';open(f)};
   $('Go').onclick=run;
