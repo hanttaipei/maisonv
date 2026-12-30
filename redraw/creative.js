@@ -1,4 +1,4 @@
-/* MaisonV Redraw B. The three neural output heads share one convolutional backbone.
+/* DTF Pro Redraw B. The three neural output heads share one convolutional backbone.
    Draw grain and light direction belong to the input, so every tile stays aligned. */
 export async function redrawCreative(input,opt={},progress=()=>{}){
   const {w,h,buf}=input;

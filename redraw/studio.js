@@ -88,7 +88,7 @@ export function mount(root,api){
     setText('Size',ready?`${dims(W,H)} · ${cm(W)} × ${cm(H)} cm`:'Chọn ảnh để xem kích thước in.');
     const cap=mode==='art'?1536:2048;
     const limited=ready&&!shirt&&Math.max(source.width,source.height)>cap;
-    const network=mode==='art'?'MaisonV Redraw'+(scale>1?' + Print 4×':''):'MaisonV '+(restore&&!$('Repair').disabled&&percent('Repair')?'Repair + ':'')+'Print 4×';
+    const network=mode==='art'?'DTF Pro Redraw'+(scale>1?' + Print 4×':''):'DTF Pro '+(restore&&!$('Repair').disabled&&percent('Repair')?'Repair + ':'')+'Print 4×';
     setText('Model',network+(limited?` · Thu cạnh dài về ${cap} px trước khi chạy.`:'')+(!scaleAllowed(4)?' · 4× vượt giới hạn bộ nhớ.':''));
     setText('Hint',picking?'Chấm vào vùng nền trống trên ảnh gốc.':view==='split'?'Trái là bản gốc, phải là kết quả. Kéo vạch để so sánh.':view==='result'?'Nền xem thử sẽ không xuất vào PNG.':''
       +(shirt?'Chừa viền vải quanh hình in. Bật lưới để nắn phần bị cong.':'Dùng nút + để kiểm tra nét chữ và đường viền.'));
@@ -294,7 +294,7 @@ export function mount(root,api){
       });
       let output=prepared;
       if(useNet){
-        progress(share,'Đang mở MaisonV Print');
+        progress(share,'Đang mở DTF Pro Print');
         const model=url('../models/maisonv-print-4x-v1.onnx');
         output=await process(api.workerURL,{w:prepared.w,h:prepared.h,buf:prepared.buf,s:scale,flatAlpha:true,
           smoothAlpha:true,protect:mode!=='restore'||$('Protect').checked,model,size:327947},m=>{
