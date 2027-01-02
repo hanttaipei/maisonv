@@ -1255,75 +1255,131 @@ function bleed(src,w,h){
   }
   return c;
 }
+const tiles=r=>Math.ceil(r.w/S)*Math.ceil(r.h/S);
+/* one area of the picture (roi, in source pixels), s times larger; tick is called after every tile */
+async function make(m,src,rgb,hasA,roi,tick){
+  const {w,h,s}=m,W2=roi.w*s,H2=roi.h*s,out=new Uint8ClampedArray(W2*H2*4),f=X/s,ff=f*f;
+  const nx=Math.ceil(roi.w/S),ny=Math.ceil(roi.h/S),x=new Float32Array(3*TT),al=new Float32Array(3*TT);
+  // For opaque flat fills, preserve the actual ink. At edges allow the model to move
+  // within the four source samples bracketing the output pixel centre (per channel).
+  const limit=(plane,i,v)=>{
+    const a=plane[i],b=plane[i+1],c=plane[i+T],d=plane[i+T+1];
+    return Math.max(Math.min(a,b,c,d),Math.min(Math.max(a,b,c,d),v));
+  };
+  const fixed=new Uint8Array(TT);
+  for(let ty=0;ty<ny;ty++)for(let tx=0;tx<nx;tx++){
+    const cx=tx*S,cy=ty*S,cw=Math.min(S,roi.w-cx),ch=Math.min(S,roi.h-cy);
+    let amin=255,amax=0;
+    for(let j=0;j<T;j++){
+      const yy=Math.min(h-1,Math.max(0,roi.y+cy-P+j));
+      for(let k=0;k<T;k++){
+        const xx=Math.min(w-1,Math.max(0,roi.x+cx-P+k)),q=(yy*w+xx)*4,o=j*T+k;
+        x[o]=rgb[q]/255;x[o+TT]=rgb[q+1]/255;x[o+2*TT]=rgb[q+2]/255;
+        if(hasA){const a=src[q+3];if(a<amin)amin=a;if(a>amax)amax=a;al[o]=al[o+TT]=al[o+2*TT]=a/255;}
+      }
+    }
+    if(hasA&&amax===0){tick();continue;}
+    const y=await look(m,x),ya=hasA&&amin<255?await look(m,al):null;
+    // Keep the network's reconstructed letter contours, but avoid ink in empty regions.
+    if(m.flatAlpha&&ya)for(let j=P;j<P+ch;j++)for(let k=P;k<P+cw;k++){
+      const q=j*T+k,t=al[q];
+      fixed[q]=+(t===al[q-1]&&t===al[q+1]&&t===al[q-T]&&t===al[q+T]&&
+        t===al[q-T-1]&&t===al[q-T+1]&&t===al[q+T-1]&&t===al[q+T+1]);
+    }
+    for(let oy=0;oy<ch*s;oy++)for(let ox=0;ox<cw*s;ox++){
+      let r=0,g=0,b=0,a=0;
+      for(let dy=0;dy<f;dy++){
+        const row=(P*X+oy*f+dy)*O+P*X+ox*f;
+        for(let dx=0;dx<f;dx++){const q=row+dx;r+=y[q];g+=y[q+OO];b+=y[q+2*OO];if(ya)a+=(ya[q]+ya[q+OO]+ya[q+2*OO])/3;}
+      }
+      r/=ff;g/=ff;b/=ff;a=ya?a/ff:1;
+      if(m.flatAlpha&&ya){const q=(P+Math.floor(oy/s))*T+P+Math.floor(ox/s);if(fixed[q])a=al[q];}
+      if(m.protect||ya&&m.smoothAlpha){
+        const fx=(ox+.5)/s-.5,fy=(oy+.5)/s-.5,ix=Math.floor(fx),iy=Math.floor(fy);
+        const index=(P+iy)*T+P+ix;
+        if(m.protect){
+          r=limit(x,index,r);g=limit(x,index+TT,g);b=limit(x,index+TT*2,b);
+        }
+        // Preserve fades in low-contrast alpha, let the network reconstruct hard edges.
+        if(ya&&m.smoothAlpha){
+          const u=fx-ix,v=fy-iy,l=al[index],r0=al[index+1],l1=al[index+T],r1=al[index+T+1];
+          const lin=(l*(1-u)+r0*u)*(1-v)+(l1*(1-u)+r1*u)*v;
+          const range=Math.max(l,r0,l1,r1)-Math.min(l,r0,l1,r1);
+          const t=Math.min(1,Math.max(0,(range-.10)/.28));
+          a=lin+(a-lin)*t*t*(3-2*t);
+        }
+      }
+      const d=((cy*s+oy)*W2+cx*s+ox)*4;
+      out[d]=r*255;out[d+1]=g*255;out[d+2]=b*255;out[d+3]=a*255;
+    }
+    tick();
+  }
+  if(m.trueColour)trueColour(out,W2,src,rgb,w,h,roi,s);
+  return out;
+}
+/* For each of `to` pixels made from `from` pixels: where its samples start and how much each one counts (Catmull-Rom,
+   stretched to the step between two finished pixels so nothing is skipped) */
+const cubic=x=>x<1?(1.5*x-2.5)*x*x+1:x<2?((-.5*x+2.5)*x-4)*x+2:0;
+function mixer(from,to){
+  const k=from/to,R=Math.max(1,k),n=Math.ceil(4*R)+1,at=new Int32Array(to),wt=new Float32Array(to*n);
+  for(let i=0;i<to;i++){
+    const c=(i+.5)*k-.5,a=Math.ceil(c-2*R);let t=0;at[i]=a;
+    for(let j=0;j<n;j++)t+=wt[i*n+j]=cubic(Math.abs(a+j-c)/R);
+    for(let j=0;j<n;j++)wt[i*n+j]/=t;
+  }
+  return {n,at,wt};
+}
+/* A picture whose enlarged copy would not fit in memory: the AI works on one band of rows at a time and each band goes
+   straight to the final size. Bands overlap by M source rows, because the colours next to a cut edge are less exact. */
+const M=8;
+function bands(m){
+  const {w,h,s}=m,B=Math.max(1,Math.floor(m.room/(w*s*s*S)))*S,L=[];
+  for(let a=0;a<h;){const y=Math.max(0,a-M),e=Math.min(h,y+B),b=e===h?h:e-M;L.push({a,b,x:0,y,w,h:e-y});a=b;}
+  return L;
+}
+async function makeFit(m,src,rgb,hasA,list,tick){
+  const {w,h,s}=m,W2=w*s,fw=m.fit.w,fh=m.fit.h,res=new Uint8ClampedArray(fw*fh*4);
+  const X1=mixer(W2,fw),Y1=mixer(h*s,fh),ring=Array.from({length:Y1.n},()=>new Float32Array(fw*4)),held=new Int32Array(Y1.n);
+  let oy=0;
+  for(const r of list){
+    const out=await make(m,src,rgb,hasA,r,tick),H2=r.h*s;held.fill(-1);
+    /* row y of the band, already at the final width, colours weighted by how solid they are */
+    const row=y=>{
+      const q=y%Y1.n,t=ring[q];if(held[q]===y)return t;held[q]=y;
+      for(let i=0;i<fw;i++){
+        let R=0,G=0,Bl=0,A=0;
+        for(let j=0;j<X1.n;j++){
+          const v=X1.wt[i*X1.n+j];if(!v)continue;
+          const p=(y*W2+Math.min(W2-1,Math.max(0,X1.at[i]+j)))*4,a=out[p+3]*v;R+=out[p]*a;G+=out[p+1]*a;Bl+=out[p+2]*a;A+=a;
+        }
+        t[i*4]=R;t[i*4+1]=G;t[i*4+2]=Bl;t[i*4+3]=A;
+      }
+      return t;
+    };
+    for(;oy<fh&&(oy+.5)*h/fh<r.b;oy++){
+      const rows=[],v=[];
+      for(let j=0;j<Y1.n;j++){const c=Y1.wt[oy*Y1.n+j];if(c){rows.push(row(Math.min(H2-1,Math.max(0,Y1.at[oy]+j-r.y*s))));v.push(c);}}
+      let d=oy*fw*4;
+      for(let i=0;i<fw*4;i+=4,d+=4){
+        let R=0,G=0,Bl=0,A=0;
+        for(let j=0;j<v.length;j++){const t=rows[j],c=v[j];R+=t[i]*c;G+=t[i+1]*c;Bl+=t[i+2]*c;A+=t[i+3]*c;}
+        if(A>.5){res[d]=R/A;res[d+1]=G/A;res[d+2]=Bl/A;res[d+3]=A;}
+      }
+    }
+  }
+  return res;
+}
 onmessage=async e=>{
   const m=e.data,t0=performance.now();
   try{
     await load(m,false);
     const {w,h,s}=m,src=new Uint8ClampedArray(m.buf);
     let hasA=false;for(let i=3;i<src.length;i+=4)if(src[i]<255){hasA=true;break;}
-const rgb=hasA?bleed(src,w,h):src;
-    const roi=m.roi||{x:0,y:0,w,h},W2=roi.w*s,H2=roi.h*s,out=new Uint8ClampedArray(W2*H2*4),f=X/s,ff=f*f;
-    const nx=Math.ceil(roi.w/S),ny=Math.ceil(roi.h/S),N=nx*ny,x=new Float32Array(3*TT),al=new Float32Array(3*TT);
-    // For opaque flat fills, preserve the actual ink. At edges allow the model to move
-    // within the four source samples bracketing the output pixel centre (per channel).
-    const limit=(plane,i,v)=>{
-      const a=plane[i],b=plane[i+1],c=plane[i+T],d=plane[i+T+1];
-      return Math.max(Math.min(a,b,c,d),Math.min(Math.max(a,b,c,d),v));
-    };
-    const fixed=new Uint8Array(TT);
+    const rgb=hasA?bleed(src,w,h):src,roi=m.roi||{x:0,y:0,w,h},list=m.fit?bands(m):[roi],N=list.reduce((n,r)=>n+tiles(r),0);
+    let i=0;const tick=()=>postMessage({t:'tile',i:++i,N});
     postMessage({t:'stage',s:'run',dev,N});
-    let i=0;
-    for(let ty=0;ty<ny;ty++)for(let tx=0;tx<nx;tx++){
-      i++;
-      const cx=tx*S,cy=ty*S,cw=Math.min(S,roi.w-cx),ch=Math.min(S,roi.h-cy);
-      let amin=255,amax=0;
-      for(let j=0;j<T;j++){
-        const yy=Math.min(h-1,Math.max(0,roi.y+cy-P+j));
-        for(let k=0;k<T;k++){
-          const xx=Math.min(w-1,Math.max(0,roi.x+cx-P+k)),q=(yy*w+xx)*4,o=j*T+k;
-          x[o]=rgb[q]/255;x[o+TT]=rgb[q+1]/255;x[o+2*TT]=rgb[q+2]/255;
-          if(hasA){const a=src[q+3];if(a<amin)amin=a;if(a>amax)amax=a;al[o]=al[o+TT]=al[o+2*TT]=a/255;}
-        }
-      }
-      if(hasA&&amax===0){postMessage({t:'tile',i,N});continue;}
-      const y=await look(m,x),ya=hasA&&amin<255?await look(m,al):null;
-      // Keep the network's reconstructed letter contours, but avoid ink in empty regions.
-      if(m.flatAlpha&&ya)for(let j=P;j<P+ch;j++)for(let k=P;k<P+cw;k++){
-        const q=j*T+k,t=al[q];
-        fixed[q]=+(t===al[q-1]&&t===al[q+1]&&t===al[q-T]&&t===al[q+T]&&
-          t===al[q-T-1]&&t===al[q-T+1]&&t===al[q+T-1]&&t===al[q+T+1]);
-      }
-      for(let oy=0;oy<ch*s;oy++)for(let ox=0;ox<cw*s;ox++){
-        let r=0,g=0,b=0,a=0;
-        for(let dy=0;dy<f;dy++){
-          const row=(P*X+oy*f+dy)*O+P*X+ox*f;
-          for(let dx=0;dx<f;dx++){const q=row+dx;r+=y[q];g+=y[q+OO];b+=y[q+2*OO];if(ya)a+=(ya[q]+ya[q+OO]+ya[q+2*OO])/3;}
-        }
-        r/=ff;g/=ff;b/=ff;a=ya?a/ff:1;
-        if(m.flatAlpha&&ya){const q=(P+Math.floor(oy/s))*T+P+Math.floor(ox/s);if(fixed[q])a=al[q];}
-        if(m.protect||ya&&m.smoothAlpha){
-          const fx=(ox+.5)/s-.5,fy=(oy+.5)/s-.5,ix=Math.floor(fx),iy=Math.floor(fy);
-          const index=(P+iy)*T+P+ix;
-          if(m.protect){
-            r=limit(x,index,r);g=limit(x,index+TT,g);b=limit(x,index+TT*2,b);
-          }
-          // Preserve fades in low-contrast alpha, let the network reconstruct hard edges.
-          if(ya&&m.smoothAlpha){
-            const u=fx-ix,v=fy-iy,l=al[index],r0=al[index+1],l1=al[index+T],r1=al[index+T+1];
-            const lin=(l*(1-u)+r0*u)*(1-v)+(l1*(1-u)+r1*u)*v;
-            const range=Math.max(l,r0,l1,r1)-Math.min(l,r0,l1,r1);
-            const t=Math.min(1,Math.max(0,(range-.10)/.28));
-            a=lin+(a-lin)*t*t*(3-2*t);
-          }
-        }
-        const d=((cy*s+oy)*W2+cx*s+ox)*4;
-        out[d]=r*255;out[d+1]=g*255;out[d+2]=b*255;out[d+3]=a*255;
-      }
-      postMessage({t:'tile',i,N});
-    }
-
-    if(m.trueColour)trueColour(out,W2,src,rgb,w,h,roi,s);
-    postMessage({t:'done',w:W2,h:H2,s,buf:out.buffer,ms:Math.round(performance.now()-t0),dev},[out.buffer]);
+    const out=m.fit?await makeFit(m,src,rgb,hasA,list,tick):await make(m,src,rgb,hasA,roi,tick);
+    postMessage({t:'done',w:m.fit?m.fit.w:roi.w*s,h:m.fit?m.fit.h:roi.h*s,s,buf:out.buffer,ms:Math.round(performance.now()-t0),dev},[out.buffer]);
   }catch(er){postMessage({t:'err',msg:String(er&&er.message||er)});}
 };
 </script>
@@ -2205,9 +2261,24 @@ function printEstimate(P){
   let msg=P.w+' × '+P.h+' px · '+szcm(P.w,P.h,P.dpi)+' · '+dpi+' DPI.';
   if(P.cut)msg+=P.v==='size'?' Đã giảm DPI để vừa bộ nhớ.':' Máy này chỉ phóng được 2 lần với ảnh này.';
   if(P.need>P.k*1.01)msg+=' AI phóng '+P.k+'×, sau đó nội suy. Trước nội suy chỉ có khoảng '+cap+' px/in ở khổ này.';
-  if(P.need<=1)msg+=' Ảnh đã đủ kích thước. AI có thể làm thay đổi chi tiết.';
+  if(P.big)msg+=' Ảnh lớn nên AI làm từng phần, mất nhiều thời gian hơn.';
+  if(P.enough)msg+=' Ảnh đã đủ nét cho khổ này, không bắt buộc phóng. AI có thể làm thay đổi chi tiết.';
   return msg;
 }
+/* nothing to enlarge: the picture is sharp enough as it is, or "2 lần"/"4 lần" would go past what the browser can hold */
+function upNote(P){
+  const p=params();
+  return P.enough?`Ảnh đã đủ nét cho khổ ${szcm(P.w,P.h,P.dpi)} (${Math.round(img.width*2.54/p.wcm)} DPI), không cần phóng.`:
+    `Ảnh đã lớn sẵn: phóng thêm 2 lần sẽ vượt giới hạn bộ nhớ của trình duyệt. Chọn “Theo cm” để phóng vừa đủ khổ in.`;
+}
+/* the main button: enlarge, or the way on when there is nothing to enlarge */
+function upGo(){
+  const P=upPlan();
+  if(!P||P.k)return upStart();
+  if(P.enough)return toSep();
+  document.querySelector('input[name=upk][value=size]').click();
+}
+function toSep(){setMode('sep');if(upImg&&!$('up').checked)applySet({up:true},'dùng ảnh đã phóng AI');}
 
 const upFits=k=>!!img&&Math.max(img.width,img.height)*k<=UP_SIDE&&img.width*img.height*k*k<=UP_AREA;
 const upKv=()=>radio('upk')||'size';
@@ -2219,7 +2290,9 @@ const upR=()=>upImg&&img?upImg.width/img.width:1;
 /* the DPI an upscaled picture is written at. "Theo cm" fixed it when the picture was made (upD, lower when capped for
    this browser), so the file keeps that size in cm even if the DPI changes later; "2 lần" and "4 lần" follow the DPI chosen */
 function upDpi(c,p){return upD||p.dpi;}
-/* what the Phóng button makes right now: model factor k (2 or 4, 0 = too big) and the final size in px */
+/* what the Phóng button makes right now: model factor k (2 or 4, 0 = too big) and the final size in px. big: the enlarged
+   copy itself would not fit in memory, so the worker goes straight to the final size. enough: the picture already has the
+   pixels this size needs */
 function upPlan(){
   if(!img)return null;
   const p=params(),v=upKv();
@@ -2227,9 +2300,9 @@ function upPlan(){
     let w=Math.max(1,Math.round(p.wcm/2.54*p.dpi)),h=Math.max(1,Math.round(w*img.height/img.width));
     const c=Math.min(1,UP_SIDE/Math.max(w,h),Math.sqrt(UP_AREA/(w*h)));
     if(c<1){w=Math.max(1,Math.floor(w*c));h=Math.max(1,Math.floor(h*c));}
-    const need=w/img.width;let k=need>2?4:2;
-    if(!upFits(k))k=k===4&&upFits(2)?2:0;
-    return{v,k,w,h,need,cut:c<1,dpi:c<1?w*2.54/p.wcm:p.dpi,key:`s${w}x${h}`};
+    const need=w/img.width,enough=need<=1.02;let k=need>2?4:2,big=false;
+    if(!upFits(k)){if(k===4&&upFits(2))k=2;else if(enough)k=0;else{k=2;big=true;}}
+    return{v,k,w,h,need,enough,big,cut:c<1,dpi:c<1?w*2.54/p.wcm:p.dpi,key:`s${w}x${h}`};
   }
   let k=+v;if(!upFits(k))k=k===4&&upFits(2)?2:0;
   return{v,k,w:img.width*k,h:img.height*k,need:k,cut:k<+v,dpi:p.dpi,key:'k'+k};
@@ -2254,10 +2327,10 @@ function uSync(){
   $('upTogL').hidden=!upImg;
   $('uSrc').textContent=img?name+' · '+img.width+' × '+img.height+' px'+(aiOn(p)?' · đang dùng nền đã xóa bằng AI':''):PICK;
   const tgt=P&&P.k?szcm(P.w,P.h,P.dpi):'',ud=upImg?upDpi(upImg,p):p.dpi;
-  $('upBtn').textContent=!img?'Phóng ảnh':!P.k?'Ảnh đã quá lớn':done?'Đã phóng xong ✓':samePixels(P)?'Cập nhật khổ in':bySize?(upImg?'Phóng lại · ':'Phóng · ')+tgt:(upImg?'Phóng lại ':'Phóng ảnh ')+P.k+' lần';
-  $('upBtn').disabled=!img||!P.k||done||!!upRun;
-  $('upInfo').textContent=!img?'Mở ảnh để xem kích thước sau khi phóng.':!P.k?'Ảnh quá lớn để phóng trên máy này.':printEstimate(P);
-  $('upInfo').classList.toggle('caution',!!(P&&(!P.k||P.cut||P.need>P.k*1.01)));
+  $('upBtn').textContent=!img?'Phóng ảnh':!P.k?(P.enough?'Sang Tách màu →':'Chuyển sang “Theo cm”'):done?'Đã phóng xong ✓':samePixels(P)?'Cập nhật khổ in':bySize?(upImg?'Phóng lại · ':'Phóng · ')+tgt:(upImg?'Phóng lại ':'Phóng ảnh ')+P.k+' lần';
+  $('upBtn').disabled=!img||done||!!upRun;
+  $('upInfo').textContent=!img?'Mở ảnh để xem kích thước sau khi phóng.':!P.k?upNote(P):printEstimate(P);
+  $('upInfo').classList.toggle('caution',!!(P&&(P.k?P.cut||P.need>P.k*1.01:!P.enough)));
   $('upDl').disabled=!done||upDlBusy||!!upRun;$('upToSep').disabled=!done||!!upRun;
   const go=$('upPin');go.textContent=img?$('upBtn').textContent:'Mở ảnh…';go.disabled=!!img&&$('upBtn').disabled;
   document.body.classList.toggle('noup',!done);
@@ -2302,7 +2375,7 @@ function upStart(){
     return applySet({up:true},'cập nhật khổ in '+szcm(P.w,P.h,P.dpi));
   }
   /* Raw inference is reusable only for the same source, profile and scale. */
-  if(upRaw&&upRaw.img===img&&upRaw.profile===profile&&upRaw.k===P.k){
+  if(upRaw&&upRaw.img===img&&upRaw.profile===profile&&upRaw.k===P.k&&!upRaw.fit){
     U.ms=0;try{upFinish(P,join);}catch(e){upFail('memory '+(e&&e.message||e));}return;
   }
   try{
@@ -2311,7 +2384,7 @@ function upStart(){
     const id=g.getImageData(0,0,c.width,c.height);c.width=c.height=0;
     upRun={img,k:P.k,P,join,t0:performance.now(),t1:0,dev:''};
     upUI('Đang khởi động '+PROFILES[profile].label+'…',-1);
-    sendTiles({w:id.width,h:id.height,s:P.k,buf:id.data.buffer},profile);
+    sendTiles({w:id.width,h:id.height,s:P.k,buf:id.data.buffer,fit:P.big?{w:P.w,h:P.h}:null,room:TOUCH?4e6:16e6},profile);
   }catch(e){upFail(e.message||'worker');}
 }
 function upFinish(P,join){
@@ -2333,13 +2406,14 @@ function upFinish(P,join){
 const upSay=(m,f)=>{upUI(m,f);say(m);};
 function upMsg(e){
   const d=e.data,r=upRun;if(!r)return;
+  const what=r.P.big?'Đang phóng ảnh lớn theo từng phần':`Đang phóng ${r.k} lần`;
   if(d.t==='stage'){
     if(d.s==='run'){r.dev=d.dev;r.t1=performance.now();}
-    upSay(d.s==='lib'?'Đang tải thư viện AI…':d.s==='model'?'Đang tải mô hình phóng ảnh…':`Đang phóng ${r.k} lần${d.dev==='webgpu'?' bằng card đồ họa':' bằng CPU, có thể mất vài phút'}…`,-1);
+    upSay(d.s==='lib'?'Đang tải thư viện AI…':d.s==='model'?'Đang tải mô hình phóng ảnh…':`${what}${d.dev==='webgpu'?' bằng card đồ họa':' bằng CPU, có thể mất vài phút'}…`,-1);
   }else if(d.t==='prog')upUI(`Đang tải mô hình: ${mb(d.l)} / ${mb(d.tt)} MB`,d.l/d.tt);
   else if(d.t==='tile'){
     const el=(performance.now()-r.t1)/1000,left=Math.round(el/d.i*(d.N-d.i));
-    upUI(`Đang phóng ${r.k} lần${r.dev==='webgpu'?' bằng card đồ họa':' bằng CPU'}: ${Math.round(d.i/d.N*100)}%`+(d.i>2&&left>3?` · còn khoảng ${left>90?Math.round(left/60)+' phút':left+' giây'}`:''),d.i/d.N);
+    upUI(`${what}${r.dev==='webgpu'?' bằng card đồ họa':' bằng CPU'}: ${Math.round(d.i/d.N*100)}%`+(d.i>2&&left>3?` · còn khoảng ${left>90?Math.round(left/60)+' phút':left+' giây'}`:''),d.i/d.N);
   }else if(d.t==='err')upFail(d.msg);
   else if(d.t==='done'){
     upRun=null;
@@ -2349,7 +2423,7 @@ function upMsg(e){
       const c=document.createElement('canvas');c.width=d.w;c.height=d.h;
       c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buf),d.w,d.h),0,0);
       const oldRaw=upRaw?.c;
-      upRaw={img,k:d.s,c,profile};drop([oldRaw]);
+      upRaw={img,k:d.s,c,profile,fit:r.P.big};drop([oldRaw]);
       U.dev=d.dev;U.ms=performance.now()-r.t0;
       /* phones: the model and its engine leave memory once the picture is here */
       if(TOUCH&&upW){upW.terminate();upW=null;}
@@ -2565,11 +2639,11 @@ $('uPanel').addEventListener('change',e=>{
   else if(t.id==='uDpi')uSize(0,+t.value);
 });
 $('uChips').onclick=e=>{const b=e.target.closest('button');if(b)uSize(+b.dataset.w);};
-$('upBtn').onclick=upStart;$('upPin').onclick=()=>img?upStart():$('file').click();
+$('upBtn').onclick=upGo;$('upPin').onclick=()=>img?upGo():$('file').click();
 $('upStop').onclick=()=>{if(upW){upW.terminate();upW=null;}upRun=null;upUI();toast('Đã hủy phóng ảnh');};
 $('upDl').onclick=upDownload;
 $('upGo').onclick=()=>setMode('up');
-$('upToSep').onclick=()=>{setMode('sep');if(!$('up').checked)applySet({up:true},'dùng ảnh đã phóng AI');};
+$('upToSep').onclick=toSep;
 
 /* --- segmented controls: a pill that slides to the chosen option --- */
 let thRaf=0;
